@@ -1,0 +1,58 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>잿불의 반격 · dotforge</title>
+<style>
+*{box-sizing:border-box}body{background:#0b1018;color:#ecedf2;font:14px system-ui;margin:20px auto;padding:0 12px;max-width:1048px}header,nav,section{display:flex;gap:8px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}h1{font:600 22px system-ui;margin:0 0 12px}small{font-size:12px;color:#e9ae65;margin-left:12px;letter-spacing:2px}canvas{width:100%;display:block}#scene{image-rendering:pixelated;background:#263145}#graph{cursor:crosshair;touch-action:none}button,select{border:1px solid #384551;background:#17222e;color:#f5ece6;border-radius:5px;padding:7px 10px;font:inherit;cursor:pointer}button:hover,button.on{background:#462e23;border-color:#f2b56b;color:#ffcf86}nav,section{margin:12px 0}output{font-variant-numeric:tabular-nums;color:#ffc586;margin-left:auto}label{display:flex;gap:5px;align-items:center;color:#c9d3df}input{accent-color:#e5a152}section{justify-content:space-between}aside{color:#acbbcf;font-size:12px;line-height:1.7}#scrub{width:100%;margin:10px 0 0}
+</style>
+<header><h1>잿불의 반격 <small>DOTFORGE</small></h1><span>512 × 256　/　25 FPS　/　5.76 s</span></header>
+<canvas id="scene" width="512" height="256"></canvas>
+<nav id="compare" hidden style="display:none"><button id="after" class="on">보정 후</button><button id="before">보정 전</button><label>비교선 <input type="range" id="split" min="0" max="512" value="0"></label><span id="legend">보정 후 · 레이어 선택 가능</span></nav>
+<input id="scrub" aria-label="프레임" type="range" min="0" max="143" value="0">
+<nav><button id="prev">◀</button><button id="play">일시정지</button><button id="next">▶</button>
+<select id="rate" aria-label="재생 속도"><option value=".25">¼ 배속</option><option value=".5">½ 배속</option><option selected value="1">기본 속도</option></select><output id="stamp"></output></nav>
+<canvas id="graph" width="1024" height="142"></canvas>
+<nav id="events"></nav>
+<section id="layers"></section>
+<aside>그래프를 클릭하거나 드래그해 동작을 확인하세요. 스페이스바로 재생하고 방향키로 한 프레임씩 이동합니다. 점선은 세 번의 패링과 반격 명중을 표시합니다. 각 곡선은 개별 최댓값에 맞춰 표시됩니다.</aside>
+<script>
+const data=__TIMELINE__;
+const $=id=>document.getElementById(id),frames=data.frames,ctx=$('scene').getContext('2d'),g=$('graph').getContext('2d');
+let clock=0,last=performance.now(),play=true,changed=true,old=-1;
+function toggle(state){play=state;$('play').textContent=state?'일시정지':'재생'}
+function seek(f){toggle(false);clock=((f+144)%144)*40;changed=true}
+const events=[25,39,62,83,88,110].map((f,i)=>{
+let b=document.createElement('button'); b.textContent=['패링 Ⅰ','패링 Ⅱ','강격 패링','반격 발사','명중','자세 회복'][i]+' · '+f+'F';b.onclick=()=>seek(f);$('events').append(b);return b});
+const inputs=data.layers.slice(0,-1).map((name,i)=>{
+let im=new Image(),box=document.createElement('input'),label=document.createElement('label');
+box.type='checkbox';box.checked=true;box.onchange=()=>changed=true;
+label.append(box,['던전과 광원','검 궤적','마법사','검사','금속 반사광','마법과 불티'][i]);$('layers').append(label);
+im.onload=()=>changed=true;im.src=name+'.png';return {im,box}});
+const rows=[['검끝 속도','#8bd0ff',(a,i)=>Math.hypot(...a.tip.map((x,j)=>x-frames[(i+143)%144].tip[j]))],['충돌광','#ffd67d',a=>a.flash],['의상 반동','#bfaff9',a=>a.recoil],['화염 응축','#ff805a',a=>a.charge]].map(([s,c,fn])=>{let v=frames.map(fn);return [s,c,v,Math.max(...v.map(Math.abs))]});
+const X=f=>100+f*6.4;
+const ref=new Image();
+let seam=0;
+function compare(n){
+seam=n;changed=true;$('split').value=n;
+$('before').classList.toggle('on',n===512);$('after').classList.toggle('on',n===0);
+$('legend').textContent=n===0?'보정 후 · 레이어 선택 가능':n===512?'보정 전 · 원본 합성본':'왼쪽 보정 전　/　오른쪽 보정 후';
+for(const {box} of inputs)box.disabled=n===512;
+}
+ref.onload=()=>{if(ref.naturalWidth===6144&&ref.naturalHeight===3072){$('compare').hidden=false;$('compare').style.display='flex'}};
+ref.src='before.png';
+$('before').onclick=()=>compare(512);$('after').onclick=()=>compare(0);$('split').oninput=e=>compare(+e.target.value);
+function draw(f){
+ctx.clearRect(0,0,512,256);
+for(let {box,im} of inputs)if(box.checked&&im.naturalWidth)ctx.drawImage(im,f%12*512,Math.floor(f/12)*256,512,256,0,0,512,256);
+if(seam>0){ctx.drawImage(ref,f%12*512,Math.floor(f/12)*256,seam,256,0,0,seam,256);if(seam<512){ctx.fillStyle='#ffda96';ctx.fillRect(seam,0,1,256)}}
+$('stamp').textContent=String(f).padStart(3,'0')+' F　/　'+(f/25).toFixed(2)+' s';$('scrub').value=f;
+g.fillStyle='#111b27';g.fillRect(0,0,1024,142);
+g.font='13px system-ui';
+rows.forEach(([s,c,v,m],k)=>{let y=31+34*k;g.fillStyle=c;g.fillText(s,12,y-7);g.fillStyle='#344151';g.fillRect(100,y,916,1);g.strokeStyle=c;g.lineWidth=1.8;g.beginPath();v.forEach((val,i)=>g.lineTo(X(i),y-24*val/m));g.stroke()});
+g.strokeStyle='#ffdb9a88';g.setLineDash([4,4]);g.beginPath();for(const e of data.events){g.moveTo(X(e.frame),0);g.lineTo(X(e.frame),142)}g.stroke();g.setLineDash([]);g.fillStyle='#fff';g.fillRect(X(f),0,2,142);
+events.forEach((b,i)=>b.classList.toggle('on',Math.abs(f-[25,39,62,83,88,110][i])<=1))
+}
+function drag(e){let rect=$('graph').getBoundingClientRect();seek(Math.max(0,Math.min(143,Math.round(((e.clientX-rect.left)*1024/rect.width-100)/6.4))))}
+$('graph').onpointerdown=e=>{$('graph').setPointerCapture(e.pointerId);drag(e)};$('graph').onpointermove=e=>{if(e.buttons)drag(e)};
+$('scrub').oninput=e=>seek(+e.target.value);$('play').onclick=()=>toggle(!play);$('prev').onclick=()=>seek(old-1);$('next').onclick=()=>seek(old+1);
+document.onkeydown=e=>{if(e.target.tagName==='SELECT')return;if(['Space','ArrowLeft','ArrowRight'].includes(e.code)){e.preventDefault();if(e.code==='Space')toggle(!play);else seek(old+(e.code==='ArrowLeft'?-1:1))}};
+function tick(now){if(play)clock=(clock+(now-last)*$('rate').value)%5760;last=now;const f=Math.floor(clock/40);if(old!==f||changed){draw(f);old=f;changed=false}requestAnimationFrame(tick)}requestAnimationFrame(tick)
+</script></html>

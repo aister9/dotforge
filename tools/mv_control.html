@@ -1,0 +1,122 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>dotforge · 지상 이동</title>
+<style>
+*{box-sizing:border-box}body{background:#0d1018;color:#f6efe7;font:14px system-ui;margin:0}
+main{max-width:904px;margin:3vh auto;padding:16px}header,nav,footer,.line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:20px}h1{font-size:26px;margin:6px 0}
+small,b,output{font:bold 13px monospace;color:#ffb579;letter-spacing:1px}
+button,select{color:#c5cbdb;border:1px solid #393f53;border-radius:7px;background:#1b202e;font:inherit;padding:8px 14px;cursor:pointer}
+.active,button:hover{background:#ffbd86;color:#201721;border-color:#ffbd86}
+section{margin:14px 0;background:#191e2c;border:1px solid #333c51;border-radius:10px;overflow:hidden}
+canvas{max-width:100%;display:block;margin:auto}#scene{width:864px;image-rendering:pixelated}
+.line{justify-content:space-between;padding:12px 18px;color:#bcc5d9}
+strong{color:#8be2ce;font: bold 17px monospace}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+article{padding:12px;border-left:2px solid #464e64;color:#abb5ca}article strong{display:block;margin-top:6px}
+input{flex:1;accent-color:#efaa75;min-width:100px}p{color:#abb5ca;line-height:1.7}
+#pad{margin-left:auto;display:flex;gap:6px;touch-action:none;user-select:none}
+@media(max-width:620px){.metrics{grid-template-columns:1fr 1fr}button{padding:8px}#pad{margin:6px 0}}
+</style>
+<main>
+<header><div><small>DOTFORGE　/　MOTION STUDY　02</small><h1>지상 이동과 방향 전환</h1></div>
+<label>조작감　<select id="profile"><option value="quick">민첩형</option><option selected value="normal">기본형</option><option value="heavy">중량형</option></select></label></header>
+<nav id="modes"><button data-id="coast">가속 → 감속</button><button data-id="brake">급정지</button><button data-id="pivot">방향 전환</button><button data-id="live">직접 조작</button>
+<div id="pad"><button data-key="ArrowLeft">←</button><button data-key="ArrowRight">→</button><button data-key="Space">급정지</button></div></nav>
+<section><div class="line"><b id="state"></b><span id="cmd"></span><strong id="velocity"></strong></div>
+<canvas id="scene" width="288" height="106"></canvas>
+<div class="line"><span>속도 · px/s</span><span id="note">주황 선　입력 변경　 /　 민트 선　속도</span></div>
+<canvas id="graph" width="864" height="84"></canvas>
+<div class="line"><output id="clock"></output><input id="tick" aria-label="틱 탐색" type="range" min="0" max="112" value="0"><span id="frame"></span></div></section>
+<footer><button id="play">정지</button><button id="next">한 틱 →</button><button id="reset">처음부터</button>
+<select id="rate" aria-label="재생 속도"><option value="1">1×</option><option selected value=".5">½×</option><option value=".25">¼×</option></select></footer>
+<div class="metrics"></div>
+<p id="info"></p></main>
+<script>
+__MODEL__
+const actor=__ACTOR__, $=id=>document.getElementById(id), img=new Image();
+const names={idle:'대기',launch:'가속',run:'달리기',coast:'감속',brake:'급정지',pivot:'반전 제동',recover:'자세 회복'};
+let mode='pivot', frames=[], index=0, playing=true, last=0, carry=0, keys=new Set();
+const cfg=()=>profiles[$('profile').value];
+function pause(v){playing=!v;$('play').textContent=v?'재생':'정지'}
+function select(m){
+ const wasLive=mode==='live'; mode=m;index=carry=0;pause(false);keys.clear();
+ const live=m==='live';
+ $('rate').disabled=live;
+ if(live)$('rate').value='1';else if(wasLive)$('rate').value='.5';
+ frames=live?[initial()]:sequence(m,cfg(),actor.stride);
+ $('tick').disabled=live;
+ document.querySelectorAll('[data-id]').forEach(b=>b.classList.toggle('active',b.dataset.id===mode));
+ const stats=measure(live?sequence('pivot',cfg(),actor.stride):frames);
+ const metrics=live?[['최고 속도 도달',cfg().launch+' 틱'],['감속',cfg().coast+' 틱'],['급정지',cfg().brake+' 틱'],['반대 이동 시작',stats.reverse+' 틱째']]:
+ [['최고 속도 도달',stats.launch+' 틱'],['제동 시간',stats.stop+' 틱'],['제동 거리',stats.distance.toFixed(1)+' px'],['반대 이동 시작',stats.reverse?stats.reverse+' 틱째':'—']];
+ document.querySelector('.metrics').innerHTML=metrics.map(([a,b])=>'<article>'+a+'<strong>'+b+'</strong></article>').join('');
+ $('info').textContent=(live?'위 수치는 최고 속도 기준입니다.':'40틱까지 오른쪽으로 달린 뒤 41틱부터 '+({coast:'키를 놓습니다.',brake:'급정지를 누릅니다.',pivot:'왼쪽을 누릅니다. 81틱부터 키를 놓습니다.'})[m])+'　← → 또는 A D로 직접 조작하고, 스페이스로 급정지하세요. 1틱은 1/60초입니다.';
+ $('note').textContent=live?'최근 112틱　 /　 민트 선　속도':'주황 선　입력 변경　 /　 민트 선　속도';
+ draw();
+}
+function draw(){
+ const s=frames[index],c=$('scene').getContext('2d');
+ const r=(color,x,y,w,h)=>{c.fillStyle=color;c.fillRect(Math.round(x),y,w,h)};
+ const grid=(pitch,ratio)=>-((Math.round(s.x*ratio)%pitch+pitch)%pitch);
+ r('#171c2d',0,0,288,106);
+ for(let x=grid(72,.25);x<288;x+=72){
+ r('#273249',x+9,0,54,87);r('#33415a',x+16,0,40,87);
+ for(let i=0;i<8;i++){r('#1f283c',x+10+i*7,0,4,87);r('#171c2d',x+6+i*8,0,7,3+Math.abs(i-3)*3)}
+ r('#171c2d',x+1,2,9,85);r('#374357',x+1,0,1,87);
+ for(let y of [12,65,80])r('#242d42',x-2,y,14,4);
+ r('#53404a',x,38,10,15);r('#b16a50',x+2,40,6,10);r('#ffd68c',x+4,41,2,8);
+ }
+ r('#20273a',0,77,288,10);
+ for(let x=grid(32,1);x<288;x+=32){
+ r('#3c445b',x,87,31,19);r('#8991a3',x,87,31,1);r('#565f75',x,88,31,3);
+ r('#252c40',x,94,32,1);r('#252c40',x+15,95,1,11);r('#f2c28f',x,87,2,4);
+ }
+ const px=144;
+ r('#111623',px-17,86,34,2);
+ if(['brake','pivot'].includes(s.state))for(let i=0;i<7;i++)r(i%2?'#d69768':'#ffdf99',px+s.face*(12+i*2+s.age*2),85-(i*s.age)%9,2,1);
+ c.save();c.translate(px+(s.face<0?1:0),86);c.scale(s.face,1);
+ c.drawImage(img,s.pose%8*96,Math.floor(s.pose/8)*96,96,96,-48,-88,96,96);
+ const [x,y]=actor.anchors[s.pose].torch;
+ r('#e36937',x-50,y-93,5,6);r('#ffba48',x-49,y-95,3,7);r('#ffefd1',x-48,y-92,2,4);
+ c.restore();
+ $('state').textContent=names[s.state]+'　'+(s.face>0?'→':'←');
+ $('cmd').textContent='입력　'+(s.stop?'급정지':s.axis===1?'→':s.axis===-1?'←':'없음');
+ $('velocity').textContent=s.v.toFixed(1)+' px/s';
+ $('tick').value=index;$('clock').textContent=String(index).padStart(3,'0')+' T';
+ $('frame').textContent='F'+String(s.pose).padStart(2,'0')+'　x '+s.x.toFixed(1)+' px';
+ const g=$('graph').getContext('2d'),X=t=>12+t*7.5;
+ g.clearRect(0,0,864,84);g.fillStyle='#434e65';g.fillRect(12,42,840,1);
+ g.fillStyle='#ffb579';
+ if(mode!=='live')for(const t of mode==='pivot'?[41,81]:[41])g.fillRect(X(t),0,1,84);
+ g.strokeStyle='#83dcc8';g.lineWidth=2;g.beginPath();
+ frames.forEach((p,i)=>g.lineTo(X(i),42-p.v/4));g.stroke();
+ g.fillStyle='#fff';g.fillRect(X(index),0,1,84);g.fillRect(X(index)-3,39-s.v/4,7,7);
+}
+function advance(){
+ if(mode==='live'){
+ const axis=Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft'));
+ frames.push(step(frames.at(-1),axis,keys.has('Space'),cfg(),actor.stride));
+ if(frames.length>113)frames.shift();index=frames.length-1;
+ }else index=(index+1)%frames.length;
+}
+function loop(now){
+ if(playing){carry+=Math.min(100,now-last)*.06*(mode==='live'?1:+$('rate').value);
+ while(carry>=1){advance();carry--}draw()}
+ last=now;requestAnimationFrame(loop);
+}
+$('play').onclick=()=>pause(playing);
+$('next').onclick=()=>{pause(true);advance();draw()};
+$('reset').onclick=$('profile').onchange=()=>select(mode);
+$('tick').oninput=e=>{pause(true);index=+e.target.value;draw()};
+document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>select(b.dataset.id));
+document.querySelectorAll('select').forEach(el=>el.addEventListener('change',()=>el.blur()));
+function hold(key){if(mode!=='live')select('live');keys.add(key)}
+const code=e=>({KeyA:'ArrowLeft',KeyD:'ArrowRight'})[e.code]||e.code;
+onkeydown=e=>{if(['ArrowRight','ArrowLeft','Space'].includes(code(e))&&e.target.tagName!=='SELECT'){e.preventDefault();hold(code(e))}};
+onkeyup=e=>keys.delete(code(e));onblur=()=>keys.clear();
+document.querySelectorAll('[data-key]').forEach(b=>{
+ b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);hold(b.dataset.key)};
+ b.onlostpointercapture=()=>keys.delete(b.dataset.key);
+});
+img.onload=()=>{select(mode);requestAnimationFrame(loop)};img.src='sheet.png';
+</script></html>

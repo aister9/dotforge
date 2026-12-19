@@ -1,0 +1,225 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>dotforge · 검과 회피</title>
+<style>
+*{box-sizing:border-box}body{background:#0d1018;color:#f6efe7;font:14px system-ui;margin:0}
+main{max-width:904px;margin:3vh auto;padding:16px}header,nav,footer,.line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:20px}h1{font-size:26px;margin:6px 0}
+small,b,output{font:bold 13px monospace;color:#ffb579;letter-spacing:1px}
+button,select{color:#c5cbdb;border:1px solid #393f53;border-radius:7px;background:#1b202e;font:inherit;padding:8px 14px;cursor:pointer}
+.active,button:hover{background:#ffbd86;color:#201721;border-color:#ffbd86}
+section{margin:14px 0;background:#191e2c;border:1px solid #333c51;border-radius:10px;overflow:hidden}
+canvas{max-width:100%;display:block;margin:auto}#scene{width:864px;image-rendering:pixelated}
+.line{justify-content:space-between;padding:12px 18px;color:#bcc5d9}
+strong{color:#8be2ce;font: bold 17px monospace}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+article{padding:12px;border-left:2px solid #464e64;color:#abb5ca}article strong{display:block;margin-top:6px}
+input{flex:1;accent-color:#efaa75;min-width:100px}p{color:#abb5ca;line-height:1.7}
+#pad{margin-left:auto;display:flex;gap:6px;touch-action:none;user-select:none}
+@media(max-width:620px){.metrics{grid-template-columns:1fr 1fr}button{padding:8px}#pad{margin:6px 0}}
+</style>
+<main>
+<header><div><small>DOTFORGE　/　MOTION STUDY　05</small><h1>대시 · 회피 · 검술 리그</h1></div>
+<label>조작감　<select id="profile"><option value="quick">민첩형</option><option selected value="normal">기본형</option><option value="heavy">중량형</option></select></label></header>
+<nav id="modes"><button data-id="dash">지상 대시</button><button data-id="air">공중 대시</button><button data-id="wall">벽</button><button data-id="dodge">회피</button><button data-id="cut">베기</button><button data-id="spin">회전 베기</button><button data-id="live">직접 조작</button></nav>
+<nav style="margin-top:8px"><small>← → 이동　Z 점프　Space 급정지</small><div id="pad"><button data-key="ArrowLeft">←</button><button data-key="ArrowRight">→</button><button data-key="KeyZ">점프 Z</button><button data-key="KeyX">대시 X</button><button data-key="KeyC">회피 C</button><button data-key="KeyV">베기 V</button><button data-key="KeyB">회전 B</button></div></nav>
+<section><div class="line"><b id="state"></b><span id="cmd"></span><strong id="velocity"></strong></div>
+<canvas id="scene" width="432" height="256"></canvas>
+<div class="line"><span>동작 구간</span><span id="note">주황 선　입력 변경　 /　 민트 선　속도</span></div>
+<canvas id="graph" width="864" height="84"></canvas>
+<div class="line"><output id="clock"></output><input id="tick" aria-label="틱 탐색" type="range" min="0" max="150" value="0"><span id="frame"></span></div></section>
+<footer><button id="play">정지</button><button id="next">한 틱 →</button><button id="reset">처음부터</button>
+<select id="rate" aria-label="재생 속도"><option value="1">1×</option><option selected value=".5">½×</option><option value=".25">¼×</option></select><label><input type="checkbox" id="hit" style="min-width:0"> 충돌 상자</label></footer>
+<div class="metrics"></div>
+<section><div class="line"><small>원본 도트　·　2×</small><select id="depth" aria-label="가림 순서"><option value="auto">앞뒤 자동 판정</option><option value="front">항상 몸 앞</option><option value="back">항상 몸 뒤</option><option value="body">몸만 보기</option></select><label><input type="checkbox" checked id="light" style="min-width:0"> 검광</label><label><input type="checkbox" id="bones" style="min-width:0"> 관절 표시</label></div>
+<canvas id="close" width="432" height="328" style="width:864px;image-rendering:pixelated"></canvas>
+<div class="line"><label for="length">검 길이</label><input id="length" type="range" min="24" max="48" value="38"><output id="size"></output><span id="tip"></span></div></section><p id="info"></p></main>
+<script>
+__MODEL__
+__JUMP__
+__PLATFORM__
+__BLADE__
+const jump=jumpModel({initial,step,topSpeed});
+let pending=false;
+const actor=__ACTOR__, $=id=>document.getElementById(id), img=new Image(), original=new Image();
+const names={takeoff:'도약',rise:'상승',apex:'정점',fall:'낙하',land:'착지',idle:'대기',launch:'가속',run:'달리기',coast:'감속',brake:'급정지',pivot:'반전 제동',recover:'자세 회복'};
+const world=platformModel(jump,actor.stride);
+const events={jump:'도약',late:'코요테 점프',buffer:'예약 점프',edge:'발판 이탈',land:'착지',ceiling:'천장 충돌',wall:'벽 충돌'};
+const labels={floor:'바닥',roof:'지붕',A:'발판 A',B:'이동 발판 B',C:'발판 C'};
+const model=bladeModel(world,actor);
+const actions={dash:'지상 대시',air:'공중 대시',dodge:'후방 회피',cut:'베기',spin:'회전 베기'};
+const commands={KeyX:'dash',KeyC:'dodge',KeyV:'cut',KeyB:'spin'};
+const colors=actor.palette.map(({r,g,b})=>'rgb('+[r,g,b]+')');
+let course='spin',command='';
+let mode='spin', frames=[], index=0, playing=true, last=0, carry=0, keys=new Set();
+const cfg=()=>profiles[$('profile').value];
+function pause(v){playing=!v;$('play').textContent=v?'재생':'정지'}
+function select(m){
+ const current=frames[index];
+ const live=m==='live';
+ if(!live)course=m;
+ if(live&&mode!=='live')$('rate').value='1';
+ if(!live&&mode==='live')$('rate').value='.5';
+ mode=m;index=carry=0;pause(false);keys.clear();pending=false;command='';
+ $('rate').disabled=live;
+ frames=live?[current||model.start(course)]:model.trial(course,cfg());
+ $('tick').disabled=live;
+ document.querySelectorAll('[data-id]').forEach(b=>b.classList.toggle('active',b.dataset.id===mode));
+ $('info').textContent='X 대시 · C 후방 회피 · V 베기 · B 회전 베기. 회전 베기의 23틱과 33틱에서 일시 정지하고 가림 순서를 바꿔 보세요. 어깨, 팔꿈치, 손잡이와 검끝은 발 중앙을 기준으로 계산합니다.';
+ $('note').textContent='주황　이동 기술　 /　 민트　회피 무적　 /　 분홍　검격 활성';
+ draw();
+}
+function draw(){
+ const s=frames[index],c=$('scene').getContext('2d');
+ const r=(color,x,y,w,h)=>{c.fillStyle=color;c.fillRect(Math.round(x),y,w,h)};
+ const grid=(pitch,ratio)=>-((Math.round(s.x*ratio)%pitch+pitch)%pitch);
+ const left=Math.round(Math.min(336,Math.max(0,s.x-184)));
+ const px=Math.round(s.x)-left,ground=237+Math.round(Math.max(0,s.h-155));
+ const foot=ground-Math.round(s.h);
+ r('#171c30',0,0,432,256);
+ for(let x=grid(96,.2);x<432;x+=96){
+   r('#232f47',x+10,8,76,248);
+   for(let i=0;i<9;i++){
+     let y=19+Math.round(39*(Math.abs(i-4)/4)**2);
+     r('#344860',x+14+i*8,y,5,256-y);
+     r('#425873',x+14+i*8,y,1,256-y);
+   }
+   for(let y of [74,139,190,242])r('#20283e',x+8,y,80,4);
+   r('#171d30',x-7,0,16,256);r('#3a465f',x-7,0,2,256);
+   for(let y of [32,115,188])r('#29334b',x-11,y,24,6);
+   r('#684339',x-4,94,10,16);r('#d98249',x-2,96,6,10);r('#ffdb8a',x,97,2,7);
+ }
+ const terrain=world.blocks(s.t);
+ for(const b of terrain){
+   const bx=Math.round(b.x)-left, by=ground-b.y+1, active=s.support===b.id;
+   const accent=b.id==='B'?'#ffbc72':b.one?'#81dbca':'#a7adc4';
+   r('#111726',bx,by,b.w,b.d);
+   for(let y=0;y<b.d;y+=16)for(let x=0;x<b.w;x+=24){
+     let w=Math.min(23,b.w-x-1),d=Math.min(15,b.d-y-1);
+     r('#39445b',bx+x,by+y,w,d);
+     r('#535e75',bx+x,by+y,w,2);
+     r('#252e42',bx+x,by+y+d-2,w,2);
+   }
+   r(active?'#fff1ca':accent,bx,by,b.w,2);
+   if(b.one){
+     for(let q=5;q<b.w;q+=16)r(accent,bx+q,by+4,3,2);
+     c.fillStyle=accent;c.font='bold 10px monospace';c.fillText(b.id,bx+4,by-5);
+     if(b.id==='B')for(let q=264;q<424;q+=5)r(accent,q-left,by+16,2,1);
+   }
+ }
+ if(mode!=='live')for(const p of frames.filter((a,i)=>i%2&&!a.support))
+   r('#a9f0da',p.x-left,ground-Math.round(p.h),2,2);
+ if(s.event==='land'||s.state==='brake')for(let side of [-1,1])for(let i=0;i<(s.depth>=160?9:4);i++)
+   r(i%2?'#d69768':'#ffdf99',px+side*(10+i*3),foot-1-i*3%7,2,1);
+ const length=+$('length').value,rig=swordRig(actor,s,length),depth=$('depth').value;
+ let contact='';
+ if(['spin','cut','dodge'].includes(course)){
+   for(const x of [155,253]){
+     const hit=touches(actor,frames[index-1],s,length,x,38);
+     if(hit)contact=x===155?'왼쪽 명중':'오른쪽 명중';
+     const u=x-left,v=ground-38;
+     for(let j=-6;j<=6;j++){
+       const w=6-Math.abs(j);
+       r(hit?'#fff4b1':'#91485d',u-w,v+j,w*2+1,1);
+     }
+     r(hit?'#ffac48':'#ffc9a0',u-1,v-1,3,3);
+   }
+   if(course==='dodge'&&s.t>=14&&s.t<=18){
+     r(s.t===18?'#ff5c78':'#b87468',175-left,ground-65,2,65);
+     if(s.t===18&&Math.abs(s.x-176)<12&&s.h<65)contact=s.safe?'회피 성공':'피격';
+   }
+ }
+ function paint(ctx,x,y,rig,large=false){
+   ctx.save();ctx.translate(x,y);ctx.scale(s.face,1);
+   function dots(list){for(const [u,v,col] of list){ctx.fillStyle=colors[col];ctx.fillRect(u,v,1,1)}}
+   if(depth==='back'||depth==='auto')dots(rig.bg);
+   if(depth==='back')dots(rig.fg);
+   ctx.save();ctx.scale(rig.flip,1);
+   const dim=large?256:96;
+   ctx.drawImage(large?original:img,s.pose%8*dim,Math.floor(s.pose/8)*dim,dim,dim,-(large?133:48)-(rig.flip*s.face<0?1:0),large?-235:-88,dim,dim);
+   ctx.restore();
+   if(depth==='front')dots(rig.bg);
+   if(depth==='front'||depth==='auto')dots(rig.fg);
+   if($('light').checked && depth!=='body')dots(bladeLight(actor,frames,index,length,large?8/3:1));
+   if($('bones').checked){
+     const pts=[rig.shoulder,rig.elbow,rig.grip,rig.tip];
+     ctx.fillStyle='#83facc';
+     for(let i=0;i<3;i++){
+       const [a,b]=pts[i],[u,v]=pts[i+1],n=Math.max(1,Math.abs(u-a),Math.abs(v-b));
+       for(let j=0;j<n;j+=2)ctx.fillRect(Math.round(a+(u-a)*j/n),Math.round(b+(v-b)*j/n),1,1);
+     }
+     ctx.fillStyle='#ff9c55';for(const [u,v] of pts)ctx.fillRect(u-1,v-1,3,3);
+   }
+   ctx.restore();
+ }
+ if(['dash','air','dodge'].includes(s.action)){
+   for(let i=3;i>=1;i--){
+     const p=frames[index-i*2];if(!p||p.action!==s.action)continue;
+     c.save();c.globalAlpha=.36/i;c.translate(Math.round(p.x)-left,ground-Math.round(p.h));c.scale(p.face,1);
+     c.drawImage(img,p.pose%8*96,Math.floor(p.pose/8)*96,96,96,-48,-88,96,96);c.restore();
+   }
+ }
+ paint(c,px,foot,rig);
+ const close=$('close').getContext('2d');
+ close.fillStyle='#182127';close.fillRect(0,0,432,328);
+ close.fillStyle='#526072';close.fillRect(0,311,432,1);
+ paint(close,216,310,swordRig(actor,s,length,8/3),true);
+ $('size').textContent=length+' px';
+ $('tip').textContent='검끝 XYZ　'+rig.tip.join(' / ')+'　·　'+(rig.rear?'후면':'전면');
+ if($('hit').checked){
+   c.strokeStyle=s.support?'#88f5d1':'#ffcb8e';
+   c.strokeRect(px-10.5,foot-55.5,21,55);
+   r('#fff',px-2,foot,5,1);
+ }
+ $('state').textContent=(contact||events[s.event]||actions[s.action]||names[s.state])+'　'+(s.face>0?'→':'←');
+ $('cmd').textContent=(labels[s.support]||'공중')+'　'+(s.queued?actions[s.queued]+' 예약':'높이 '+s.h.toFixed(1)+' px');
+ const vx=(s.x-(frames[index-1]?.x??s.x))*60;
+ $('velocity').textContent='X '+vx.toFixed(0)+'　Y '+(s.vy*60).toFixed(0)+' px/s';
+ $('tick').value=index;$('clock').textContent=String(s.t).padStart(3,'0')+' T';
+ $('frame').textContent='F'+String(s.pose).padStart(2,'0')+'　x '+s.x.toFixed(1)+' px';
+ const metrics=[['동작',s.action?(s.k+1)+' / '+model.duration[s.action]:'이동'],['회피 판정',s.safe?'무적':'피격 가능'],['검격',s.active?'활성':'비활성'],['공중 대시',s.used?'소진':s.cool?'대기 '+s.cool+'T':'가능']];
+ document.querySelector('.metrics').innerHTML=metrics.map(([a,b])=>'<article>'+a+'<strong>'+b+'</strong></article>').join('');
+ const g=$('graph').getContext('2d'),X=t=>12+t*5.6;
+ g.clearRect(0,0,864,84);
+ frames.forEach((p,i)=>{
+ g.fillStyle=p.safe?'#83dcc8':p.active?'#ff7699':p.action?'#ffb579':'#38445c';
+ g.fillRect(Math.round(X(i)),p.action?18:34,4,p.action?44:12);
+ });
+ g.fillStyle='#fff';g.fillRect(X(index),0,1,84);
+}
+function advance(){
+ if(mode==='live'){
+ const axis=Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft'));
+ frames.push(model.update(frames.at(-1),axis,keys.has('Space'),keys.has('KeyZ'),cfg(),pending,command));pending=false;command="";
+ if(frames.length>151)frames.shift();index=frames.length-1;
+ }else index=(index+1)%frames.length;
+}
+function loop(now){
+ if(playing){carry+=Math.min(100,now-last)*.06*(mode==='live'?1:+$('rate').value);
+ while(carry>=1){advance();carry--}draw()}
+ last=now;requestAnimationFrame(loop);
+}
+$('play').onclick=()=>pause(playing);
+$('next').onclick=()=>{pause(true);advance();draw()};
+$('reset').onclick=$('profile').onchange=()=>{frames=[];select(mode)};
+$('light').onchange=$('hit').onchange=$('depth').onchange=$('bones').onchange=$('length').oninput=draw;
+$('tick').oninput=e=>{pause(true);index=+e.target.value;draw()};
+document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>select(b.dataset.id));
+document.querySelectorAll('select').forEach(el=>el.addEventListener('change',()=>el.blur()));
+function hold(key){if(mode!=='live')select('live');if(commands[key]&&!keys.has(key))command=commands[key];if(key==='KeyZ'&&!keys.has(key))pending=true;keys.add(key)}
+const code=e=>({ArrowUp:'KeyZ',KeyA:'ArrowLeft',KeyD:'ArrowRight'})[e.code]||e.code;
+onkeydown=e=>{if(['ArrowRight','ArrowLeft','KeyZ','Space',...Object.keys(commands)].includes(code(e))&&e.target.tagName!=='SELECT'){e.preventDefault();hold(code(e))}};
+onkeyup=e=>keys.delete(code(e));onblur=()=>{keys.clear();pending=false};
+document.querySelectorAll('[data-key]').forEach(b=>{
+ b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);hold(b.dataset.key)};
+ b.onlostpointercapture=()=>keys.delete(b.dataset.key);
+});
+img.onload=()=>{original.src='originals.png'};
+original.onload=()=>{select(mode);requestAnimationFrame(loop)};img.src='body.png';
+</script></html>
+
+
+
+
+
+
+

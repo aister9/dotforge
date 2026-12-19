@@ -1,0 +1,311 @@
+{
+  "width": 256,
+  "height": 256,
+  "max_colors": 16,
+  "bg_index": 0,
+  "palette": {
+    "name": "Twilight Lighthouse 16",
+    "colors": [
+      "#0b0e1e",
+      "#181d3d",
+      "#2a2f5e",
+      "#4a3b6e",
+      "#85456c",
+      "#c95d5b",
+      "#e89254",
+      "#f7cf78",
+      "#fff6d6",
+      "#3c5b7c",
+      "#5f8cb0",
+      "#9ac4d8",
+      "#1c3557",
+      "#2e547d",
+      "#477aa3",
+      "#7eb5cc"
+    ]
+  },
+  "ops": [
+    {
+      "op": "gradient",
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 168,
+      "dir": "vertical",
+      "ramp": [0, 1, 2, 3, 4, 5, 6],
+      "matrix": "bayer4x4"
+    },
+    {
+      "op": "twinkling_stars",
+      "x": 0,
+      "y": 4,
+      "w": 256,
+      "h": 92,
+      "count": 68,
+      "seed": 1337,
+      "ramp": [11, 7, 8],
+      "only_on": [0, 1, 2]
+    },
+    {
+      "op": "sdf",
+      "sdf": {
+        "shape": "circle",
+        "cx": 62.0,
+        "cy": 52.0,
+        "r": 20.0
+      },
+      "ramp": [6, 7, 8],
+      "shade": {
+        "light_dir": [-0.55, -0.55, 0.62],
+        "bevel_depth": 15.0,
+        "rim_strength": 0.08,
+        "matrix": "bayer4x4"
+      }
+    },
+    {
+      "op": "drifting_clouds",
+      "x": 0,
+      "y": 78,
+      "w": 256,
+      "h": 68,
+      "scale": 32.0,
+      "seed": 77,
+      "octaves": 3,
+      "threshold": 0.50,
+      "drift_cycles": 1.0,
+      "ramp": [3, 4, 6, 7],
+      "matrix": "bayer4x4"
+    },
+    {
+      "op": "polygon",
+      "points": [[0, 168], [26, 144], [58, 154], [94, 134], [136, 158], [166, 168]],
+      "color": 2
+    },
+    {
+      "op": "polygon",
+      "points": [[112, 168], [148, 144], [186, 152], [224, 138], [256, 154], [256, 168]],
+      "color": 1
+    },
+    {
+      "op": "water_waves",
+      "x": 0,
+      "y": 168,
+      "w": 256,
+      "h": 88,
+      "wave_rows": 7.0,
+      "speed_cycles": 2.0,
+      "ramp": [12, 13, 14, 15],
+      "matrix": "horizontal_scanline"
+    },
+    {
+      "op": "water_reflection",
+      "cx": 62.0,
+      "y_start": 169,
+      "height": 74,
+      "top_half_width": 22.0,
+      "ramp": [6, 7, 8]
+    }
+  ],
+  "layers": [
+    {
+      "name": "cliff_and_lighthouse",
+      "transparent_index": 0,
+      "ops": [
+        {
+          "op": "sdf",
+          "sdf": {
+            "shape": "smooth_union",
+            "k": 10.0,
+            "a": {
+              "shape": "rounded_box",
+              "cx": 204.0,
+              "cy": 210.0,
+              "hw": 58.0,
+              "hh": 46.0,
+              "radius": 14.0
+            },
+            "b": {
+              "shape": "circle",
+              "cx": 164.0,
+              "cy": 218.0,
+              "r": 26.0
+            }
+          },
+          "ramp": [1, 2, 3, 9],
+          "shade": {
+            "light_dir": [-0.65, -0.6, 0.46],
+            "bevel_depth": 14.0,
+            "rim_strength": 0.14,
+            "matrix": "bayer4x4"
+          }
+        },
+        {
+          "op": "noise_clusters",
+          "x": 136,
+          "y": 162,
+          "w": 120,
+          "h": 94,
+          "kind": "fbm",
+          "scale": 18.0,
+          "seed": 99,
+          "octaves": 3,
+          "threshold": 0.56,
+          "ramp": [1, 2, 9],
+          "matrix": "bayer4x4",
+          "only_on": [1, 2, 3, 9]
+        },
+        {
+          "op": "polygon",
+          "points": [[180, 168], [186, 86], [206, 86], [212, 168]],
+          "color": 8
+        },
+        {
+          "op": "polygon",
+          "points": [[196, 168], [198, 86], [206, 86], [212, 168]],
+          "color": 10
+        },
+        {
+          "op": "polygon",
+          "points": [[203, 168], [202, 86], [206, 86], [212, 168]],
+          "color": 9
+        },
+        {
+          "op": "rect",
+          "x": 184, "y": 104, "w": 14, "h": 14, "color": 5
+        },
+        {
+          "op": "rect",
+          "x": 198, "y": 104, "w": 10, "h": 14, "color": 4
+        },
+        {
+          "op": "rect",
+          "x": 182, "y": 134, "w": 15, "h": 14, "color": 5
+        },
+        {
+          "op": "rect",
+          "x": 197, "y": 134, "w": 13, "h": 14, "color": 4
+        },
+        {
+          "op": "rect",
+          "x": 192, "y": 154, "w": 6, "h": 12, "color": 1
+        },
+        {
+          "op": "rect",
+          "x": 193, "y": 122, "w": 4, "h": 6, "color": 7
+        },
+        {
+          "op": "rect",
+          "x": 181, "y": 82, "w": 30, "h": 4, "color": 2
+        },
+        {
+          "op": "rect",
+          "x": 181, "y": 81, "w": 16, "h": 2, "color": 11
+        },
+        {
+          "op": "rect",
+          "x": 186, "y": 67, "w": 20, "h": 15, "color": 6
+        },
+        {
+          "op": "rect",
+          "x": 189, "y": 69, "w": 14, "h": 11, "color": 7
+        },
+        {
+          "op": "rect",
+          "x": 192, "y": 71, "w": 8, "h": 7, "color": 8
+        },
+        {
+          "op": "line",
+          "x0": 186, "y0": 67, "x1": 186, "y1": 81, "color": 2
+        },
+        {
+          "op": "line",
+          "x0": 205, "y0": 67, "x1": 205, "y1": 81, "color": 1
+        },
+        {
+          "op": "sdf",
+          "sdf": {
+            "shape": "subtract",
+            "a": {
+              "shape": "circle",
+              "cx": 196.0,
+              "cy": 66.0,
+              "r": 12.0
+            },
+            "b": {
+              "shape": "rounded_box",
+              "cx": 196.0,
+              "cy": 74.0,
+              "hw": 16.0,
+              "hh": 8.0,
+              "radius": 0.0
+            }
+          },
+          "ramp": [1, 4, 5, 6],
+          "shade": {
+            "light_dir": [-0.6, -0.6, 0.52],
+            "bevel_depth": 8.0,
+            "rim_strength": 0.0,
+            "matrix": "bayer4x4"
+          }
+        },
+        {
+          "op": "rect",
+          "x": 184, "y": 65, "w": 24, "h": 2, "color": 1
+        },
+        {
+          "op": "line",
+          "x0": 196, "y0": 47, "x1": 196, "y1": 54, "color": 7
+        },
+        {
+          "op": "outline",
+          "bg_index": 0,
+          "style": {
+            "sel_out": {
+              "lit_index": 2,
+              "shadow_index": 1
+            }
+          },
+          "connectivity": "four"
+        }
+      ]
+    },
+    {
+      "name": "foreground_rocks",
+      "transparent_index": 0,
+      "ops": [
+        {
+          "op": "polygon",
+          "points": [[0, 256], [0, 232], [24, 238], [46, 256]],
+          "color": 1
+        }
+      ]
+    }
+  ],
+  "post_ops": [
+    {
+      "op": "shoreline_foam",
+      "y_min": 170,
+      "y_max": 255,
+      "water_indices": [12, 13, 14, 15],
+      "rock_indices": [1, 2, 3, 9],
+      "foam_ramp": [14, 15, 11, 8]
+    },
+    {
+      "op": "volumetric_beam",
+      "origin_x": 196.0,
+      "origin_y": 74.0,
+      "length": 196.0,
+      "spread_deg": 11.5,
+      "motion": "rotating360",
+      "ramp": [6, 7, 8],
+      "matrix": "bayer4x4",
+      "preserve_indices": [8]
+    }
+  ],
+  "animation": {
+    "frames": 24,
+    "delay_cs": 8,
+    "procedural": true,
+    "cycles": []
+  }
+}

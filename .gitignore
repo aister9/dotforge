@@ -1,0 +1,82 @@
+# Rust build artifacts
+/target
+**/*.rs.bk
+*.pdb
+
+# Generated renders, sprite sheets, GIFs, and bake outputs
+/output
+
+# Local source & derived assets (excluded from VCS for copyright/IP safety)
+/assets/
+
+# Non-procedural / third-party-derived scenes & manifests (kept locally only)
+/scenes/assets/
+/scenes/cycles/
+/scenes/surfels/
+/scenes/voxels/
+/scenes/cq_lucid*.json
+/scenes/dungeon_explorer_512.json
+/scenes/firekeeper*.json
+/scenes/honeydew*.json
+/scenes/lucid_*.json
+/scenes/malenia_*.json
+/scenes/mochi.json
+
+# Keep only pure procedural CLI examples in VCS (local examples stay on disk)
+/crates/dotforge-cli/examples/*
+!/crates/dotforge-cli/examples/snk_vfx.rs
+!/crates/dotforge-cli/examples/retro64_vfx.rs
+
+# Character-specific / raw-asset-dependent scripts (generic tools stay tracked)
+/tools/build_25d_stage.py
+/tools/build_hybrid_scenes.py
+/tools/compare_regions.py
+/tools/compare_semantic.py
+/tools/firekeeper_*
+/tools/render_firekeeper_eight.ps1
+/tools/pixel-audit.ps1
+/tools/test_voxel_drape.py
+/tools/test_voxel_regions.py
+/tools/test_voxel_semantic.py
+
+# Docs referencing scraped / third-party character studies
+/docs/references/07-character-sprites.md
+/docs/references/08-explorer-motion.md
+/docs/references/09-ember-duel.md
+/docs/pixel-motion-*.md
+
+# Local ML model weights (Depth Anything, Grounding DINO, SAM 2, etc.)
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+*.onnx
+
+# Python caches & virtual environments
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Node.js
+node_modules/
+
+# Godot cache & import metadata
+.godot/
+*.import
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Editor & OS metadata / temp files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+*.bak
+*.swp
+*~

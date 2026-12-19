@@ -1,0 +1,82 @@
+<!doctype html><html lang="ko"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>dotforge · Voxel study</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 48% 43%,#303447,#10131a 72%);color:#f7efe3;font:14px "Malgun Gothic",sans-serif}
+canvas{width:100vw;height:100dvh;display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+header,footer{position:fixed;left:3vw;pointer-events:none}header{top:4vh}footer{bottom:4vh;color:#c1c7d0}
+small{letter-spacing:.18em;color:#ffc581;font:bold 13px monospace}h1{font:clamp(24px,4vw,56px) Georgia,serif;text-transform:capitalize;margin:8px 0 14px}
+nav{position:fixed;top:4vh;right:3vw;display:grid;gap:6px}
+button{background:#171922dd;border:1px solid #454b57;border-radius:6px;color:inherit;padding:10px 16px;cursor:pointer}
+button:hover,button:focus{border-color:#ffc581;color:#ffc581}
+@media(max-width:720px){nav{top:auto;bottom:3vh;display:flex;flex-wrap:wrap;left:3vw}button{padding:7px 10px}footer{display:none}}
+aside{position:fixed;left:3vw;top:calc(4vh + 135px);display:grid;gap:6px}
+aside button[aria-pressed=true]{color:#ffc581;border-color:#a88552}
+aside button[aria-pressed=false]{text-decoration:line-through;opacity:.7}
+@media(max-width:720px){aside{display:flex;flex-wrap:wrap;top:calc(4vh + 105px)}}
+</style>
+<canvas></canvas><header><small>DOTFORGE &nbsp; / &nbsp; VOXEL</small><h1>__TITLE__</h1>__INFO__</header>
+<nav></nav><aside></aside><footer>드래그로 회전 &nbsp; · &nbsp; 휠로 확대 &nbsp; · &nbsp; Shift + 드래그로 이동</footer>
+<script>
+const canvas=document.querySelector("canvas"),gl=canvas.getContext("webgl2",{antialias:true,alpha:true});
+if(!gl){document.querySelector("h1").textContent="WebGL 2 필요";throw Error("WebGL 2 unavailable")}
+const prog=gl.createProgram();
+function shader(type,src){
+ const s=gl.createShader(type);gl.shaderSource(s,"#version 300 es\n"+src);gl.compileShader(s);
+ if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(prog,s)
+}
+shader(gl.VERTEX_SHADER,`
+layout(location=0) in vec4 cell;
+layout(location=1) in vec3 color;
+uniform vec3 rightDir,upDir,eye;
+uniform vec2 scale,pan;
+out vec3 tint;
+void main(){
+ int k=int(cell.w)/2;
+ vec3 n=vec3(0); n[k]=mod(cell.w,2.)*2.-1.;
+ vec3 p=cell.xyz+.5+.5*n;
+ p[(k+1)%3]+=float(gl_VertexID%2)-.5;
+ p[(k+2)%3]+=float(gl_VertexID/2)-.5;
+ p=p/__SIZE__.0-.5;
+ gl_Position=vec4(vec2(dot(p,rightDir),dot(p,upDir))*scale+pan,-dot(p,eye),1.);
+ tint=color*(.97+dot(n,vec3(-.14,-.05,.21)));
+}`);
+shader(gl.FRAGMENT_SHADER,`precision highp float;
+in vec3 tint;out vec4 frag;
+void main(){frag=vec4(tint,1.);}`);
+gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);
+const raw=Uint8Array.from(atob('__DATA__'),c=>c.charCodeAt(0));
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,raw,gl.STATIC_DRAW);
+for(let i=0;i<2;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,4-i,gl.UNSIGNED_BYTE,!!i,7,i*4);gl.vertexAttribDivisor(i,1)}
+gl.enable(gl.DEPTH_TEST);
+const counts=__COUNTS__,shown=counts.map(()=>true);let yaw=.34,pitch=.13,zoom=1,dx=0,dy=0;
+function draw(){
+ const w=canvas.width,h=canvas.height,s=Math.sin(yaw),c=Math.cos(yaw),t=Math.sin(pitch),r=Math.cos(pitch),z=1.87*Math.min(w*.76,h*.94)*zoom;
+ const loc=k=>gl.getUniformLocation(prog,k);
+ gl.uniform3f(loc('rightDir'),c,s,0);gl.uniform3f(loc('upDir'),-s*t,c*t,r);gl.uniform3f(loc('eye'),s*r,-c*r,t);
+ gl.uniform2f(loc('scale'),z/w,z/h);gl.uniform2f(loc('pan'),dx,dy);
+ gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT); let offset=0;
+ counts.forEach((count,k)=>{
+  if(shown[k]){
+   for(let i=0;i<2;i++)gl.vertexAttribPointer(i,4-i,gl.UNSIGNED_BYTE,!!i,7,offset*7+i*4);
+   gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,count)
+  }
+  offset+=count;
+ })
+}
+function size(){canvas.width=innerWidth*Math.min(2,devicePixelRatio);canvas.height=innerHeight*Math.min(2,devicePixelRatio);gl.viewport(0,0,canvas.width,canvas.height);draw()}
+onresize=size;size();
+let start;
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);start=[e.clientX,e.clientY,yaw,pitch,dx,dy]};
+canvas.onpointermove=e=>{if(!canvas.hasPointerCapture(e.pointerId))return;let x=e.clientX-start[0],y=e.clientY-start[1];
+if(e.shiftKey){dx=start[4]+2*x/innerWidth;dy=start[5]-2*y/innerHeight}else{yaw=start[2]-x*.009;pitch=Math.max(-1.571,Math.min(1.571,start[3]+y*.009))}draw()};
+canvas.onwheel=e=>{e.preventDefault();zoom=Math.max(.35,Math.min(6,zoom*Math.exp(-e.deltaY*.001)));draw()};
+for(const [label,a,b] of [['초기화',20,8],['정면',0,0],['후면',180,0],['좌측',-90,0],['우측',90,0],['상면',0,90],['하면',0,-90],['＋'],['−']]){
+ const el=document.createElement('button');el.textContent=label;el.onclick=()=>{if(a===undefined)zoom=Math.max(.35,Math.min(6,zoom*(label==='＋'?1.25:.8)));else{yaw=a*Math.PI/180;pitch=b*Math.PI/180;zoom=1;dx=dy=0}draw()};document.querySelector('nav').append(el)}
+if(counts.length>1)counts.forEach((n,k)=>{
+ const b=document.createElement('button');b.textContent=['몸통','망토','머리카락','의수와 검','맨팔'][k];
+ b.setAttribute('aria-pressed','true');b.onclick=()=>{shown[k]=!shown[k];b.setAttribute('aria-pressed',String(shown[k]));draw()};
+ document.querySelector('aside').append(b)
+});
+</script></html>
+

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pixel Lab · 몸통 회전 연구</title>
+<style>
+body{background:#10151b;color:#efe9da;font:15px system-ui;margin:4vw auto;padding:0 4%;max-width:1100px}
+small,output{color:#ebba78;letter-spacing:.08em;font:14px monospace}
+h1{margin:8px 0 20px}h2{font-size:18px;margin:0 0 12px}
+header,section,nav{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between}section{margin:16px 0 30px}
+article{background:#202933;flex:1;min-width:min(310px,80vw);border-radius:12px;padding:16px}
+canvas{display:block;width:100%;image-rendering:pixelated;background:#151e25;margin-bottom:12px}
+nav{gap:8px}button,select{border:1px solid #51585e;background:#29333d;padding:6px 11px;border-radius:5px;color:inherit;cursor:pointer}
+input{accent-color:#ffba6b;min-width:0;flex:1}output{display:block;margin-top:10px;letter-spacing:0}
+</style>
+<small>PIXEL LAB　 /　 MOTION 08</small>
+<header><h1>몸통 회전과 검광</h1><nav><label><input type=checkbox checked id=fx> 전경 검광</label>
+<select id=speed aria-label="재생 속도"><option value=".25">0.25×</option><option value=".5" selected>0.5×</option><option value="1">1×</option></select>
+<button id=play>일시 정지</button></nav></header>
+<section></section>
+<h2>몸통 16방향　<small>0° 우측　90° 정면　180° 좌측　270° 후면</small></h2>
+<canvas id=atlas width=984 height=336></canvas>
+<script>
+const clips=/*clips*/;
+const images=/*images*/.map(src=>Object.assign(new Image(),{src}));
+let playing=true,last=0;
+const play=document.querySelector('#play'), fx=document.querySelector('#fx'), speed=document.querySelector('#speed');
+function toggle(on){playing=on;play.textContent=on?'일시 정지':'재생'}
+play.onclick=()=>toggle(!playing);
+const draws=clips.map((frames,j)=>{
+ const panel=document.createElement('article');
+ document.querySelector('section').append(panel);
+ panel.innerHTML='<h2>'+['횡베기','회전베기'][j]+'</h2><canvas width="192" height="144"></canvas><nav><button>◀</button><input aria-label="자세" type=range min=0 max="'+(frames.length-1)+'"><button>▶</button></nav><output></output>';
+ const ctx=panel.querySelector('canvas').getContext('2d'),bar=panel.querySelector('input');
+ const seq=frames.flatMap(([n],k)=>Array(n).fill(k));
+ let t=seq.indexOf(j?14:8);
+ function seek(k){toggle(false);t=seq.indexOf((k+frames.length)%frames.length)}
+ bar.oninput=()=>seek(+bar.value);
+ panel.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>seek(seq[Math.floor(t)]+(i?1:-1)));
+ return dt=>{
+  t=(t+dt)%seq.length;
+  const k=seq[Math.floor(t)], [,a,b]=frames[k];
+  bar.value=k;
+  ctx.clearRect(0,0,192,144);
+  ctx.fillStyle='#48535b';ctx.fillRect(0,134,192,1);
+  const [w,h,n,x,y]=j?[160,112,8,16,32]:[192,144,6,0,0];
+  for(const i of (j?[3,4]:[0,1,2]).slice(0,fx.checked?3:1))
+   ctx.drawImage(images[i],k%n*w,Math.floor(k/n)*h,w,h,x,y,w,h);
+  panel.querySelector('output').textContent=(k+1)+' / '+frames.length+'　 어깨 '+Math.round(a)+'°　 허리 '+Math.round(b)+'°';
+ };
+});
+Promise.all(images.map(im=>im.decode())).then(()=>{
+ const atlas=document.querySelector('#atlas').getContext('2d');
+ for(let k=0;k<16;k++)atlas.drawImage(images[5],k%4*123,Math.floor(k/4)*168,123,168,k%8*123,Math.floor(k/8)*168,123,168);
+ function loop(now){draws.forEach(draw=>draw(playing&&last?(now-last)*.06*speed.value:0));last=now;requestAnimationFrame(loop)}
+ requestAnimationFrame(loop);
+});
+</script></html>

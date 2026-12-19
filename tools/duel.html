@@ -1,0 +1,93 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>dotforge · 철갑병과의 검격</title>
+<style>
+*{box-sizing:border-box}body{margin:3vh auto;padding:0 18px;max-width:940px;background:#10171b;color:#f2ebda;font:15px system-ui}
+header,nav,footer,aside{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header,aside{justify-content:space-between}h1{margin:6px 0 14px;font-size:26px}
+section{background:#1a252b;border:1px solid #344349;border-radius:12px;overflow:hidden;margin:12px 0}
+canvas{width:100%;display:block;image-rendering:pixelated}
+nav,aside,footer{padding:12px 16px}strong,small,b{color:#ffca81;letter-spacing:1px}
+button,select{font:inherit;background:#26333b;color:inherit;cursor:pointer;border-radius:7px;padding:7px 13px;border:1px solid #45565c}
+button:hover,#strike{background:#ffca81;color:#18191a}button{touch-action:none}
+label,output{white-space:nowrap}input{accent-color:#ffba68}input[type=range]{flex:1;min-width:110px}
+p{color:#b2c0c3;line-height:1.7}progress{accent-color:#eb865c;width:130px;margin-left:8px}
+#log{color:#98d8d3}hr{border:0;border-top:1px solid #32424a;margin:0}
+</style>
+<header><div><small>PIXEL LAB　 /　 MOTION 11</small><h1>철갑병과의 검격</h1></div>
+<select id="speed" aria-label="재생 속도"><option value="1">1×</option><option value=".5">½×</option><option value=".25">¼×</option></select></header>
+<nav><label>훈련 <select id="mode"><option value="parry">패링 후 반격</option><option value="block">가드 유지</option><option value="hurt">피격</option><option value="live">직접 대결</option><option value="dummy">기존 3연격</option></select></label><span>검끝이 번쩍일 때 F를 눌러 보세요.</span></nav>
+<section><aside><label>검사 <output id="player"></output><progress id="health" max="100"></progress></label><strong id="status"></strong><span id="log"></span><label>철갑병 <output id="hp"></output><progress id="life" max="100"></progress></label></aside>
+<canvas width="288" height="152"></canvas>
+<nav><button id="guard">방어 F</button><button id="strike">3단 베기 V</button><button id="left">←</button><button id="right">→</button><button id="reset">초기화</button><button id="pause">정지</button><button id="next">1틱 진행</button><label><input type="checkbox" id="auto" checked> 반복</label></nav>
+<hr><nav>시작 거리 <input type="range" min="40" max="125" value="48" id="gap" aria-label="시작 거리"><output id="dist"></output><button data-gap="48">근접</button><button data-gap="70">중거리</button><button data-gap="120">사거리 밖</button></nav>
+<hr><footer><label><input type="checkbox" id="stop" checked> 히트스톱</label><label><input type="checkbox" id="recoil" checked> 피격 반동</label><label><input type="checkbox" id="shake" checked> 카메라 진동</label><label><input type="checkbox" id="debug"> 충돌 표시</label></footer></section>
+<p>← → 이동　·　F 유지 가드 / 접촉 전 6틱 이내 패링　·　V 3단 베기　·　Space 정지　·　R 초기화<br>이동하거나 공격·방어하면 직접 조작으로 전환합니다. 패링 후 철갑병이 물러나면 한 걸음 따라가 반격하세요. 충돌 표시를 켜면 검의 판정선과 적의 피격 범위가 보입니다.</p>
+<script>
+__ENGINE__
+const data=__DATA__, $=id=>document.getElementById(id);
+const draw=arena(data.layers.map(src=>{
+ const bytes=atob(src),raw=new Uint8Array(36*192*144);
+ let n=0;for(let i=0;i<bytes.length;i+=2){const len=bytes.charCodeAt(i);raw.fill(bytes.charCodeAt(i+1),n,n+len);n+=len}return raw;
+}));
+const ctx=document.querySelector('canvas').getContext('2d'),pixels=ctx.createImageData(288,152);
+let game,paused=false,last=0,carry=0,axis=0,queued=false,guarding=false;
+function show(){
+ const s=game.s,raw=draw(game,$('debug').checked);
+ for(let j=0;j<raw.length;j++){
+   const c=data.palette[raw[j]],k=j*4;
+   pixels.data[k]=c.r;pixels.data[k+1]=c.g;pixels.data[k+2]=c.b;pixels.data[k+3]=255;
+ }
+ ctx.putImageData(pixels,0,0);
+ $('player').value=$('health').value=s.hp;
+ $('hp').value=$('life').value=s.e.hp;
+ const action={parry:'패링',block:'가드',hurt:'피격',clash:'검 충돌'}[s.fx?.kind];
+ $('status').textContent=!s.hp?'패배':!s.e.hp?'격파':action?action:s.e.deflected?'반격 기회':s.attack?['앞 사선','뒷 사선','회전 마무리'][Math.floor(s.i/12)]:s.guard>=0?'방어 중':s.e.clock>=30&&s.e.clock<42?'공격 예고':'대기';
+ $('log').textContent=s.stop?'정지 '+s.stop+' T':s.parries+' 패링 · '+s.blocks+' 가드 · '+s.hits+' 적중';
+ $('dist').value=$('gap').value+' px';
+}
+function pause(v){paused=v;$('pause').textContent=v?'재생':'정지'}
+function reset(){game=duel(data.frames,+$('gap').value,{enemy:$('mode').value!=='dummy',...Object.fromEntries(['stop','recoil','shake'].map(k=>[k,$(k).checked]))});queued=false;carry=0;show()}
+function step(){
+ const auto=$('auto').checked,mode=$('mode').value;
+ if(auto&&game.s.tick>=156)reset();
+ if(auto&&mode!=='live')demonstration(game,mode);
+ else game.step(axis,queued,guarding);
+ queued=false;
+}
+function manual(){
+ if(!game.s.e.hp||!game.s.hp)reset();
+ $('auto').checked=false;
+ if($('mode').value!=='dummy')$('mode').value='live';
+ pause(false)
+}
+function strike(){manual();queued=true}
+function move(x){axis=x;if(x)manual()}
+function guard(value){guarding=value;if(value)manual()}
+$('guard').onpointerdown=e=>{$('guard').setPointerCapture(e.pointerId);guard(true)};
+$('guard').onlostpointercapture=()=>guard(false);
+$('mode').onchange=()=>{$('auto').checked=$('mode').value!=='live';reset();pause(false)};
+for(const [key,x] of [['left',-1],['right',1]]){
+ $(key).onpointerdown=e=>{$(key).setPointerCapture(e.pointerId);move(x)};
+ $(key).onlostpointercapture=()=>move(0);
+}
+$('strike').onclick=strike;$('reset').onclick=reset;$('pause').onclick=()=>pause(!paused);
+$('next').onclick=()=>{pause(true);step();show()};
+$('gap').oninput=reset;$('debug').onchange=show;
+for(const key of ['stop','shake','recoil','auto'])$(key).onchange=reset;
+document.querySelectorAll('[data-gap]').forEach(b=>b.onclick=()=>{$('gap').value=b.dataset.gap;$('auto').checked=true;reset();pause(false)});
+onkeydown=e=>{
+ if(e.repeat||e.target.tagName==='SELECT'&&e.code.startsWith('Arrow'))return;
+ if(e.code==='KeyF')guard(true);
+ if(e.code==='KeyV')strike();
+ if(e.code==='KeyR')reset();
+ if(e.code==='Space'){e.preventDefault();pause(!paused)}
+ if(e.code.startsWith('Arrow')){e.preventDefault();move(e.code==='ArrowLeft'?-1:e.code==='ArrowRight'?1:0)}
+};
+onkeyup=e=>{if(e.code==='KeyF')guard(false);if(e.code.startsWith('Arrow'))move(0)};onblur=()=>{move(0);guard(false)};
+function loop(t){
+ if(!paused){carry+=Math.min(t-last,80)*.06*$('speed').value;let changed=false;
+ while(carry>=1){carry--;step();changed=true}if(changed)show()}
+ last=t;requestAnimationFrame(loop)
+}
+reset();requestAnimationFrame(loop);
+</script></html>

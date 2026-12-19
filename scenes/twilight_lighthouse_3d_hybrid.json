@@ -1,0 +1,1070 @@
+{
+  "width": 256,
+  "height": 256,
+  "max_colors": 16,
+  "bg_index": 0,
+  "palette": {
+    "name": "Twilight Lighthouse 16",
+    "colors": [
+      "#0b0e1e",
+      "#181d3d",
+      "#2a2f5e",
+      "#4a3b6e",
+      "#85456c",
+      "#c95d5b",
+      "#e89254",
+      "#f7cf78",
+      "#fff6d6",
+      "#3c5b7c",
+      "#5f8cb0",
+      "#9ac4d8",
+      "#1c3557",
+      "#2e547d",
+      "#477aa3",
+      "#7eb5cc"
+    ]
+  },
+  "ops": [
+    {
+      "op": "gradient",
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 168,
+      "dir": "vertical",
+      "ramp": [0, 1, 2, 3, 4, 5, 6],
+      "matrix": "bayer4x4"
+    },
+    {
+      "op": "twinkling_stars",
+      "x": 0,
+      "y": 4,
+      "w": 256,
+      "h": 92,
+      "count": 68,
+      "seed": 1337,
+      "ramp": [11, 7, 8],
+      "only_on": [0, 1, 2]
+    },
+    {
+      "op": "sdf",
+      "sdf": {
+        "shape": "circle",
+        "cx": 62,
+        "cy": 52,
+        "r": 20
+      },
+      "ramp": [6, 7, 8],
+      "shade": {
+        "light_dir": [-0.55, -0.55, 0.62],
+        "bevel_depth": 15,
+        "rim_strength": 0.08,
+        "matrix": "bayer4x4"
+      }
+    },
+    {
+      "op": "drifting_clouds",
+      "x": 0,
+      "y": 78,
+      "w": 256,
+      "h": 68,
+      "scale": 32,
+      "seed": 77,
+      "octaves": 3,
+      "threshold": 0.5,
+      "drift_cycles": 1,
+      "ramp": [3, 4, 6, 7],
+      "matrix": "bayer4x4"
+    },
+    {
+      "op": "polygon",
+      "points": [
+        [0, 168],
+        [26, 144],
+        [58, 154],
+        [94, 134],
+        [136, 158],
+        [166, 168]
+      ],
+      "color": 2
+    },
+    {
+      "op": "polygon",
+      "points": [
+        [112, 168],
+        [148, 144],
+        [186, 152],
+        [224, 138],
+        [256, 154],
+        [256, 168]
+      ],
+      "color": 1
+    },
+    {
+      "op": "water_waves",
+      "x": 0,
+      "y": 168,
+      "w": 256,
+      "h": 88,
+      "wave_rows": 7,
+      "speed_cycles": 2,
+      "ramp": [12, 13, 14, 15],
+      "matrix": "horizontal_scanline"
+    },
+    {
+      "op": "water_reflection",
+      "cx": 62,
+      "y_start": 169,
+      "height": 74,
+      "top_half_width": 22,
+      "ramp": [6, 7, 8]
+    },
+    {
+      "op": "sdf3d",
+      "camera": {
+        "target": [0, 0, 0],
+        "origin": [144, 207],
+        "yaw": -0.48,
+        "pitch": 0.36,
+        "distance": 240,
+        "turns": 1,
+        "floor_y": 0
+      },
+      "viewport": [42, 20, 246, 246],
+      "light": [-0.85, 0.53, 0.12],
+      "epsilon": 0.09,
+      "outline": {
+        "color": 1,
+        "lit_color": 9,
+        "lit_dot": 0.52,
+        "top": true,
+        "threshold": 8,
+        "inner_color": 1,
+        "inner_threshold": 4.5
+      },
+      "materials": {
+        "basalt": {
+          "world_space": true,
+          "ramp": [0, 1, 2, 3, 9, 10],
+          "dither": "bayer4x4",
+          "dither_band": 0.3,
+          "pattern": {
+            "kind": "pixel_map",
+            "projection": "triplanar",
+            "wrap": true,
+            "scale": [1, 1],
+            "ramps": {
+              "a": [0, 1, 2, 3, 9, 10],
+              "b": [0, 0, 1, 2, 3, 9],
+              "c": [1, 2, 3, 9, 10, 11]
+            },
+            "rows": [
+              "ccaabaaaccaabaaa",
+              "caabbbaacaabbbaa",
+              "caabaaaccaabaaac",
+              "caabaaabcaabaaac",
+              "ccabaaabccabaaac",
+              "caabaaabcaabaaac",
+              "caabaaabcbabaaac",
+              "caabbbabcaabbbac",
+              "bccaabaaabccaaba",
+              "bcaabaaacbcaabaa",
+              "bcaabaaacbcaabaa",
+              "bcaabbbacbcaabba",
+              "bcaabaaacbcaabaa",
+              "bcaabaaacbcaabaa",
+              "bcaabaaacbcaabaa",
+              "bcabbbaacbcabbba"
+            ]
+          }
+        },
+        "slate": {
+          "ramp": [0, 1, 2, 9, 10, 11],
+          "dither": "bayer4x4",
+          "dither_band": 0.28
+        },
+        "white": {
+          "world_space": false,
+          "ramp": [2, 9, 10, 11, 8, 8],
+          "min_light": -0.52,
+          "pattern": {
+            "kind": "pixel_map",
+            "projection": "cylindrical",
+            "origin": [0, 80, 16],
+            "wrap": true,
+            "scale": [1, 1],
+            "ramps": {
+              "w": [2, 9, 10, 11, 8, 8],
+              "s": [2, 2, 9, 10, 11, 11]
+            },
+            "rows": [
+              "wwwwwwwswwwwwwww",
+              "wwwwwwwwwwwwwwww",
+              "wwwwwwwwwwwwwwww",
+              "wwwwwwwwwwwwwwws",
+              "ssssswwwwsssssww",
+              "wwwwwwwwwwwwwwww",
+              "wwwwwwwwwwwwwwww",
+              "wwwswwwwwwwwwwww",
+              "wwwwwwwwwwwwswww",
+              "wwwwwwwwwwwwwwww",
+              "wwwwwwwwwwwwwwww",
+              "wwssssswwwwsssss"
+            ]
+          }
+        },
+        "wall": {
+          "ramp": [2, 9, 10, 11, 8, 8],
+          "min_light": -0.52
+        },
+        "red": {
+          "ramp": [1, 3, 4, 5, 6, 7],
+          "dither": "bayer4x4",
+          "dither_band": 0.22,
+          "pattern": {
+            "kind": "pixel_map",
+            "projection": "cylindrical",
+            "origin": [0, 85, 16],
+            "wrap": true,
+            "scale": [1, 1],
+            "ramps": {
+              "r": [1, 3, 4, 5, 6, 7],
+              "d": [1, 2, 3, 4, 5, 6],
+              "h": [3, 4, 5, 6, 7, 8]
+            },
+            "rows": [
+              "hhhhhrhhhhhhrhhh",
+              "rrrrrdrrrrrrrdrr",
+              "rrrrrrrrrrrrrrrr",
+              "rrrrrrrrrrrrrrrr",
+              "rrrddrrrrrrrrdrr",
+              "rrrrrrrrrrrrrrrr",
+              "rrrrrrrrrrrrrrrr",
+              "drrrrrdrrrrddrrr"
+            ]
+          }
+        },
+        "iron": {
+          "ramp": [0, 0, 1, 2, 3, 9]
+        },
+        "lamp": {
+          "ramp": [7, 8],
+          "pattern": {
+            "kind": "glow",
+            "y": 154,
+            "half_height": 7
+          }
+        },
+        "brass": {
+          "ramp": [1, 2, 3, 4, 5, 6]
+        },
+        "wood": {
+          "ramp": [1, 2, 3, 4, 5, 6],
+          "pattern": {
+            "kind": "pixel_map",
+            "projection": "planar_xz",
+            "wrap": true,
+            "scale": [1, 1],
+            "colors": {
+              "k": 1,
+              "n": 0
+            },
+            "ramps": {
+              "p": [1, 2, 3, 4, 5, 6],
+              "g": [1, 2, 3, 4, 5, 5],
+              "h": [2, 3, 4, 5, 6, 7]
+            },
+            "rows": [
+              "knppppppgppppppnk",
+              "khppgpppppppgppnh",
+              "kppppppppppgppppk",
+              "kgggggggggggggggk",
+              "knppppgppppppppnk",
+              "kppppppppgpppgppk",
+              "khppppgppppppppph",
+              "kkkkkkkkkkkkkkkkk"
+            ]
+          }
+        },
+        "roof": {
+          "ramp": [1, 3, 4, 5, 6, 7],
+          "pattern": {
+            "kind": "pixel_map",
+            "projection": "triplanar",
+            "wrap": true,
+            "scale": [1, 1],
+            "ramps": {
+              "a": [1, 3, 4, 5, 6, 7],
+              "b": [1, 2, 3, 4, 5, 6],
+              "c": [3, 4, 5, 6, 7, 8]
+            },
+            "rows": [
+              "cccbcccbcccbcccb",
+              "aaabaaabaaabaaab",
+              "aaabaaabaaabaaab",
+              "bbbbbbbbbbbbbbbb",
+              "cbcccbcccbcccbcc",
+              "abaaabaaabaaabaa",
+              "abaaabaaabaaabaa",
+              "bbbbbbbbbbbbbbbb"
+            ]
+          }
+        }
+      },
+      "objects": [
+        {
+          "material": "slate",
+          "sdf": {
+            "shape": "frustum",
+            "bottom": 18,
+            "top": 36,
+            "radii": [24, 21]
+          }
+        },
+        {
+          "material": "white",
+          "band": {
+            "y": [73, 96],
+            "material": "red"
+          },
+          "sdf": {
+            "shape": "frustum",
+            "bottom": 34,
+            "top": 138,
+            "radii": [20, 12]
+          },
+          "decals": [
+            {
+              "projection": "cylindrical",
+              "origin": [0, 48, 18.8],
+              "scale": [1, 1],
+              "colors": {
+                "k": 0,
+                "i": 1,
+                "s": 9,
+                "h": 11,
+                "g": 6,
+                "y": 7,
+                "w": 8
+              },
+              "rows": [
+                "..sssssss..",
+                ".shiiiiihs.",
+                "shigggygihs",
+                "sigyyyyygis",
+                "siyywwwyyis",
+                "siyywwwyyis",
+                "siyywwwyyis",
+                "siyyyyyyyis",
+                "sigyyyyygis",
+                "siikkkkkiis",
+                "siikkkkkiis",
+                "siikkkkkiis",
+                "siikkkkkiis",
+                "siikkkkkiis",
+                "sssssssssss"
+              ]
+            },
+            {
+              "projection": "cylindrical",
+              "origin": [0, 66, 17.0],
+              "scale": [1, 1],
+              "colors": {
+                "k": 1,
+                "s": 9,
+                "h": 11,
+                "g": 6,
+                "y": 7,
+                "w": 8
+              },
+              "rows": [
+                ".kkkkk.",
+                "kgyyygk",
+                "kgywygk",
+                "kgywygk",
+                "kgywygk",
+                "kkkkkkk",
+                "kgywygk",
+                "kgywygk",
+                "kgyyygk",
+                "shhhhhh",
+                ".sssss."
+              ]
+            },
+            {
+              "projection": "cylindrical",
+              "origin": [0, 114, 13.5],
+              "scale": [1, 1],
+              "colors": {
+                "k": 1,
+                "s": 9,
+                "h": 11,
+                "g": 6,
+                "y": 7,
+                "w": 8
+              },
+              "rows": [
+                ".kkkkk.",
+                "kgyyygk",
+                "kgywygk",
+                "kgywygk",
+                "kgywygk",
+                "kkkkkkk",
+                "kgywygk",
+                "kgywygk",
+                "kgyyygk",
+                "shhhhhh",
+                ".sssss."
+              ]
+            },
+            {
+              "projection": "cylindrical",
+              "origin": [-72, 62, 17.4],
+              "scale": [1, 1],
+              "colors": {
+                "k": 1,
+                "s": 9,
+                "h": 11,
+                "g": 6,
+                "y": 7,
+                "w": 8
+              },
+              "rows": [
+                ".kkkkk.",
+                "kgyyygk",
+                "kgywygk",
+                "kgywygk",
+                "kgywygk",
+                "kkkkkkk",
+                "kgywygk",
+                "kgywygk",
+                "kgyyygk",
+                "shhhhhh",
+                ".sssss."
+              ]
+            },
+            {
+              "projection": "cylindrical",
+              "origin": [-84, 110, 13.8],
+              "scale": [1, 1],
+              "colors": {
+                "k": 1,
+                "s": 9,
+                "h": 11,
+                "g": 6,
+                "y": 7,
+                "w": 8
+              },
+              "rows": [
+                ".kkkkk.",
+                "kgyyygk",
+                "kgywygk",
+                "kgywygk",
+                "kgywygk",
+                "kkkkkkk",
+                "kgywygk",
+                "kgywygk",
+                "kgyyygk",
+                "shhhhhh",
+                ".sssss."
+              ]
+            },
+            {
+              "projection": "cylindrical",
+              "origin": [82, 108, 14.0],
+              "scale": [1, 1],
+              "colors": {
+                "k": 1,
+                "s": 9,
+                "h": 11,
+                "g": 6,
+                "y": 7,
+                "w": 8
+              },
+              "rows": [
+                ".kkkkk.",
+                "kgyyygk",
+                "kgywygk",
+                "kgywygk",
+                "kgywygk",
+                "kkkkkkk",
+                "kgywygk",
+                "kgywygk",
+                "kgyyygk",
+                "shhhhhh",
+                ".sssss."
+              ]
+            },
+            {
+              "projection": "cylindrical",
+              "origin": [170, 64, 17.2],
+              "scale": [1, 1],
+              "colors": {
+                "k": 1,
+                "s": 9,
+                "h": 11,
+                "g": 6,
+                "y": 7,
+                "w": 8
+              },
+              "rows": [
+                ".kkkkk.",
+                "kgyyygk",
+                "kgywygk",
+                "kgywygk",
+                "kgywygk",
+                "kkkkkkk",
+                "kgywygk",
+                "kgywygk",
+                "kgyyygk",
+                "shhhhhh",
+                ".sssss."
+              ]
+            },
+            {
+              "projection": "cylindrical",
+              "origin": [176, 114, 13.5],
+              "scale": [1, 1],
+              "colors": {
+                "k": 1,
+                "s": 9,
+                "h": 11,
+                "g": 6,
+                "y": 7,
+                "w": 8
+              },
+              "rows": [
+                ".kkkkk.",
+                "kgyyygk",
+                "kgywygk",
+                "kgywygk",
+                "kgywygk",
+                "kkkkkkk",
+                "kgywygk",
+                "kgywygk",
+                "kgyyygk",
+                "shhhhhh",
+                ".sssss."
+              ]
+            }
+          ]
+        },
+        {
+          "center": [0, 35, 0],
+          "material": "iron",
+          "sdf": {
+            "shape": "cylinder",
+            "radius": 22,
+            "half_height": 2
+          }
+        },
+        {
+          "center": [0, 133, 0],
+          "material": "slate",
+          "sdf": {
+            "shape": "cylinder",
+            "radius": 15,
+            "half_height": 2
+          }
+        },
+        {
+          "center": [0, 139, 0],
+          "material": "iron",
+          "sdf": {
+            "shape": "cylinder",
+            "radius": 20,
+            "half_height": 2
+          }
+        },
+        {
+          "center": [0, 142, 0],
+          "material": "red",
+          "sdf": {
+            "shape": "cylinder",
+            "radius": 18,
+            "half_height": 1
+          }
+        },
+        {
+          "center": [0, 165, 0],
+          "material": "iron",
+          "sdf": {
+            "shape": "cylinder",
+            "radius": 16,
+            "half_height": 2
+          }
+        },
+        {
+          "material": "slate",
+          "sdf": {
+            "shape": "frustum",
+            "bottom": 132,
+            "top": 139,
+            "radii": [13, 19]
+          }
+        },
+        {
+          "material": "lamp",
+          "sdf": {
+            "shape": "frustum",
+            "bottom": 142,
+            "top": 165,
+            "radii": [13, 13]
+          },
+          "no_shadow": true
+        },
+        {
+          "material": "red",
+          "sdf": {
+            "shape": "frustum",
+            "bottom": 166,
+            "top": 180,
+            "radii": [18, 2]
+          }
+        },
+        {
+          "material": "iron",
+          "sdf": {
+            "shape": "frustum",
+            "bottom": 178,
+            "top": 191,
+            "radii": [1.3, 0.8]
+          }
+        },
+        {
+          "center": [0, 182, 0],
+          "material": "brass",
+          "sdf": {
+            "shape": "sphere",
+            "radius": 2.6
+          }
+        },
+        {
+          "center": [0, 151, 0],
+          "material": "iron",
+          "sdf": {
+            "shape": "torus",
+            "radius": 18,
+            "tube": 0.85
+          }
+        },
+        {
+          "material": "iron",
+          "sdf": {
+            "shape": "radial_posts",
+            "pairs": 6,
+            "rings": [
+              {
+                "radius": 18,
+                "y": 146,
+                "half_height": 5,
+                "thickness": 0.7,
+                "angular_scale": 3
+              },
+              {
+                "radius": 13,
+                "y": 154,
+                "half_height": 11,
+                "thickness": 0.95,
+                "angular_scale": 2.2
+              }
+            ],
+            "bounds": {
+              "active": [138, 170],
+              "y": [140.3, 165.95],
+              "radius": 19
+            }
+          }
+        },
+        {
+          "center": [40, 34, -5],
+          "material": "wall",
+          "sdf": {
+            "shape": "box",
+            "half": [15, 12, 13]
+          },
+          "decals": [
+            {
+              "projection": "planar_xy",
+              "origin": [0, 0, 0],
+              "facing": [0, 0, 1],
+              "min_dot": 0.5,
+              "colors": {
+                "k": 1,
+                "s": 9,
+                "h": 11,
+                "g": 6,
+                "y": 7,
+                "w": 8,
+                "b": 3
+              },
+              "rows": [
+                "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "..............................",
+                "..............................",
+                "..............................",
+                "..............................",
+                "..............................",
+                "....kkkkkk..kkkkkk............",
+                "...kgyyyyg..kgyyyg...kkkkkk...",
+                "...kgywwyg..kgywwg...kggggk...",
+                "...kkkkkkk..kkkkkk...kgyyyk...",
+                "...kgywwyg..kgywwg...kgywyg...",
+                "...kgyyyyg..kgyyyg...kgyyyk...",
+                "...shhhhhh..shhhhh...kggggk...",
+                "..............................",
+                ".....................kggggk...",
+                ".....................kggggk...",
+                ".....................kggggk...",
+                ".....................kkkkkk...",
+                "..............................",
+                "ssssssssssssssssssssssssssssss",
+                "ssssssssssssssssssssssssssssss",
+                "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+              ]
+            },
+            {
+              "projection": "planar_zy",
+              "origin": [0, 0, 0],
+              "facing": [-1, 0, 0],
+              "min_dot": 0.5,
+              "colors": {
+                "k": 1,
+                "s": 9,
+                "h": 11,
+                "g": 6,
+                "y": 7,
+                "w": 8,
+                "b": 3
+              },
+              "rows": [
+                "bbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "bbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "..........................",
+                "..........................",
+                "..........................",
+                "..........................",
+                "..........................",
+                ".........kkkkkk...........",
+                "........kgyyyygk..........",
+                "........kgywwygk..........",
+                "........kkkkkkkk..........",
+                "........kgywwygk..........",
+                "........kgyyyygk..........",
+                "........shhhhhhs..........",
+                "..........................",
+                "..........................",
+                "..........................",
+                "..........................",
+                "..........................",
+                "..........................",
+                "ssssssssssssssssssssssssss",
+                "ssssssssssssssssssssssssss",
+                "bbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "bbbbbbbbbbbbbbbbbbbbbbbbbb"
+              ]
+            },
+            {
+              "projection": "planar_zy",
+              "origin": [0, 0, 0],
+              "facing": [1, 0, 0],
+              "min_dot": 0.5,
+              "colors": {
+                "k": 1,
+                "s": 9,
+                "h": 11,
+                "g": 6,
+                "y": 7,
+                "w": 8,
+                "b": 3
+              },
+              "rows": [
+                "bbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "bbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "..........................",
+                "..........................",
+                "..........................",
+                "..........................",
+                "..........................",
+                ".....kkkkk......kkkkk.....",
+                "....kgyyyk.....kgyyyk.....",
+                "....kgywyk.....kgywyk.....",
+                "....kkkkkk.....kkkkkk.....",
+                "....kgywyk.....kgywyk.....",
+                "....kgyyyk.....kgyyyk.....",
+                "....shhhhh.....shhhhh.....",
+                "..........................",
+                "..........................",
+                "..........................",
+                "..........................",
+                "..........................",
+                "..........................",
+                "ssssssssssssssssssssssssss",
+                "ssssssssssssssssssssssssss",
+                "bbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "bbbbbbbbbbbbbbbbbbbbbbbbbb"
+              ]
+            },
+            {
+              "projection": "planar_xy",
+              "origin": [0, 0, 0],
+              "facing": [0, 0, -1],
+              "min_dot": 0.5,
+              "colors": {
+                "k": 1,
+                "s": 9,
+                "h": 11,
+                "g": 6,
+                "y": 7,
+                "w": 8,
+                "b": 3
+              },
+              "rows": [
+                "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "..............................",
+                "..............................",
+                "..............................",
+                "..............................",
+                "..............................",
+                "............kkkkkk............",
+                "...........kgyyyygk...........",
+                "...........kgywwygk...........",
+                "...........kkkkkkkk...........",
+                "...........kgywwygk...........",
+                "...........kgyyyygk...........",
+                "...........shhhhhhs...........",
+                "..............................",
+                "..............................",
+                "..............................",
+                "..............................",
+                "..............................",
+                "..............................",
+                "ssssssssssssssssssssssssssssss",
+                "ssssssssssssssssssssssssssssss",
+                "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+              ]
+            }
+          ]
+        },
+        {
+          "center": [40, 24, -5],
+          "material": "roof",
+          "sdf": {
+            "shape": "gable",
+            "half": [18, 6, 16],
+            "height": 32,
+            "slope": 0.7,
+            "step": 0.8
+          }
+        },
+        {
+          "center": [49, 55, -10],
+          "material": "slate",
+          "sdf": {
+            "shape": "box",
+            "half": [3, 8, 3]
+          }
+        },
+        {
+          "center": [-14, 7, 64],
+          "material": "wood",
+          "sdf": {
+            "shape": "box",
+            "half": [10, 1.5, 26]
+          }
+        },
+        {
+          "center": [-14, 5, 46],
+          "material": "iron",
+          "sdf": {
+            "shape": "twin_boxes",
+            "half": [1.6, 8, 1.6],
+            "offset": 9
+          }
+        },
+        {
+          "center": [-14, 5, 66],
+          "material": "iron",
+          "sdf": {
+            "shape": "twin_boxes",
+            "half": [1.6, 8, 1.6],
+            "offset": 9
+          }
+        },
+        {
+          "center": [-14, 5, 86],
+          "material": "iron",
+          "sdf": {
+            "shape": "twin_boxes",
+            "half": [1.6, 8, 1.6],
+            "offset": 9
+          }
+        },
+        {
+          "center": [0, 0, 0],
+          "material": "basalt",
+          "sdf": {
+            "shape": "octagonal_column",
+            "width": 47,
+            "height": 26,
+            "taper": 0.32,
+            "corner": 0.72,
+            "step": 0.94
+          }
+        },
+        {
+          "center": [34, 0, -6],
+          "material": "basalt",
+          "sdf": {
+            "shape": "octagonal_column",
+            "width": 32,
+            "height": 25,
+            "taper": 0.32,
+            "corner": 0.72,
+            "step": 0.94
+          }
+        },
+        {
+          "center": [-36, 0, -7],
+          "material": "basalt",
+          "sdf": {
+            "shape": "octagonal_column",
+            "width": 25,
+            "height": 19,
+            "taper": 0.32,
+            "corner": 0.72,
+            "step": 0.94
+          }
+        },
+        {
+          "center": [-18, 0, -37],
+          "material": "basalt",
+          "sdf": {
+            "shape": "octagonal_column",
+            "width": 21,
+            "height": 12,
+            "taper": 0.32,
+            "corner": 0.72,
+            "step": 0.94
+          }
+        },
+        {
+          "center": [33, 0, 29],
+          "material": "basalt",
+          "sdf": {
+            "shape": "octagonal_column",
+            "width": 19,
+            "height": 14,
+            "taper": 0.32,
+            "corner": 0.72,
+            "step": 0.94
+          }
+        },
+        {
+          "center": [61, 0, 20],
+          "material": "basalt",
+          "sdf": {
+            "shape": "octagonal_column",
+            "width": 11,
+            "height": 6,
+            "taper": 0.32,
+            "corner": 0.72,
+            "step": 0.94
+          }
+        },
+        {
+          "center": [-46, 0, 22],
+          "material": "basalt",
+          "sdf": {
+            "shape": "octagonal_column",
+            "width": 17,
+            "height": 10,
+            "taper": 0.32,
+            "corner": 0.72,
+            "step": 0.94
+          }
+        },
+        {
+          "center": [-66, 0, 13],
+          "material": "basalt",
+          "sdf": {
+            "shape": "octagonal_column",
+            "width": 8,
+            "height": 5,
+            "taper": 0.32,
+            "corner": 0.72,
+            "step": 0.94
+          }
+        },
+        {
+          "center": [8, 0, 40],
+          "material": "basalt",
+          "sdf": {
+            "shape": "octagonal_column",
+            "width": 14,
+            "height": 9,
+            "taper": 0.32,
+            "corner": 0.72,
+            "step": 0.94
+          }
+        },
+        {
+          "center": [45, 0, -42],
+          "material": "basalt",
+          "sdf": {
+            "shape": "octagonal_column",
+            "width": 12,
+            "height": 7,
+            "taper": 0.32,
+            "corner": 0.72,
+            "step": 0.94
+          }
+        }
+      ],
+      "cast_shadow": 0.36,
+      "shadow_dist": 110
+    }
+  ],
+  "post_ops": [
+    {
+      "op": "beacon_beam3d",
+      "origin": [144, 207],
+      "target": [0, 0, 0],
+      "distance": 240,
+      "yaw": -0.48,
+      "pitch": 0.36,
+      "turns": 1,
+      "anchor": [0, 154, 0],
+      "beam_yaw": -2.05,
+      "beam_pitch": -0.04,
+      "beam_turns": 0,
+      "length": 148,
+      "start_offset": 13.5,
+      "spread_deg": 9.0,
+      "dual": false,
+      "depth_bias": 1.0,
+      "flare_radius": 26.0,
+      "ramp": [6, 7, 8],
+      "matrix": "bayer4x4",
+      "preserve_indices": [8]
+    },
+    {
+      "op": "shoreline_foam",
+      "y_min": 175,
+      "y_max": 255,
+      "water_indices": [12, 13, 14, 15],
+      "rock_indices": [0, 1, 2, 3, 9],
+      "foam_ramp": [14, 15, 11, 8]
+    }
+  ],
+  "animation": {
+    "frames": 120,
+    "delay_cs": 6,
+    "procedural": true,
+    "cycles": []
+  }
+}

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>dotforge · 달리기 접지 실험</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101219;color:#f4efe7;font:15px system-ui}main{max-width:916px;margin:5vh auto;padding:20px}
+small,b,output{font: bold 14px monospace;letter-spacing:1px;color:#ffb778}h1{font-size:30px;margin:10px 0}p{color:#afb6c9;line-height:1.7}
+nav,header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}nav{margin:26px 0}input{flex:1;accent-color:#ffb778;min-width:96px}
+button,select{font:inherit;border:1px solid #414655;border-radius:6px;background:#212634;color:inherit;padding:8px 12px;cursor:pointer}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,325px),1fr));gap:18px}
+article{background:#191d29;border:1px solid #303547;border-radius:12px;overflow:hidden}
+header,footer{padding:18px}header{font-weight:bold}b{margin-left:auto}canvas{display:block;margin:auto;image-rendering:pixelated;max-width:100%}
+footer{color:#b8c1d5;line-height:2}strong{display:block;color:#88eed1;font: bold 25px monospace}em{color:#88eed1;font-style:normal}
+</style>
+<main><small>DOTFORGE &nbsp; / &nbsp; MOTION STUDY &nbsp; 01</small>
+<h1>달릴 때 발이 얼마나 밀릴까?</h1>
+<p>두 바닥은 같은 속도로 움직입니다. 주황색은 첫 접지 위치, <em>민트색은 현재 발바닥 끝</em>입니다.</p>
+<nav><button id="toggle">정지</button><button id="next">한 틱 →</button>
+<select id="rate" aria-label="재생 배속"><option value="1">1×</option><option value=".5">½×</option><option value=".25">¼×</option></select>
+<label for="speed">속도</label><input type="range" min="48" max="192" value="144" id="speed"><output id="value"></output><button id="base">기준 속도</button></nav>
+<section></section>
+<p>수치는 6개 접지 자세의 시작 시점에서 첫 자세 대비 발바닥 끝의 최대 수평 변위입니다. 양발 중 큰 값을 표시합니다. 프레임 유지 중의 이동과 화면 반올림은 제외합니다.</p>
+<small>60 HZ &nbsp; / &nbsp; 32 PX TILE &nbsp; / &nbsp; 16 POSES</small></main>
+<script>
+const actor=__ACTOR__;
+const $=id=>document.getElementById(id), sheet=new Image(), step=actor.stride_px/16;
+const panels=['A　시간 고정','B　이동 거리 동기화'].map(title=>{
+ const card=document.createElement('article');
+ card.innerHTML='<header>'+title+'<b></b></header><canvas width="136" height="100" style="width:408px"></canvas><footer>접지 중 최대 변위<strong></strong><span></span></footer>';
+ document.querySelector('section').append(card);
+ return card;
+});
+let tick=0,playing=true,last=0,carry=0,speed=144;
+function drift(dx){
+ return Math.max(...actor.anchors.map(({sole_edge_x:x},i)=>x===null?0:
+ Math.abs(x-actor.anchors[i-i%8].sole_edge_x+i%8*dx)));
+}
+function draw(){
+ const distance=tick*speed/60;
+ panels.forEach((card,j)=>{
+ const fps=j?speed/step:25, frame=Math.floor(tick*fps/60+1e-9)%16;
+ const ctx=card.querySelector('canvas').getContext('2d');
+ function rect(color,x,y,w,h){ctx.fillStyle=color;ctx.fillRect(Math.round(x),y,w,h)}
+ rect('#232839',0,0,136,100);
+ for(let x=-(Math.round(distance)%32);x<136;x+=32){
+ rect('#2d3448',x,0,1,84);rect('#454e63',x,84,31,16);rect('#929bab',x,84,31,1);
+ for(let k=0;k<32;k+=4)rect('#788297',x+k,87,1,k?2:6);
+ }
+ ctx.drawImage(sheet,frame%8*96,Math.floor(frame/8)*96,96,96,20,-5,96,96);
+ const edge=actor.anchors[frame].sole_edge_x;
+ if(edge!==null){
+ const start=Math.floor(tick*fps/60+1e-9);
+ const orig=68+actor.anchors[frame-frame%8].sole_edge_x+(start-frame%8)*speed/fps-distance;
+ rect('#ffb778',orig,84,1,14);rect('#ffb778',orig-2,96,5,2);
+ rect('#88eed1',68+edge-1,84,3,4);
+ }
+ card.querySelector('b').textContent=fps.toFixed(1)+' fps';
+ card.querySelector('strong').textContent=drift(speed/fps).toFixed(2)+' px';
+ card.querySelector('span').textContent='F'+String(frame).padStart(2,'0')+'　'+(edge===null?'공중':frame<8?'앞쪽 다리 접지':'뒤쪽 다리 접지')+'　·　'+tick+' 틱';
+ });
+}
+function reset(v){speed=v;tick=carry=0;$('value').textContent=v.toFixed(1)+' px/s';draw()}
+$('speed').oninput=e=>reset(+e.target.value);
+$('base').onclick=()=>{$('speed').value=step*25;reset(step*25)};
+function play(on){playing=on;$('toggle').textContent=on?'정지':'재생'}
+$('toggle').onclick=()=>play(!playing);
+$('next').onclick=()=>{play(false);tick++;draw()};
+function loop(now){
+ if(playing){carry+=Math.min(100,now-last)*.06*Number($('rate').value);
+ if(carry>=1){tick+=Math.floor(carry);carry%=1;draw()}}
+ last=now;requestAnimationFrame(loop);
+}
+sheet.onload=()=>{reset(speed);requestAnimationFrame(loop)};
+sheet.src='sheet.png';
+</script></html>

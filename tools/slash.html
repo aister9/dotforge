@@ -1,0 +1,99 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dotforge · 검격의 리듬</title>
+<style>
+*{box-sizing:border-box}body{background:#0e1319;color:#f1eee6;font:14px system-ui;margin:0}main{max-width:904px;padding:16px;margin:1.8vh auto}
+header,nav,footer{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header,footer{justify-content:space-between}
+small,b,output{font:bold 14px monospace;color:#ffc881}small{letter-spacing:2px}h1{margin:4px 0;font-size:26px}
+section{background:#182127;border:1px solid #39434b;border-radius:12px;margin:13px 0;overflow:hidden}
+nav,footer{padding:10px 14px}button,select{font:inherit;background:#242f37;color:#efece4;cursor:pointer;border:1px solid #46515d;border-radius:6px;padding:7px 12px}
+button:hover,.on{background:#f9c78d;color:#161b24}canvas{display:block;max-width:100%;margin:auto}#stage,#strip{image-rendering:pixelated;cursor:pointer}
+#stage{width:576px}input{accent-color:#ffbe78}#seek{flex:1;min-width:120px}p{line-height:1.65;color:#b9c5cf}
+i{color:#83e1d3;font-style:normal}#graph{cursor:crosshair}label{white-space:nowrap}
+</style>
+<main><header><div><small>DOTFORGE　 /　 06</small><h1>검격의 리듬</h1></div>
+<select id="timing" aria-label="모션 커브"><option value="accent">강약 적용</option><option value="even">균일 재생</option></select></header>
+<section>
+<footer><b id="name"></b><output id="status"></output><span><label><input id="echo" type="checkbox" checked> 몸 잔상</label>　<label><input id="arc" type="checkbox" checked> 검광</label>　<label><input id="spark" type="checkbox" checked> 불티</label></span></footer>
+<canvas width="192" height="144" id="stage"></canvas>
+<nav><button id="play">정지</button><button id="prev">◀</button><button id="next">▶</button>
+<select id="rate" aria-label="속도"><option value="1">1×</option><option value=".5" selected>½×</option><option value=".25">¼×</option></select>
+<input type="range" id="seek" aria-label="시간" min="0" value="0"><output id="time"></output></nav>
+</section>
+<section><footer><i id="angle"></i><span>음영　타격 자세 유지</span><b id="speed"></b></footer>
+<canvas id="graph" width="864" height="137"></canvas>
+<nav id="phases"><button>01　내려베기</button><button>02　올려베기</button><button>03　공중 내려찍기</button></nav>
+<canvas id="strip" width="864" height="90"></canvas></section>
+<p>그래프나 아래 자세를 클릭하면 해당 시점에서 멈춥니다. 민트색은 검의 각도, 주황색은 틱당 회전량입니다. 두 재생 방식의 전체 시간은 같습니다. ← → 자세 이동　·　Space 재생 / 정지</p></main>
+<script>
+const frames=__FRAMES__, $=id=>document.getElementById(id),images={};
+const triple=frames[0].triple,cross=!triple&&frames[0].yaw!==undefined,span=cross?18:12,hits=cross?[10,28]:[8,18,29],names=cross?['횡베기','사선 올려베기']:triple?['앞 사선','뒷 사선','회전 마무리']:['내려베기','올려베기','공중 내려찍기'];
+if(triple){
+ document.title=document.querySelector('h1').textContent='사선 2연격과 회전베기';
+ document.querySelector('small').textContent='DOTFORGE　 /　 09';
+ $('rate').value='1';
+ $('phases').innerHTML=names.map((v,i)=>'<button>0'+(i+1)+'　'+v+'</button>').join('');
+ document.querySelector('p').textContent='민트색은 검끝 높이, 주황색은 검끝 속도입니다. ← → 자세 이동　·　Space 재생 / 정지';
+}
+if(cross){
+ document.title='dotforge · 횡베기와 사선베기';
+ document.querySelector('h1').textContent='횡베기와 사선베기';
+ document.querySelector('small').textContent='DOTFORGE　 /　 07';
+ $('phases').innerHTML='<button>01　횡베기 →</button><button>02　사선 올려베기 ↗</button>';
+ $('strip').height=168;
+ document.querySelector('p').textContent='민트색은 검끝 높이, 주황색은 다음 자세까지의 검끝 이동 속도입니다. 그래프나 썸네일을 눌러 멈추고 ← → 키로 자세를 비교하세요. Space로 재생합니다.';
+}
+const total=frames.reduce((n,f)=>n+f.ticks,0);
+let time=0,playing=true,last=0,starts=[],current=0;
+function timeline(){
+ starts=[0];frames.forEach((f,i)=>starts.push($('timing').value==='even'?Math.round(total*(i+1)/36):starts[i]+f.ticks));
+ $('seek').max=total-1;
+}
+function cell(c,img,i,x,y,w,h){c.drawImage(img,i%6*192,Math.floor(i/6)*144,192,144,x,y,w,h)}
+function draw(){
+ const i=current=starts.findIndex(t=>t>time)-1,f=frames[i],group=Math.floor(i/span),hit=hits[group];
+ const ctx=$('stage').getContext('2d');
+ ctx.fillStyle='#182127';ctx.fillRect(0,0,192,144);ctx.fillStyle='#415158';ctx.fillRect(0,135,192,1);
+ for(const k of (cross||triple?['echo','actor','arc','spark']:['echo','arc','actor','spark']))if(k==='actor'||$(k).checked)cell(ctx,images[k],i,0,0,192,144);
+ $('name').textContent=names[group]+'　F'+String(i+1).padStart(2,'0')+'　검 롤 '+f.roll+'°';
+ const held=i===hit||i===hit+1;
+ $('status').textContent=(i<hit-(cross?4:3)?'준비':i<hit?'가속':held?'타격 유지':'회수')+'　'+(held?starts[hit+2]-starts[hit]:starts[i+1]-starts[i])+'틱';
+ $('time').textContent=Math.floor(time)+' / '+total+' T';$('seek').value=Math.floor(time);
+ const g=$('graph').getContext('2d'),X=t=>12+840*t/total,Y=v=>70-v*.36;
+ const speed=j=>j===35||hits.includes(j-1)?0:(cross||triple?Math.hypot(...frames[j].tip.map((v,k)=>v-frames[j+1].tip[k])):Math.abs(frames[j].pitch-frames[j+1].pitch))/(starts[j+1]-starts[j]);
+ $('angle').textContent='검 각도　'+f.pitch+'°';$('speed').textContent='회전량　'+speed(i).toFixed(1)+'°/틱';
+ if(cross||triple){$('angle').textContent='검끝 높이　'+(134-f.tip[1])+' px';$('speed').textContent='검끝 속도　'+speed(i).toFixed(1)+' px/틱'}
+ g.clearRect(0,0,864,137);g.fillStyle='#343941';
+ for(const h of hits)g.fillRect(X(starts[h]),0,X(starts[h+2])-X(starts[h]),137);
+ g.fillStyle='#47505b';g.fillRect(12,70,840,1);
+ for(const [val,color] of [[j=>cross||triple?frames[j].tip[1]:Y(frames[j].pitch),'#83e1d3'],[j=>130-speed(j)*(triple?1:1.88),'#ffc881']]){
+   g.beginPath();g.lineWidth=2;g.strokeStyle=color;
+   for(let j=0;j<36;j++)g.lineTo(X(starts[j]),val(j));
+   g.lineTo(X(total),val(35));g.stroke();
+ }
+ g.fillStyle='white';g.fillRect(X(time),0,1,137);
+ const strip=$('strip').getContext('2d');strip.imageSmoothingEnabled=false;strip.clearRect(0,0,864,168);
+ for(let j=0;j<span;j++){
+   const n=group*span+j,x=cross?j%9*96:j*72,y=cross?Math.floor(j/9)*84:0;
+   strip.fillStyle=n===i?'#394957':'#111920';strip.fillRect(x,y,cross?94:70,80);
+   for(const k of (cross||triple?['echo','actor','arc','spark']:['echo','arc','actor','spark']))if(k==='actor'||$(k).checked)cell(strip,images[k],n,x+(cross?12:0),y+1,72,54);
+   strip.fillStyle=n===i?'#ffc881':'#c9d4d9';strip.font='12px monospace';strip.fillText('F'+(n+1),x+(cross?35:23),y+71);
+ }
+ Array.from($('phases').children).forEach((btn,j)=>btn.classList.toggle('on',j===group));
+}
+function play(v){playing=v;$('play').textContent=v?'정지':'재생'}
+function go(t){play(false);time=Math.max(0,Math.min(total-1,t));draw()}
+function step(d){go(starts[(current+36+d)%36])}
+function loop(now){if(playing){time=(time+Math.min(80,now-last)*.06*Number($('rate').value))%total;draw()}last=now;requestAnimationFrame(loop)}
+$('play').onclick=$('stage').onclick=()=>play(!playing);
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('seek').oninput=e=>go(+e.target.value);
+$('timing').onchange=()=>{timeline();time=starts[current];draw()};
+for(const k of ['echo','arc','spark'])$(k).onchange=draw;
+$('graph').onclick=e=>go(Math.round((e.offsetX/e.target.clientWidth*864-12)*total/840));
+$('strip').onclick=e=>go(starts[Math.floor(current/span)*span+Math.min(span-1,Math.floor(e.offsetX/e.target.clientWidth*(cross?9:12))+(cross&&e.offsetY>=e.target.clientHeight/2?9:0))]);
+Array.from($('phases').children).forEach((b,j)=>b.onclick=()=>{time=starts[j*span];play(true);draw()});
+onkeydown=e=>{if(e.target.tagName==='SELECT')return;if(['Space','ArrowRight','ArrowLeft'].includes(e.code)){e.preventDefault();if(e.code==='Space')play(!playing);else step(e.code==='ArrowRight'?1:-1)}};
+Promise.all(['actor','echo','arc','spark','combo'].map(k=>new Promise(resolve=>{
+ const img=images[k]=new Image();img.onload=resolve;img.src=k+'.png';
+}))).then(()=>{timeline();draw();requestAnimationFrame(loop)});
+</script></html>
+

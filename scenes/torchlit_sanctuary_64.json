@@ -1,0 +1,350 @@
+{
+  "width": 256,
+  "height": 256,
+  "max_colors": 64,
+  "bg_index": 0,
+  "palette": {
+    "name": "Sanctuary Master 64",
+    "colors": [
+      "#06050b", "#0e0c1a", "#171529", "#211f38", "#2d2c4a", "#3c3d61",
+      "#4e527a", "#656c96", "#818ab2", "#a2accf", "#c5cee6", "#e6ecfa",
+      "#1f0e17", "#361720", "#522126", "#732f28", "#964129", "#ba582a",
+      "#d9732e", "#ed9338", "#f7b74c", "#fcdb72", "#fff0a8", "#fffce0",
+      "#091c29", "#0e2e40", "#134559", "#186075", "#1f7f94", "#29a1b3",
+      "#3cc5cf", "#6be2e6", "#a8f4f2", "#e0fffd",
+      "#0d1d1c", "#16302a", "#204738", "#2f6346", "#468252", "#6aa35c",
+      "#9ac468", "#d2e68a",
+      "#241a14", "#3d2b1c", "#5c4126", "#825e32", "#ab7f3f", "#d1a452",
+      "#edd07b", "#fff2bd",
+      "#261c36", "#3c2b54", "#573e75", "#795899", "#a37ec2", "#d1b2eb",
+      "#2e3547", "#474e5e", "#666b75", "#8a8b8c", "#b5b2a8",
+      "#476161", "#769682", "#b8cfb0"
+    ]
+  },
+  "ops": [
+    { "op": "rect", "x": 14, "y": 14, "w": 228, "h": 228, "color": 2 },
+    {
+      "op": "noise_clusters",
+      "x": 14,
+      "y": 14,
+      "w": 228,
+      "h": 228,
+      "kind": "fbm",
+      "scale": 22.0,
+      "seed": 314,
+      "octaves": 3,
+      "threshold": 0.42,
+      "ramp": [1, 2, 3, 4],
+      "matrix": "bayer4x4"
+    },
+    {
+      "op": "noise_clusters",
+      "x": 14,
+      "y": 14,
+      "w": 228,
+      "h": 228,
+      "kind": "fbm",
+      "scale": 15.0,
+      "seed": 909,
+      "octaves": 3,
+      "threshold": 0.64,
+      "ramp": [34, 35, 36, 37],
+      "matrix": "bayer4x4"
+    },
+    { "op": "line", "x0": 14, "y0": 48, "x1": 241, "y1": 48, "color": 1 },
+    { "op": "line", "x0": 14, "y0": 80, "x1": 241, "y1": 80, "color": 1 },
+    { "op": "line", "x0": 14, "y0": 112, "x1": 241, "y1": 112, "color": 1 },
+    { "op": "line", "x0": 14, "y0": 144, "x1": 241, "y1": 144, "color": 1 },
+    { "op": "line", "x0": 14, "y0": 176, "x1": 241, "y1": 176, "color": 1 },
+    { "op": "line", "x0": 14, "y0": 208, "x1": 241, "y1": 208, "color": 1 },
+    { "op": "line", "x0": 48, "y0": 14, "x1": 48, "y1": 241, "color": 1 },
+    { "op": "line", "x0": 80, "y0": 14, "x1": 80, "y1": 241, "color": 1 },
+    { "op": "line", "x0": 112, "y0": 14, "x1": 112, "y1": 241, "color": 1 },
+    { "op": "line", "x0": 144, "y0": 14, "x1": 144, "y1": 241, "color": 1 },
+    { "op": "line", "x0": 176, "y0": 14, "x1": 176, "y1": 241, "color": 1 },
+    { "op": "line", "x0": 208, "y0": 14, "x1": 208, "y1": 241, "color": 1 },
+
+    { "op": "line", "x0": 14, "y0": 49, "x1": 241, "y1": 49, "color": 4 },
+    { "op": "line", "x0": 14, "y0": 81, "x1": 241, "y1": 81, "color": 4 },
+    { "op": "line", "x0": 14, "y0": 113, "x1": 241, "y1": 113, "color": 4 },
+    { "op": "line", "x0": 14, "y0": 145, "x1": 241, "y1": 145, "color": 4 },
+    { "op": "line", "x0": 14, "y0": 177, "x1": 241, "y1": 177, "color": 4 },
+    { "op": "line", "x0": 14, "y0": 209, "x1": 241, "y1": 209, "color": 4 },
+
+    {
+      "op": "sdf",
+      "sdf": { "shape": "circle", "cx": 128.0, "cy": 128.0, "r": 46.0 },
+      "ramp": [42, 43, 44, 45],
+      "shade": { "light_dir": [-0.5, -0.5, 0.7], "bevel_depth": 6.0, "matrix": "bayer4x4" }
+    },
+    { "op": "circle", "cx": 128, "cy": 128, "r": 42, "color": 3 },
+    { "op": "stroke_circle", "cx": 128, "cy": 128, "r": 42, "color": 46 },
+    { "op": "stroke_circle", "cx": 128, "cy": 128, "r": 38, "color": 51 },
+    { "op": "stroke_circle", "cx": 128, "cy": 128, "r": 35, "color": 1 },
+    { "op": "stroke_circle", "cx": 128, "cy": 128, "r": 24, "color": 45 },
+    { "op": "stroke_circle", "cx": 128, "cy": 128, "r": 21, "color": 52 },
+    { "op": "stroke_circle", "cx": 128, "cy": 128, "r": 13, "color": 44 },
+    { "op": "line", "x0": 88, "y0": 128, "x1": 168, "y1": 128, "color": 44 },
+    { "op": "line", "x0": 128, "y0": 88, "x1": 128, "y1": 168, "color": 44 },
+    { "op": "line", "x0": 100, "y0": 100, "x1": 156, "y1": 156, "color": 51 },
+    { "op": "line", "x0": 156, "y0": 100, "x1": 100, "y1": 156, "color": 51 }
+  ],
+  "layers": [
+    {
+      "name": "sanctuary_walls_and_pillars",
+      "transparent_index": 0,
+      "casts_shadow": true,
+      "ops": [
+        { "op": "rect", "x": 0, "y": 0, "w": 256, "h": 14, "color": 1 },
+        { "op": "rect", "x": 0, "y": 242, "w": 256, "h": 14, "color": 1 },
+        { "op": "rect", "x": 0, "y": 14, "w": 14, "h": 228, "color": 1 },
+        { "op": "rect", "x": 242, "y": 14, "w": 14, "h": 228, "color": 1 },
+        { "op": "stroke_rect", "x": 11, "y": 11, "w": 234, "h": 234, "color": 2 },
+        { "op": "stroke_rect", "x": 12, "y": 12, "w": 232, "h": 232, "color": 4 },
+        { "op": "stroke_rect", "x": 13, "y": 13, "w": 230, "h": 230, "color": 5 },
+
+        {
+          "op": "sdf",
+          "sdf": { "shape": "rounded_box", "cx": 74.0, "cy": 76.0, "hw": 10.5, "hh": 10.5, "radius": 3.0 },
+          "ramp": [2, 3, 4, 5, 6, 7],
+          "shade": { "light_dir": [-0.5, -0.5, 0.7], "bevel_depth": 6.0, "matrix": "bayer4x4" }
+        },
+        { "op": "stroke_rect", "x": 67, "y": 69, "w": 14, "h": 14, "color": 43 },
+        { "op": "stroke_rect", "x": 68, "y": 70, "w": 12, "h": 12, "color": 45 },
+
+        {
+          "op": "sdf",
+          "sdf": { "shape": "rounded_box", "cx": 182.0, "cy": 76.0, "hw": 10.5, "hh": 10.5, "radius": 3.0 },
+          "ramp": [2, 3, 4, 5, 6, 7],
+          "shade": { "light_dir": [-0.5, -0.5, 0.7], "bevel_depth": 6.0, "matrix": "bayer4x4" }
+        },
+        { "op": "stroke_rect", "x": 175, "y": 69, "w": 14, "h": 14, "color": 43 },
+        { "op": "stroke_rect", "x": 176, "y": 70, "w": 12, "h": 12, "color": 45 },
+
+        {
+          "op": "sdf",
+          "sdf": { "shape": "rounded_box", "cx": 58.0, "cy": 128.0, "hw": 10.5, "hh": 10.5, "radius": 3.0 },
+          "ramp": [2, 3, 4, 5, 6, 7],
+          "shade": { "light_dir": [-0.5, -0.5, 0.7], "bevel_depth": 6.0, "matrix": "bayer4x4" }
+        },
+        { "op": "stroke_rect", "x": 51, "y": 121, "w": 14, "h": 14, "color": 43 },
+        { "op": "stroke_rect", "x": 52, "y": 122, "w": 12, "h": 12, "color": 45 },
+
+        {
+          "op": "sdf",
+          "sdf": { "shape": "rounded_box", "cx": 198.0, "cy": 128.0, "hw": 10.5, "hh": 10.5, "radius": 3.0 },
+          "ramp": [2, 3, 4, 5, 6, 7],
+          "shade": { "light_dir": [-0.5, -0.5, 0.7], "bevel_depth": 6.0, "matrix": "bayer4x4" }
+        },
+        { "op": "stroke_rect", "x": 191, "y": 121, "w": 14, "h": 14, "color": 43 },
+        { "op": "stroke_rect", "x": 192, "y": 122, "w": 12, "h": 12, "color": 45 },
+
+        {
+          "op": "sdf",
+          "sdf": { "shape": "rounded_box", "cx": 74.0, "cy": 180.0, "hw": 10.5, "hh": 10.5, "radius": 3.0 },
+          "ramp": [2, 3, 4, 5, 6, 7],
+          "shade": { "light_dir": [-0.5, -0.5, 0.7], "bevel_depth": 6.0, "matrix": "bayer4x4" }
+        },
+        { "op": "stroke_rect", "x": 67, "y": 173, "w": 14, "h": 14, "color": 43 },
+        { "op": "stroke_rect", "x": 68, "y": 174, "w": 12, "h": 12, "color": 45 },
+
+        {
+          "op": "sdf",
+          "sdf": { "shape": "rounded_box", "cx": 182.0, "cy": 180.0, "hw": 10.5, "hh": 10.5, "radius": 3.0 },
+          "ramp": [2, 3, 4, 5, 6, 7],
+          "shade": { "light_dir": [-0.5, -0.5, 0.7], "bevel_depth": 6.0, "matrix": "bayer4x4" }
+        },
+        { "op": "stroke_rect", "x": 175, "y": 173, "w": 14, "h": 14, "color": 43 },
+        { "op": "stroke_rect", "x": 176, "y": 174, "w": 12, "h": 12, "color": 45 },
+
+        {
+          "op": "sdf",
+          "sdf": { "shape": "rounded_box", "cx": 104.0, "cy": 34.0, "hw": 11.0, "hh": 7.0, "radius": 2.0 },
+          "ramp": [2, 3, 4, 5],
+          "shade": { "light_dir": [-0.4, -0.6, 0.7], "bevel_depth": 5.0, "matrix": "bayer4x4" }
+        },
+        {
+          "op": "sdf",
+          "sdf": { "shape": "rounded_box", "cx": 152.0, "cy": 34.0, "hw": 11.0, "hh": 7.0, "radius": 2.0 },
+          "ramp": [2, 3, 4, 5],
+          "shade": { "light_dir": [-0.4, -0.6, 0.7], "bevel_depth": 5.0, "matrix": "bayer4x4" }
+        },
+        {
+          "op": "sdf",
+          "sdf": { "shape": "rounded_box", "cx": 104.0, "cy": 222.0, "hw": 11.0, "hh": 7.0, "radius": 2.0 },
+          "ramp": [2, 3, 4, 5],
+          "shade": { "light_dir": [-0.4, -0.6, 0.7], "bevel_depth": 5.0, "matrix": "bayer4x4" }
+        },
+        {
+          "op": "sdf",
+          "sdf": { "shape": "rounded_box", "cx": 152.0, "cy": 222.0, "hw": 11.0, "hh": 7.0, "radius": 2.0 },
+          "ramp": [2, 3, 4, 5],
+          "shade": { "light_dir": [-0.4, -0.6, 0.7], "bevel_depth": 5.0, "matrix": "bayer4x4" }
+        },
+        {
+          "op": "sdf",
+          "sdf": { "shape": "circle", "cx": 128.0, "cy": 128.0, "r": 7.5 },
+          "ramp": [43, 45, 46, 47, 48],
+          "shade": { "light_dir": [-0.5, -0.5, 0.7], "bevel_depth": 5.0, "matrix": "bayer4x4" }
+        },
+        { "op": "circle", "cx": 128, "cy": 128, "r": 3, "color": 53 },
+        { "op": "circle", "cx": 128, "cy": 128, "r": 1, "color": 55 }
+      ]
+    },
+    {
+      "name": "orbiting_torch_wisp",
+      "transparent_index": 0,
+      "casts_shadow": false,
+      "orbit_radius": 28.0,
+      "orbit_cycles": 1.0,
+      "ops": [
+        { "op": "circle", "cx": 128, "cy": 128, "r": 5, "color": 19 },
+        { "op": "circle", "cx": 128, "cy": 128, "r": 4, "color": 20 },
+        { "op": "circle", "cx": 128, "cy": 128, "r": 3, "color": 21 },
+        { "op": "circle", "cx": 128, "cy": 128, "r": 2, "color": 22 },
+        { "op": "rect", "x": 127, "y": 127, "w": 2, "h": 2, "color": 23 }
+      ]
+    },
+    {
+      "name": "arcane_crystals",
+      "transparent_index": 0,
+      "casts_shadow": false,
+      "ops": [
+        { "op": "polygon", "points": [[34, 29], [42, 39], [34, 49], [26, 39]], "color": 28 },
+        { "op": "polygon", "points": [[34, 31], [39, 39], [34, 47], [29, 39]], "color": 30 },
+        { "op": "polygon", "points": [[34, 34], [37, 39], [34, 44], [31, 39]], "color": 32 },
+        { "op": "rect", "x": 33, "y": 37, "w": 2, "h": 4, "color": 33 },
+
+        { "op": "polygon", "points": [[222, 207], [230, 217], [222, 227], [214, 217]], "color": 28 },
+        { "op": "polygon", "points": [[222, 209], [227, 217], [222, 225], [217, 217]], "color": 30 },
+        { "op": "polygon", "points": [[222, 212], [225, 217], [222, 222], [219, 217]], "color": 32 },
+        { "op": "rect", "x": 221, "y": 215, "w": 2, "h": 4, "color": 33 }
+      ]
+    }
+  ],
+  "post_ops": [
+    {
+      "op": "point_light",
+      "x": 128.0,
+      "y": 128.0,
+      "radius": 182.0,
+      "color": "#ff9938",
+      "intensity": 0.96,
+      "falloff": 1.62,
+      "blend": "screen",
+      "matrix": "bayer4x4",
+      "orbit_radius": 28.0,
+      "orbit_cycles": 1.0,
+      "pulse_amp": 0.06,
+      "pulse_cycles": 3.0,
+      "cast_shadows": true,
+      "soft_radius": 2.2,
+      "occluder_front_lit": 0.88,
+      "exclude_indices": [23, 33, 55]
+    },
+    {
+      "op": "point_light",
+      "x": 34.0,
+      "y": 39.0,
+      "radius": 106.0,
+      "color": "#30e5f2",
+      "intensity": 0.82,
+      "falloff": 1.65,
+      "blend": "screen",
+      "matrix": "bayer4x4",
+      "pulse_amp": 0.10,
+      "pulse_cycles": 2.0,
+      "orbit_phase_offset": 0.25,
+      "cast_shadows": true,
+      "soft_radius": 1.8,
+      "occluder_front_lit": 0.85,
+      "exclude_indices": [23, 33, 55]
+    },
+    {
+      "op": "point_light",
+      "x": 222.0,
+      "y": 217.0,
+      "radius": 106.0,
+      "color": "#30e5f2",
+      "intensity": 0.82,
+      "falloff": 1.65,
+      "blend": "screen",
+      "matrix": "bayer4x4",
+      "pulse_amp": 0.10,
+      "pulse_cycles": 2.0,
+      "orbit_phase_offset": 0.75,
+      "cast_shadows": true,
+      "soft_radius": 1.8,
+      "occluder_front_lit": 0.85,
+      "exclude_indices": [23, 33, 55]
+    },
+    {
+      "op": "dynamic_rim_light",
+      "rim_index": 21,
+      "light": {
+        "x": 128.0,
+        "y": 128.0,
+        "radius": 152.0,
+        "color": "#fcdb72",
+        "intensity": 1.15,
+        "orbit_radius": 28.0,
+        "orbit_cycles": 1.0,
+        "cast_shadows": true
+      }
+    },
+    {
+      "op": "dynamic_rim_light",
+      "rim_index": 31,
+      "light": {
+        "x": 34.0,
+        "y": 39.0,
+        "radius": 98.0,
+        "color": "#6be2e6",
+        "intensity": 1.0,
+        "cast_shadows": true
+      }
+    },
+    {
+      "op": "dynamic_rim_light",
+      "rim_index": 31,
+      "light": {
+        "x": 222.0,
+        "y": 217.0,
+        "radius": 98.0,
+        "color": "#6be2e6",
+        "intensity": 1.0,
+        "cast_shadows": true
+      }
+    },
+    {
+      "op": "emissive_bloom",
+      "emissive_indices": [23],
+      "radius": 10,
+      "intensity": 0.55,
+      "tint": "#ffb84d",
+      "matrix": "bayer4x4"
+    },
+    {
+      "op": "emissive_bloom",
+      "emissive_indices": [33],
+      "radius": 9,
+      "intensity": 0.50,
+      "tint": "#45ebf5",
+      "matrix": "bayer4x4"
+    },
+    {
+      "op": "emissive_bloom",
+      "emissive_indices": [55],
+      "radius": 6,
+      "intensity": 0.45,
+      "tint": "#c494ff",
+      "matrix": "bayer4x4"
+    }
+  ],
+  "animation": {
+    "frames": 24,
+    "delay_cs": 8,
+    "procedural": true,
+    "cycles": []
+  }
+}
