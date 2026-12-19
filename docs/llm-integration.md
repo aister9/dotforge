@@ -1,0 +1,132 @@
+# LLM / 에이전트 연결 가이드 (`dotforge`)
+
+`dotforge`는 **프로젝트 지침 파일**(`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.agents/skills.json`)과 **내장 stdio MCP 서버**(`dotforge mcp`)를 함께 제공하므로, 별도 Python/Node 서버 없이 **Claude, GPT(Codex), Antigravity, Gemini CLI**에 바로 연결할 수 있습니다.
+
+## 0. 공통 준비
+
+저장소를 클론한 뒤 릴리즈 바이너리를 한 번 빌드합니다.
+
+```powershell
+git clone https://github.com/aister9/dotforge.git
+cd dotforge
+cargo build --release
+```
+
+빌드된 실행 파일 경로:
+- Windows: `<저장소 경로>\target\release\dotforge.exe`
+- macOS / Linux: `<저장소 경로>/target/release/dotforge`
+
+> 저장소를 에이전트로 열기만 해도 아래 지침 파일이 자동으로 인식됩니다.
+> - **Codex (GPT)** / 범용 에이전트: [AGENTS.md](../AGENTS.md)
+> - **Claude Code**: [CLAUDE.md](../CLAUDE.md)
+> - **Antigravity / Gemini CLI**: [GEMINI.md](../GEMINI.md) + [.agents/skills.json](../.agents/skills.json) → [skills/pixel-art/SKILL.md](../skills/pixel-art/SKILL.md)
+
+---
+
+## 1. Antigravity 연결
+
+1. **자동 스킬·규칙 인식**: `dotforge` 폴더를 워크스페이스로 열면 `GEMINI.md`, `AGENTS.md`, `.agents/skills.json`이 자동 로드되어 `dotforge` 스킬(`skills/pixel-art/SKILL.md`)을 바로 사용할 수 있습니다.
+2. **MCP 서버 연결** (`~/.gemini/config/mcp_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "dotforge": {
+      "command": "/path/to/dotforge/target/release/dotforge",
+      "args": ["mcp", "--cwd", "/path/to/dotforge"]
+    }
+  }
+}
+```
+
+Windows 예시:
+
+```json
+{
+  "mcpServers": {
+    "dotforge": {
+      "command": "C:\\path\\to\\dotforge\\target\\release\\dotforge.exe",
+      "args": ["mcp", "--cwd", "C:\\path\\to\\dotforge"]
+    }
+  }
+}
+```
+
+연결 후 UI의 **Additional Options (`...`) > MCP Servers**에서 `dotforge` 도구 7개가 활성화되었는지 확인합니다.
+
+---
+
+## 2. Claude 연결 (Claude Code / Claude Desktop)
+
+### Claude Code
+저장소 루트에서 실행하면 `CLAUDE.md`가 자동 로드되며, 아래 명령으로 MCP 서버를 등록할 수 있습니다.
+
+```bash
+claude mcp add dotforge -- /path/to/dotforge/target/release/dotforge mcp --cwd /path/to/dotforge
+```
+
+또는 프로젝트 루트에 `.mcp.json`으로 직접 지정:
+
+```json
+{
+  "mcpServers": {
+    "dotforge": {
+      "command": "/path/to/dotforge/target/release/dotforge",
+      "args": ["mcp", "--cwd", "/path/to/dotforge"]
+    }
+  }
+}
+```
+
+### Claude Desktop
+설정 파일(`claude_desktop_config.json`)에 동일한 `mcpServers` 항목을 추가한 뒤 앱을 재시작합니다.
+- Windows: `%APPDATA%\Claude\claude_desktop_config.json`
+- macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
+
+---
+
+## 3. GPT / OpenAI 연결 (Codex CLI / ChatGPT)
+
+### Codex CLI
+저장소 루트에서 실행하면 `AGENTS.md`가 자동 로드됩니다. MCP 서버는 `~/.codex/config.toml`에 추가합니다.
+
+```toml
+[mcp_servers.dotforge]
+command = "/path/to/dotforge/target/release/dotforge"
+args = ["mcp", "--cwd", "/path/to/dotforge"]
+```
+
+Windows 예시:
+
+```toml
+[mcp_servers.dotforge]
+command = "C:\\path\\to\\dotforge\\target\\release\\dotforge.exe"
+args = ["mcp", "--cwd", "C:\\path\\to\\dotforge"]
+```
+
+### ChatGPT 웹 / Custom GPT
+웹 ChatGPT는 로컬 Rust 바이너리를 직접 실행할 수 없으므로 두 가지 방식으로 활용합니다.
+1. **지침/JSON 작성 전용**: [skills/pixel-art/SKILL.md](../skills/pixel-art/SKILL.md)와 [docs/references/README.md](references/README.md) 내용을 Custom GPT의 Instructions / Knowledge에 업로드해 `scenes/*.json` 또는 `*.cycle.json`을 생성하고, 로컬에서 `dotforge render` / `validate`를 실행합니다.
+2. **로컬 실행까지 자동화**: 위 Codex CLI 또는 MCP 지원 데스크톱 클라이언트와 연결해 생성·렌더링·검증 루프를 자동화합니다.
+
+---
+
+## 4. 제공 MCP 도구 목록 (`dotforge mcp`)
+
+| 도구 이름 | 역할 | 주요 파라미터 |
+| :--- | :--- | :--- |
+| `dotforge_palettes` | 내장 팔레트 프리셋 조회 | `cwd`(선택) |
+| `dotforge_render` | JSON 씬 렌더링 (PNG / 프리뷰 / GIF / 시트 / 레이어) | `input`, `output`, `post_ops`, `preview`, `scale`, `gif`, `gif_scale`, `sheet`, `sheet_cols`, `sheet_step`, `layers_dir`, `layer_frames`, `cwd` |
+| `dotforge_cycle` | 원화 → 도트 단계별 변환 사이클 | `input`, `out_dir`, `stage`(`all`\|`palette`\|`pixelize`\|`compose`), `lock_palette`, `scale`, `cwd` |
+| `dotforge_validate` | 1× PNG 색상 수·고립 픽셀 검증 (JSON 반환) | `input`, `max_colors`, `cwd` |
+| `dotforge_validate_gif` | GIF 팔레트 잠금·델타·루프 검증 (JSON 반환) | `input`, `max_colors`, `cwd` |
+| `dotforge_voxel` | 6면 참조도 → VOX / GLB / `scene.json` 베이크 | `input`, `out_dir`, `python`, `cwd` |
+| `dotforge_surfel_bake` | 2D 원화(+깊이/노멀) → `SRF1` 서펠 & Godot 4 번들 | `input`, `out_dir`, `cwd` |
+
+> **검증 결과 처리**: `dotforge_validate`와 `dotforge_validate_gif`가 규칙 위반(`"passed": false`)을 발견하면, `isError: true`와 함께 전체 JSON 리포트를 텍스트로 반환하므로 에이전트가 원인을 읽고 바로 재수정할 수 있습니다.
+
+## 5. 참고 및 보안 유의사항
+
+- `dotforge mcp`는 추가 의존성 없이 표준 입출력(stdio JSON-RPC 2.0)으로 동작하며, 각 도구 호출을 현재 `dotforge` 바이너리의 하위 프로세스로 실행합니다. 따라서 CLI 출력이 MCP 프로토콜 스트림(`stdout`)을 오염시키지 않습니다.
+- 도구는 전달된 `input` / `output` 경로에 로컬 파일을 읽고 씁니다. **신뢰할 수 있는 로컬 워크스페이스**에서만 연결하세요.
+- `dotforge_voxel`은 [docs/voxel.md](voxel.md)에 안내된 Python 3.10+ 패키지 환경이 필요합니다 (`--python` 또는 `DOTFORGE_PYTHON`).

@@ -42,7 +42,13 @@
 
 ## 에이전트 워크플로우 & 프롬프트 예제
 
-`dotforge`는 에이전트가 **규칙 확인 → 코드/매니페스트 작성 → 렌더링 → `validate` / `validate-gif` 및 시각 검수 → 파라미터 반복 보정**을 수행하도록 설계되어 있습니다. 프롬프트 첫 줄에 `skills/pixel-art/SKILL.md`를 읽도록 안내하면 품질 편차가 크게 줄어듭니다.
+`dotforge`는 **프로젝트 지침 파일**(`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.agents/skills.json`)과 **내장 stdio MCP 서버**(`dotforge mcp`)를 기본 포함합니다.
+**Antigravity · Claude Code / Desktop · GPT(Codex CLI / ChatGPT)** 연결 방법은 [docs/llm-integration.md](docs/llm-integration.md)를 참고하세요.
+
+- **지침 자동 로드**: 저장소를 열기만 하면 `AGENTS.md`(Codex/범용), `CLAUDE.md`(Claude Code), `GEMINI.md` + `.agents/skills.json`(Antigravity/Gemini CLI)이 자동 인식됩니다.
+- **내장 MCP 도구**: `cargo build --release` 후 `dotforge mcp --cwd <저장소 경로>`를 등록하면 `dotforge_palettes`, `dotforge_render`, `dotforge_cycle`, `dotforge_validate`, `dotforge_validate_gif`, `dotforge_voxel`, `dotforge_surfel_bake` 7개 도구가 바로 노출됩니다.
+
+에이전트는 **규칙 확인 → 코드/매니페스트 작성 → 렌더링 → `validate` / `validate-gif` 및 시각 검수 → 파라미터 반복 보정** 순서로 작업합니다. 프롬프트 첫 줄에 `skills/pixel-art/SKILL.md`를 읽도록 안내하면 품질 편차가 크게 줄어듭니다.
 
 ### 1. 절차적 2D 씬 & 마감 후처리 (`render` + `--post-ops`)
 
@@ -145,12 +151,16 @@ skills/pixel-art/SKILL.md의 Choreographed Interactions 섹션을 참고해서
 
 ```text
 dotforge/
+├── .agents/skills.json  # Antigravity 워크스페이스 스킬 자동 등록
+├── AGENTS.md            # Codex(GPT) / 범용 코딩 에이전트 지침
+├── CLAUDE.md            # Claude Code 지침
+├── GEMINI.md            # Antigravity / Gemini CLI 지침
 ├── crates/
 │   ├── dotforge-core/   # IndexedCanvas, Palette, 래스터·디더링·보색·조명·리깅·타임라인·SDF3D/Voxel/Splat 코어
-│   └── dotforge-cli/    # dotforge CLI 및 순수 절차적 VFX 예제(snk_vfx.rs, retro64_vfx.rs)
+│   └── dotforge-cli/    # dotforge CLI, 내장 MCP 서버(mcp.rs) 및 순수 절차적 VFX 예제(snk_vfx.rs, retro64_vfx.rs)
 ├── scenes/              # 순수 절차적 JSON 씬 및 후처리(finishes/)
 ├── tools/               # 범용 6면도 복셀 베이크·깊이·의미 분할 Python 도구 및 로컬 HTML 뷰어·검증 스크립트
-├── docs/                # 제작 규격, 복셀/VFX 문서, 기술 레퍼런스(references/), 쇼케이스(showcase/)
+├── docs/                # LLM 연결 가이드, 제작 규격, 복셀/VFX 문서, 기술 레퍼런스(references/), 쇼케이스(showcase/)
 └── skills/pixel-art/    # 에이전트용 dotforge 제작·검증 규칙 스킬 (SKILL.md)
 ```
 
@@ -209,9 +219,11 @@ cargo run -p dotforge-cli -- validate-gif output/lighthouse.gif --max-colors 16
 | `dotforge lighthouse3d` | Twilight Lighthouse 3D 회전 GIF 단축 명령 (`-o`, `--frames`, `--scale`) |
 | `dotforge validate <file.png>` | 1× Indexed PNG 색상 수 및 픽셀아트 규칙 검증 (`--max-colors`, `--json`) |
 | `dotforge validate-gif <file.gif>` | GIF 팔레트 잠금·델타·무이음새 루프 검증 (`--max-colors`, `--json`) |
+| `dotforge mcp` | Claude · GPT(Codex) · Antigravity 연동용 내장 stdio MCP 서버 실행 (`--cwd`) |
 
 ## 문서 안내
 
+- [docs/llm-integration.md](docs/llm-integration.md) — Antigravity · Claude · GPT(Codex/ChatGPT) 연결 및 `dotforge mcp` 설정 가이드
 - [docs/metroidvania-spec.md](docs/metroidvania-spec.md) — `dotforge` × Godot 4 메트로베니아 규격 (640×360, 32×32 타일, 64색 팔레트, 내보내기 표준)
 - [docs/voxel.md](docs/voxel.md) — 6면 복셀 베이크, 깊이·물리 제약, 부위 분리 및 자동 의미 분할 파이프라인
 - [docs/snk-vfx.md](docs/snk-vfx.md) — 16색 절차적 픽셀 VFX 3단계 실습

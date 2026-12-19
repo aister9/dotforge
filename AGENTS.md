@@ -1,0 +1,22 @@
+# dotforge — Agent Instructions
+
+This repository is **dotforge**, a deterministic, per-pixel Rust pixel-art renderer, CLI, and validation pipeline with strict indexed palette limits (up to 256 colors; default ≤64).
+
+## Read First
+
+- Pixel-art rules & workflow: `skills/pixel-art/SKILL.md`
+- Technical references: `docs/references/README.md`
+- Domain guides:
+  - 2D high-res scenes: `docs/references/06-high-resolution-scenes.md`
+  - Source-to-pixel cycle (`cycle`): `docs/references/09-concept-to-pixel-cycle.md`
+  - 16-color / 64-color VFX: `docs/snk-vfx.md`, `docs/retro64-vfx.md`
+  - 6-view voxel bake (`voxel`): `docs/voxel.md`
+  - Godot 4 metroidvania spec: `docs/metroidvania-spec.md`
+
+## Core Rules
+
+1. **Native integer grid & no mixels**: Render, shade, dither, and outline at 1× integer coordinates. Scale previews/GIFs strictly with nearest-neighbor.
+2. **Strict palette lock**: Enforce `max_colors` on every scene/renderer. Use `--lock-palette` when iterating on `dotforge cycle`.
+3. **Mandatory verification**: After every render or animation change, run `dotforge validate` (1× PNG) and/or `dotforge validate-gif` (GIF), and visually inspect outputs (1× readability, 2× contours, contact sheets for motion).
+4. **Pure CLI & MCP**: If the `dotforge` MCP server (`dotforge mcp`) is connected, prefer calling `dotforge_palettes`, `dotforge_render`, `dotforge_cycle`, `dotforge_validate`, `dotforge_validate_gif`, `dotforge_voxel`, and `dotforge_surfel_bake`. Otherwise run `cargo run --release -p dotforge-cli -- ...` or `target/release/dotforge`.
+5. **License & source art hygiene**: Do not commit third-party/scraped images into Git. Keep external inputs inside `/assets/` (gitignored).

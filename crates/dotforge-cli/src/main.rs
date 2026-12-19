@@ -1,4 +1,5 @@
 mod cycle;
+mod mcp;
 mod surfel_bake;
 
 use clap::{Parser, Subcommand};
@@ -42,6 +43,12 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Commands {
+    /// Run a stdio MCP (Model Context Protocol) server for Claude, GPT/Codex, Antigravity, etc.
+    Mcp {
+        /// Optional default working directory for resolving relative scene/asset paths.
+        #[arg(long)]
+        cwd: Option<PathBuf>,
+    },
     /// Bake 2D concept art (+ optional depth/normal maps) directly into indexed surfels (`SRF1`)
     /// and a Godot 4 sheet bundle (`sheet.png`, `sheet_normal.png`, `sheet_depth.png`, `actor.json`).
     SurfelBake {
@@ -1148,6 +1155,7 @@ fn render_demo() -> Result<IndexedCanvas, String> {
 fn run() -> Result<(), String> {
     let cli = Cli::parse();
     match cli.command {
+        Commands::Mcp { cwd } => mcp::run_mcp_server(cwd.as_deref()),
         Commands::SurfelBake { input, out_dir } => {
             surfel_bake::run_surfel_bake(&input, out_dir.as_deref())
         }
