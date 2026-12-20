@@ -31,3 +31,4 @@ pub use validate::{GifAnimationReport, PixelArtReport};
 pub mod rig;
 pub mod timeline;
 pub mod sdf3d;
+pub mod experimental;

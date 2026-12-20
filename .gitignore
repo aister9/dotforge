@@ -26,6 +26,24 @@
 /crates/dotforge-cli/examples/*
 !/crates/dotforge-cli/examples/snk_vfx.rs
 !/crates/dotforge-cli/examples/retro64_vfx.rs
+!/crates/dotforge-cli/examples/gensei_anatomy_study.rs
+!/crates/dotforge-cli/examples/kr_arpg_vfx.rs
+!/crates/dotforge-cli/examples/kr_arpg_vfx_moods.rs
+!/crates/dotforge-cli/examples/modern_vfx.rs
+!/crates/dotforge-cli/examples/plum_iaijutsu.rs
+!/crates/dotforge-cli/examples/plum_six_forms.rs
+!/crates/dotforge-cli/examples/pure_procedural_vfx.rs
+!/crates/dotforge-cli/examples/sakura_metsu.rs
+!/crates/dotforge-cli/examples/shaolin_arts.rs
+
+# Keep only generic core helper examples in VCS (local game/raw-asset examples stay on disk)
+/crates/dotforge-core/examples/*
+!/crates/dotforge-core/examples/audit_sources.rs
+!/crates/dotforge-core/examples/layer_breakdown.rs
+!/crates/dotforge-core/examples/sprite_grid.rs
+
+# Non-procedural cycle showcase output (kept locally only)
+/docs/showcase/buddha_palm_v2.gif
 
 # Character-specific / raw-asset-dependent scripts (generic tools stay tracked)
 /tools/build_25d_stage.py

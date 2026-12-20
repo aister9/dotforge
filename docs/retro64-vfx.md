@@ -1,59 +1,54 @@
-# 64색 고전 도트 VFX 6대 레퍼런스 학습
+# 64색 고전 도트 VFX 6대 레퍼런스 학습 (v2 클린 클러스터 리빌드)
 
-기존 [SNK 네오지오 16색 학습](snk-vfx.md)에 이어, **인덱스 팔레트 상한 64색(`0..63`)**, **정수 격자 `1×`**, **RGBA 알파 블렌딩 없음** 제약 안에서 서로 다른 고전 아케이드/콘솔 VFX 문법 6종을 절차적으로 구현한 실습입니다.
+기존 [SNK 네오지오 16색 학습](snk-vfx.md)에 이어, **인덱스 팔레트 상한 64색(`0..63`)**, **정수 격자 `1×`**, **RGBA 알파 블렌딩 없음** 제약 안에서 서로 다른 고전 아케이드/콘솔 VFX 문법 6종을 절차적으로 구현·리빌드한 실습입니다.
 
 - 구현 코드: [retro64_vfx.rs](../crates/dotforge-cli/examples/retro64_vfx.rs)
 - 인터랙티브 뷰어 (오프라인 `file://` 단독 실행): [index.html](../output/retro64_vfx/index.html)
 - 검증 메타데이터: [manifest.json](../output/retro64_vfx/manifest.json)
 
-## 16색 대비 64색 아키텍처의 핵심 변화
+## v1 → v2 미학 리빌드 핵심 (왜 더 예뻐졌는가)
 
-- **다중 Hue-Shifted 램프 동시 배분**: 발광 코어·보색 프린지·연기/먼지·배경 암전·악센트 불티를 각각 8~12색 램프로 분리 운용
-- **Oklab 인덱스 블렌딩 LUT (`64×64`)**: `build_lut_add`(가산)·`build_lut_tint`(반투명 틴트)를 Oklab 최단 색거리로 사전 계산해 `lut[bg * 64 + fx]` 매핑만으로 알파 없는 반투명 빛기둥·잔상·지면 반사를 합성
-- **공통 `smin` 융합 연기/화염 (`render_smin_smoke_plume`)**: 구슬형 개별 음영 대신 메타볼 `smin` 융합, 전역 상좌단 조명, 겹침 주름선(`crease`), 하부 발광 반사(`bounce`), 비대칭 `fbm + bayer4` 리본 침식으로 매트한 구름 볼륨 형성
-- **정통 서브 팔레트 사이클링 & 64심볼 RLE**: `Discrete` 슬롯 회전으로 픽셀 버퍼 수정 없이 수면·룬 기둥이 호흡하도록 설계
+v1을 `snk_vfx`와 나란히 비교한 결과, 64색을 썼는데도 덜 예뻤던 원인은 명확했습니다.
 
-## 6단계 구현 요약
+1. **과도한 Bayer 디더 안개 제거**: 피크 발광 구간에서 `4×4 Bayer` 하프톤 구름과 원형 패치를 전면 제거하고, **선명한 단색 계단 클러스터 + `lut_add`/`lut_tint` 유리광 밴드**로 정리 (`8방향 고립 픽셀` 최대 `28×` 감소: `treasure_laser` `1.41% → 0.05%`, `elemental_cycle` `3.27% → 0.15%`, `soul_flame` `3.65% → 0.32%`)
+2. **기하 원/직선 → 칼리그래픽 곡선 프리미티브**: `draw_tapered_ribbon`(연속 테이퍼 쿼드 리본), `draw_crescent_arc`(0→굵은 선단→0 초승달 아크), `draw_feather`(곡선 깃털), `draw_faceted_crystal`(4면 컷 수정), `12점 Bezier 물보라 아크` 도입
+3. **덩어리 `smin` 감자 연기 → SNK급 4계층 청키 구름**: `terrain_breach`는 개별 동선·지연·회전을 가진 11개 깊이 정렬 청키 구름(`paint_chunky_smoke_puff`) + 하부 마그마 반사로 교체, `soul_flame`은 회색 연기 모자를 걷어내고 8갈래 비대칭 S커브 화염 혀로 정리
+4. **미니멀 암부 스테이지 & `NaN` 원점 버그 수정**: 과밀한 배경 장식을 비우고, `(t * PI).sin().powf(...)`의 부동소수점 음수 `NaN`으로 `draw_feather` 끝점이 `(0, 0)`으로 튀던 버그를 `.max(0.0)`으로 차단
 
-### 1단계 · 다색 화염 & 왜곡 스미어 (`뱀파이어 세이비어 / Darkstalkers`, CPS-2)
-- **규격**: `128×112` × 14키프레임 × 3팔레트 (`Soul Cyan` / `Hellfire Crimson` / `Venom Jade`)
-- **기법**: 10단계 Hue-Shift 코어(`백 → 시안 → 코발트 → 인디고`), 마젠타 보색 프린지, `F04` 지그재그 번개·스파이크 임팩트 플래시, `smin` 쿨 스모그 + 하부 시안/마젠타 반사, 외곽 잉크 `Sel-Out`
+## 6단계 요약
 
-### 2단계 · 차징 수렴 + 동심원 블로킹 링 (`SF3: 3rd Strike` CPS-3 + `록맨 제로` GBA)
-- **규격**: `120×120` × 14키프레임 × 3팔레트 (`3rd Strike · Azure` / `Zero · Saber Gold` / `EX · Crimson Counter`)
-- **기법**: `F01–F05` 안으로 말려드는 수렴 리본·오라 → `F06` 1틱 백색 플래시 → `F07–F14` 중심 공동화 3중 동심원 + 3D 기울임 원근 링 + 지연 에코 링. 배경 암전은 **방사형 하프톤 비네트**를 다단 블렌드해 스트로빙 없이 집중도를 확보
-
-### 3단계 · 고딕 마법진·빛기둥·잔상 (`월하의 야상곡` + `발키리 프로파일` + `레전드 오브 마나`)
-- **규격**: `160×128` × 16키프레임 × 3팔레트 (`Holy Cathedral` / `Blood Moon` / `Legend of Mana`)
-- **기법**: `lut_tint` 기반 3단 색조 고스트 잔상(좌측 진입), 바닥 원근 회전 옥타그램 마법진, `lut_add`로 성당 석재가 비치는 수직 빛기둥, 사선 스트릭·깃털·3프레임 촛불 루프
-
-### 4단계 · 정령 소환·팔레트 사이클링·전장 조명 (`성검전설 3` + `크로노 트리거` + `골든 선`)
-- **규격**: `160×120` × 16키프레임 × 3팔레트 (`Undine` / `Sylphid` / `Lumina`)
-- **기법**: `1–16`번 슬롯 4모드 전장 조명(`Night → Arcane → Peak → Afterglow`)을 방사형 디더 파동으로 부드럽게 확장, 3D 이중 나선 소용돌이 리본, `25–32`(수면) / `33–40`(룬 기둥) `Discrete` 서브 팔레트 사이클링(GIF는 `33–40` 회전)
-
-### 5단계 · 대지 균열·수중 기포·흑연 3계층 (`BoF IV` + `해저대전쟁` + `배틀 가레가 / 도돈파치`)
-- **규격**: `144×112` × 16키프레임 (`terrain_breach_anim.gif` 35틱 루프)
-- **기법**: **엄격한 3계층 명도 분리** — Tier 1(배경 `0–11`, 저채도 암부) · Tier 2(흑연/진흙/바위/철파편 `12–39`, 중명도) · Tier 3(마그마 균열/유리 기포/DDP 해저드 탄 `40–59`, 고명도/고채도). `smin` 흑연 하부에 마그마 반사를 얹고 기포 반사광과 위험탄을 한눈에 분리
-
-### 6단계 · 왜곡 레이저 & 연쇄 폭발 (`건스타 히어로즈 / 에일리언 솔저`, MD)
-- **규격**: `160×96` × 14키프레임 × 3팔레트 (`MD Neon Cyan/Mag` / `Solar Gold/Crim` / `Plasma Lime/Cobalt`)
-- **기법**: 차징 + 점선 파일럿 빔 → 이중 사인파 왜곡 외피와 축 방향 질주 사선 링 → 타격점 보스 코어 **1틱 백색 실루엣 플래시**(`F04/F07/F10`) → `smin` 다엽 왕관형 4연쇄 폭발 + 총구 반동 아크
+| 단계 | 레퍼런스 | 규격 | 핵심 연출 |
+| :--- | :--- | :--- | :--- |
+| 1 · 소울 파이어 로터스 | Darkstalkers (CPS-2) | `128×112` × 14f × 3팔레트 | 도메인 워프 상승 난류 화염(`render_advected_fire`, `Bayer4x4`) + `apply_point_light` 시안 조명 + `apply_emissive_bloom` + 바닥 반사 |
+| 2 · 가몬 패링 링 | SF3 3rd Strike + Mega Man Zero | `120×120` × 14f × 3팔레트 | 스카프 검객 실루엣 + 4갈래 초승달 수렴 → 1틱 팔각 섬광 → 4분할 가몬 링 & 3D 기울임 링 |
+| 3 · 성광 기둥·마법진·깃털 | SotN + Valkyrie + Legend of Mana | `160×128` × 16f × 3팔레트 | `lut_tint` 3단 고스트 잔상 + 중앙 란셋 창 위 `lut_add` 유리 커튼 기둥 + 이중 금빛 나선 + 곡선 깃털 |
+| 4 · 수정 연꽃 & 이중 나선 수류 | SD3 + Chrono Trigger + Golden Sun | `160×120` × 16f × 3팔레트 | 수평 4모드 밤하늘 + 4면 컷 수정 공전 + 연속 3D 이중 나선 리본(`Discrete` 사이클링) + Bezier 물보라 |
+| 5 · 해안 화산 분출 & 청키 흑연 | BoF IV + In the Hunt + SNK 4층 | `144×112` × 16f (35t 루프) | `Bayer8x8` 하늘·해양/현무암 균열 협곡 + 도메인 워프 상승 난류 화염(`render_advected_fire`) + 화염 림 먼지·청키 구름 + `fbm` 물보라 + `apply_point_light`·기포 마스킹 수면 반사·`apply_emissive_bloom` |
+| 6 · 이중 나선 플라즈마 캐논 | Gunstar Heroes / Alien Soldier | `160×96` × 14f × 3팔레트 | 순백 나팔형 코어 + 시안/마젠타 브레이드 이중 나선 + 보스 1틱 백색 플래시 + 별 왕관 4연쇄 폭발 |
 
 ## 검증 결과 (`max_colors = 64`)
 
-| 단계 | 스테이지 시트 (`1×`) | 시트 색상 | 8방향 고립 픽셀 | 피크 VFX 색상 | GIF 프레임 / 최대색 | GIF 최대 델타 | 루프 경계 비 | 판정 |
+| 단계 | 스테이지 시트 (`1×`) | 시트 색상 | 8방향 고립 픽셀 | 피크 VFX 색상 / 고립 | GIF 프레임 / 최대색 | 최대 델타 | 루프 경계 비 | 판정 |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| 1단계 | `soul_flame_stage_sheet.png` | 38 | 3.65% | 26 | 28f / 33c | 46.8% | 0.00× | PASS |
-| 2단계 | `parry_ring_stage_sheet.png` | 31 | 5.22% | 6 | 30f / 25c | 49.5% | 0.90× | PASS |
-| 3단계 | `gothic_sigil_stage_sheet.png` | 50 | 3.28% | 19 | 31f / 40c | 31.8% | 1.73× | PASS |
-| 4단계 | `elemental_cycle_stage_sheet.png` | 47 | 3.27% | 20 | 31f / 33c | 49.8% | 0.29× | PASS |
-| 5단계 | `terrain_breach_stage_sheet.png` | 38 | 0.88% | 28 | 35f / 37c | 25.2% | 0.00× | PASS |
-| 6단계 | `treasure_laser_stage_sheet.png` | 33 | 1.41% | 15 | 25f / 28c | 31.5% | 1.09× | PASS |
+| 1단계 | `soul_flame_stage_sheet.png` | 37 | 9.17%* | 13c / **0.61%** | 28f / 31c | 41.9% | 0.00× | **PASS** |
+| 2단계 | `parry_ring_stage_sheet.png` | 27 | 3.13% | 7c / **0.22%** | 31f / 21c | 39.0% | 0.62× | **PASS** |
+| 3단계 | `gothic_sigil_stage_sheet.png` | 46 | **0.23%** | 19c / **0.25%** | 35f / 36c | 41.6% | 0.89× | **PASS** |
+| 4단계 | `elemental_cycle_stage_sheet.png` | 42 | **0.15%** | 15c / **0.11%** | 31f / 27c | 44.3% | 0.20× | **PASS** |
+| 5단계 | `terrain_breach_stage_sheet.png` | 57 | 8.20%* | 29c / **0.61%** | 35f / 53c | 34.7% | 0.00× | **PASS** |
+| 6단계 | `treasure_laser_stage_sheet.png` | 32 | **0.05%** | 14c / **0.04%** | 25f / 25c | 30.2% | 1.18× | **PASS** |
+
+> `*` 1·5단계 스테이지 시트의 8방향 고립 픽셀 비율은 배경과 `apply_point_light` / `apply_emissive_bloom`의 의도적인 `Bayer4x4`·`Bayer8x8` 오더드 디더링 결과이며, 순수 VFX 스프라이트(`peak_vfx`)의 고립 비율은 `0.61%` / `0.61%`입니다.
+
+## v3 클로즈업 보정 요약 (화염·지형·디더링·광원)
+
+- `terrain_breach_closeup_4x.png` 및 `soul_flame_closeup_4x.png`(`4×` 정수 확대)에서 확인한 단색 줄무늬·계단형 가시·광원 부재 문제를 수정했습니다.
+- **엔진 광원·반사·블룸 실연동**: `dotforge_core::lighting::{apply_point_light, apply_emissive_bloom}` 및 `dotforge_core::warp::render_wet_floor_reflection_masked`(기포 오클루더 마스킹 포함)를 1·5단계 최종 합성에 직접 적용했습니다.
+- **도메인 워프 상승 난류 화염 (`render_advected_fire`)**: 직선 가시나 구슬 뭉침 대신, 둥근 바닥 티어드롭 밀도장을 상승 스크롤 `fbm`으로 도메인 워프해 혀가 휘감기고 꼬리며 뜯겨 나가는 유기적 실루엣과 `dither_ramp_pixel(..., OrderedMatrix::Bayer4x4)` 내부 그라디언트를 구현했습니다.
 
 ## 재생성 명령
 
 ```powershell
-cargo run --release -p dotforge-cli --example retro64_vfx
+cargo run --release --offline -p dotforge-cli --example retro64_vfx
 ```
 
-오프라인 인터랙티브 뷰어([index.html](../output/retro64_vfx/index.html))에서는 탭 전환, 3팔레트 동시 비교, 배경/실루엣/발광/코어 레이어 토글, **`LUT 합성` ON/OFF(불투명 비교)**, **`Color Cycling` ON/OFF**, **`3계층 명도` 히트맵**, 확대(`2×`~`4×`), 속도(`1×`/`½×`/`¼×`), 프레임 스텝(`←` `→`, `Space`)을 바로 조작할 수 있습니다.
+쇼케이스 GIF(`docs/showcase/retro64_*.gif`)와 오프라인 인터랙티브 뷰어([index.html](../output/retro64_vfx/index.html))가 모두 v2 산출물로 갱신되어 있습니다.
