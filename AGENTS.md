@@ -6,6 +6,8 @@ This repository is **dotforge**, a deterministic, per-pixel Rust pixel-art rende
 
 ## Read First
 
+- Character recipes and layer animation: `docs/character-tools.md` and `skills/mio-pixel-character/SKILL.md` (use `dotforge_character_extract`, `dotforge_character_layers`, `dotforge_character_rig`, `dotforge_character_animate`)
+
 - Pixel-art rules & workflow: `skills/pixel-art/SKILL.md`
 - Technical references: `docs/references/README.md`
 - Domain guides:

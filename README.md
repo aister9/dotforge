@@ -38,6 +38,16 @@ python tools/setup_mcp.py codex
 
 특정 모델은 필수가 아닙니다. 에이전트에서 이미지 확인, 파일 편집, 로컬 명령 실행을 지원하는지 확인하세요. 원화부터 만들려면 이미지 생성 도구도 연결해야 합니다.
 
+## JSON으로 캐릭터 움직이기
+
+> 미오식 캐릭터 스킬로 여우 수인 약초상을 만들어줘. 유리병을 든 손과 귀가 살짝 움직이는 대기 모션까지 만들어줘.
+
+에이전트가 원화에 맞게 [캐릭터 레시피](docs/character-tools.md)를 작성하면 네 MCP 도구가 격자 복원, 레이어 분리, 리깅, 애니메이션 출력을 맡습니다. 캐릭터별 Rust 코드를 작성할 필요가 없습니다. [루루의 대기 동작](scenes/characters/lulu.json)과 [미오의 월아파](scenes/characters/mio.json)는 저장소에 포함한 픽셀 PNG로 실행할 수 있습니다.
+
+```sh
+dotforge character animate scenes/characters/lulu.json --out-dir output/lulu
+```
+
 ## 산출물 쇼케이스
 
 ### 한 장의 원화에서 움직이는 캐릭터까지
