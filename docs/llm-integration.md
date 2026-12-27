@@ -128,8 +128,25 @@ args = ["mcp", "--cwd", "C:\\path\\to\\dotforge"]
 | `dotforge_character_rig` | 부모 관계와 피벗 검증 | `input`, `out_dir`, `cwd` |
 | `dotforge_character_animate` | 동작별 레이어 시트, GIF, 프레임 정보 출력 | `input`, `out_dir`, `cwd` |
 | `dotforge_surfel_bake` | 2D 원화(+깊이/노멀) → `SRF1` 서펠 & Godot 4 번들 | `input`, `out_dir`, `cwd` |
+| `dotforge_vfx_graph` | VFX 레시피로 PNG 시트, GIF, 선택적 Godot 분할 시트를 만들고 검증 결과를 JSON으로 반환 | `input`, `out_dir`, `palette`, `split_layers`, `scale`(1–6), `cwd` |
 
 > **검증 결과 처리**: `dotforge_validate`와 `dotforge_validate_gif`가 규칙 위반(`"passed": false`)을 발견하면, `isError: true`와 함께 전체 JSON 리포트를 텍스트로 반환하므로 에이전트가 원인을 읽고 바로 재수정할 수 있습니다.
+
+### 염무 8연격을 MCP로 렌더하기
+
+저장소 루트를 작업 폴더로 지정한 서버에서 `dotforge_vfx_graph`에 다음 인수를 전달합니다. [같은 레시피](../scenes/vfx_recipes/flame_dance_8.json)에 `crimson`, `azure`, `jade` 세 팔레트를 사용할 수 있습니다.
+
+```json
+{
+  "input": "scenes/vfx_recipes/flame_dance_8.json",
+  "out_dir": "output/flame_dance_8/azure",
+  "palette": "azure",
+  "split_layers": true,
+  "scale": 2
+}
+```
+
+성공하면 `passed`가 `true`이고 `anim_gif`, `sheet_1x`, `godot_manifest`에서 출력 경로를 확인할 수 있습니다.
 
 ## 5. 참고 및 보안 유의사항
 

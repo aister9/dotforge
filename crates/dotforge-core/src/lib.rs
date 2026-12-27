@@ -32,3 +32,4 @@ pub mod rig;
 pub mod timeline;
 pub mod sdf3d;
 pub mod experimental;
+pub mod vfx_graph;

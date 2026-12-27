@@ -2,6 +2,7 @@ mod character;
 mod cycle;
 mod mcp;
 mod surfel_bake;
+mod vfx_graph_cmd;
 
 use clap::{Parser, Subcommand};
 use dotforge_core::anim::{
@@ -146,6 +147,26 @@ enum Commands {
         /// Integer scale factor for composite preview PNG (Nearest-Neighbor).
         #[arg(long, default_value_t = 2)]
         scale: u32,
+    },
+    /// Render a declarative polar/SDF/FBM VFX recipe JSON (strict <=64 colors) with optional Godot 4 2.5D split sheets.
+    VfxGraph {
+        /// Path to VfxRecipe JSON file.
+        input: PathBuf,
+        /// Optional output directory (default: output/vfx_graph/<id>).
+        #[arg(long)]
+        out_dir: Option<PathBuf>,
+        /// Built-in 64-color studio palette swap: crimson, azure, or jade.
+        #[arg(long, default_value = "crimson")]
+        palette: String,
+        /// Export transparent 2.5D back/front split sheets and Godot 4 manifest.
+        #[arg(long)]
+        split_layers: bool,
+        /// Nearest-neighbor integer scale for preview sheet and GIF.
+        #[arg(long, default_value_t = 2, value_parser = clap::value_parser!(u32).range(1..=6))]
+        scale: u32,
+        /// Output structured JSON report to stdout.
+        #[arg(long)]
+        json: bool,
     },
     /// Validate an exported PNG for real-pixel-art compliance.
     Validate {
@@ -1166,6 +1187,21 @@ fn run() -> Result<(), String> {
     match cli.command {
         Commands::Character { stage, input, out_dir } => character::run(stage, &input, &out_dir),
         Commands::Mcp { cwd } => mcp::run_mcp_server(cwd.as_deref()),
+        Commands::VfxGraph {
+            input,
+            out_dir,
+            palette,
+            split_layers,
+            scale,
+            json,
+        } => vfx_graph_cmd::run_vfx_graph(
+            &input,
+            out_dir.as_deref(),
+            &palette,
+            split_layers,
+            scale,
+            json,
+        ),
         Commands::SurfelBake { input, out_dir } => {
             surfel_bake::run_surfel_bake(&input, out_dir.as_deref())
         }

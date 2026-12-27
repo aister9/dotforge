@@ -14,6 +14,28 @@
 
 [레퍼런스 분석과 구현 과정 · 적용 범위](docs/reference-use.md)
 
+## 영상 속 염무 8연격 만들기
+
+검객이 일곱 번 연속으로 베고 잠깐 멈추면, 여덟 번째 검기가 화면을 가로지릅니다. [염무 8연격 레시피](scenes/vfx_recipes/flame_dance_8.json)에 검의 궤적 8개와 잔상, 불꽃, 충격파를 담았습니다. 아래 GIF는 같은 레시피에서 팔레트만 바꾼 결과입니다.
+
+| 홍련 · `crimson` | 청염 · `azure` | 비취 · `jade` |
+| :---: | :---: | :---: |
+| ![붉은 불꽃이 검을 따라 번지는 8연격](docs/showcase/flame_dance_8_final_crimson.gif) | ![푸른 검기와 잔상이 교차하는 8연격](docs/showcase/flame_dance_8_final_azure.gif) | ![비취색 궤적이 검객을 감싸는 8연격](docs/showcase/flame_dance_8_final_jade.gif) |
+
+`vfx-graph`는 외부 이미지 없이 JSON 레시피로 픽셀 이펙트를 그립니다. Rust와 Cargo를 설치한 뒤 저장소 루트에서 아래 명령을 실행하세요. 첫 실행 시 Cargo가 `dotforge`를 빌드합니다.
+
+```sh
+cargo run --release --locked -p dotforge-cli -- vfx-graph scenes/vfx_recipes/flame_dance_8.json --palette crimson --out-dir output/flame_dance_8/crimson --split-layers
+```
+
+결과는 `output/flame_dance_8/crimson/`에 저장됩니다. 다른 색을 따로 저장하려면 명령에 있는 `crimson` 두 곳을 모두 `azure` 또는 `jade`로 바꾸세요.
+
+- `flame_dance_8_anim.gif`는 192×112 원본을 2배로 확대한 20fps 미리보기입니다. `--scale 1`을 추가하면 원본 크기로 볼 수 있습니다.
+- `flame_dance_8_sheet.png`에는 기본 60프레임에 마지막 타격을 멈춰 보여 주는 3프레임을 더해 총 63프레임이 들어갑니다. GIF는 반복 재생을 위해 첫 프레임을 맨 끝에 한 번 더 넣어 64프레임입니다.
+- `--split-layers`를 지정하면 `godot_export/`에 캐릭터 뒤와 앞에 놓을 투명 PNG 시트 두 장과 프레임 정보를 담은 JSON이 생깁니다.
+
+직접 바꿔 보려면 레시피에서 `"with_moon": true`를 `false`로 바꿔 달을 숨기거나, `impact.hitstop_hold_frames`를 `3`에서 `0`으로 줄여 마지막 타격의 차이를 비교해 보세요. [MCP로 연결](docs/llm-integration.md)했다면 `dotforge_vfx_graph`로도 같은 레시피를 실행할 수 있습니다.
+
 ## 에이전트로 설치하고 MCP 연결하기
 
 로컬 터미널을 쓸 수 있는 에이전트에 아래 한 줄을 보내세요.

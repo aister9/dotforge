@@ -261,6 +261,22 @@ fn tool_definitions() -> Value {
                     "cwd": { "type": "string", "description": "Optional working directory for resolving relative paths." }
                 }
             }
+        },
+        {
+            "name": "dotforge_vfx_graph",
+            "description": "Render a declarative polar/SDF/FBM VFX recipe JSON (strict <=64-color 1x integer grid) into sprite sheets, peak preview, seamless GIF, and optional Godot 4 2.5D split (back/front) sheets, returning automated validation metrics.",
+            "inputSchema": {
+                "type": "object",
+                "required": ["input"],
+                "properties": {
+                    "input": { "type": "string", "description": "Path to VfxRecipe JSON file." },
+                    "out_dir": { "type": "string", "description": "Optional output directory (default: output/vfx_graph/<id>)." },
+                    "palette": { "type": "string", "enum": ["crimson", "azure", "jade"], "description": "64-color studio palette swap (default: crimson)." },
+                    "split_layers": { "type": "boolean", "description": "Export Godot 4 transparent back/front split sheets and manifest." },
+                    "scale": { "type": "integer", "minimum": 1, "maximum": 6, "description": "Nearest-neighbor scale for preview sheet and GIF (default: 2)." },
+                    "cwd": { "type": "string", "description": "Optional working directory for resolving relative paths." }
+                }
+            }
         }
     ]);
     for (stage, description) in CHARACTER_STAGES {
@@ -478,6 +494,26 @@ fn build_cli_args(name: &str, args: &Value) -> Result<Option<Vec<String>>, Strin
                 cmd.push("--out-dir".into());
                 cmd.push(v.into());
             }
+        }
+        "dotforge_vfx_graph" => {
+            cmd.push("vfx-graph".into());
+            cmd.push(req_str(args, "input")?.into());
+            if let Some(v) = opt_str(args, "out_dir") {
+                cmd.push("--out-dir".into());
+                cmd.push(v.into());
+            }
+            if let Some(v) = opt_str(args, "palette") {
+                cmd.push("--palette".into());
+                cmd.push(v.into());
+            }
+            if opt_bool(args, "split_layers")? {
+                cmd.push("--split-layers".into());
+            }
+            if let Some(n) = opt_u64(args, "scale")? {
+                cmd.push("--scale".into());
+                cmd.push(n.to_string());
+            }
+            cmd.push("--json".into());
         }
         _ => return Ok(None),
     }
