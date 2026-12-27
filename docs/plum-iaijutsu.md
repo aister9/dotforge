@@ -3,8 +3,8 @@
 SNK 네오지오(16색), 고전 64색(Retro64), 최신 모던 인디(Blade Chimera · Animal Well · Katana Zero)의 강점만 하나로 결합해 만든 **64색 고정 · `1×` 정수 격자** 시네마틱 검술 VFX입니다.
 
 - 구현 코드: [plum_iaijutsu.rs](../crates/dotforge-cli/examples/plum_iaijutsu.rs)
-- 인터랙티브 뷰어 (오프라인 `file://` 단독 실행): [index.html](../output/plum_iaijutsu/index.html)
-- 검증 메타데이터: [manifest.json](../output/plum_iaijutsu/manifest.json)
+- 인터랙티브 뷰어 (오프라인 `file://` 단독 실행): `output/plum_iaijutsu/index.html`
+- 검증 메타데이터: `output/plum_iaijutsu/manifest.json`
 
 ## 3세대 융합 설계표
 

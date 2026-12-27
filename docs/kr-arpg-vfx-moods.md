@@ -3,9 +3,9 @@
 기존 [KR ARPG VFX 기본 4단계](kr-arpg-vfx.md)의 팔레트 스왑이 아닌, **완전히 새로운 캐릭터·실루엣·모션·카메라 타이밍**으로 제작한 `1×` 정수 격자 / 최대 64색 / 무 알파 블렌딩 시나리오 4종입니다.
 
 - 구현 코드: [kr_arpg_vfx_moods.rs](../crates/dotforge-cli/examples/kr_arpg_vfx_moods.rs)
-- 2×2 한눈에 보기 (`2×` NN): [new_moods_poster_2x.png](../output/kr_arpg_vfx_moods/new_moods_poster_2x.png)
-- 인터랙티브 뷰어 (오프라인 `file://` 단독 실행, 각 시나리오 3팔레트 스왑 비교): [index.html](../output/kr_arpg_vfx_moods/index.html)
-- 검증 메타데이터: [manifest.json](../output/kr_arpg_vfx_moods/manifest.json)
+- 2×2 한눈에 보기 (`2×` NN): `output/kr_arpg_vfx_moods/new_moods_poster_2x.png`
+- 인터랙티브 뷰어 (오프라인 `file://` 단독 실행, 각 시나리오 3팔레트 스왑 비교): `output/kr_arpg_vfx_moods/index.html`
+- 검증 메타데이터: `output/kr_arpg_vfx_moods/manifest.json`
 
 ## 4종 신규 모션 시나리오
 

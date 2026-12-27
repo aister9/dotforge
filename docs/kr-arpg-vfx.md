@@ -3,8 +3,8 @@
 [SNK 16색](snk-vfx.md) · [Retro 64색](retro64-vfx.md) · [Modern 인디 64색](modern-vfx.md)에 이어, **메이플스토리와 던전앤파이터**의 대표 VFX 연출 문법(텔레그래프 · 3단 명도 피라미드 · 2.5D 앞/뒤 이중 오라 · 연타→막타 리듬 · 단일 기하 모티프 재사용)을 **인덱스 팔레트 상한 64색(`0..63`)**, **정수 격자 `1×`**, **RGBA 알파 블렌딩 없음** 조건으로 번역·구현한 실습입니다.
 
 - 구현 코드: [kr_arpg_vfx.rs](../crates/dotforge-cli/examples/kr_arpg_vfx.rs)
-- 인터랙티브 뷰어 (오프라인 `file://` 단독 실행, 3팔레트 동시 비교): [index.html](../output/kr_arpg_vfx/index.html)
-- 검증 메타데이터: [manifest.json](../output/kr_arpg_vfx/manifest.json)
+- 인터랙티브 뷰어 (오프라인 `file://` 단독 실행, 3팔레트 동시 비교): `output/kr_arpg_vfx/index.html`
+- 검증 메타데이터: `output/kr_arpg_vfx/manifest.json`
 
 ## 가짜 도트에서 버릴 것 vs 진짜 도트로 가져올 것
 
@@ -49,7 +49,7 @@ cargo run --release --offline -p dotforge-cli --example kr_arpg_vfx
 
 인덱스 배열은 **1픽셀도 바꾸지 않고** 64색 hex 테이블만 교체해 5종 팔레트 스왑(기존 3종 + 다크 판타지 + 파스텔 성광)을 구성했습니다.
 
-- 4×3 비교 시트 (`원본 | 다크 판타지 | 파스텔 성광`, `2×` NN): [palette_mood_compare_2x.png](../output/kr_arpg_vfx/palette_mood_compare_2x.png)
+- 4×3 비교 시트 (`원본 | 다크 판타지 | 파스텔 성광`, `2×` NN): `output/kr_arpg_vfx/palette_mood_compare_2x.png`
 
 | 단계 | 다크 판타지 (DF) | 파스텔 성광 (PS) | 핵심 배색 차이 |
 | :--- | :--- | :--- | :--- |

@@ -6,9 +6,42 @@
 
 > `dotforge`는 독립 오픈소스 프로젝트이며 `pixellab.ai` 등 타 서비스와 무관합니다. 문서 내 일부 상용 게임 명칭은 기법·팔레트 제약의 비공식 스타일 참고로만 언급합니다.
 
+## 에이전트로 설치하고 MCP 연결하기
+
+로컬 터미널을 쓸 수 있는 에이전트에 아래 한 줄을 보내세요.
+
+> https://github.com/aister9/dotforge 이 Git을 설치하고 지금 쓰는 에이전트에 MCP를 연결해줘. 저장소의 [설치 지침](docs/install-mcp.md)을 따라 기존 설정을 보존하고 `dotforge_palettes` 호출까지 확인해줘.
+
+Git, 최신 안정 Rust와 Cargo가 필요합니다. 자동 설정 도우미는 Python 3.10 이상에서 추가 패키지 없이 동작합니다. 서버 자체는 Rust 실행 파일 하나로 구동됩니다.
+
+```sh
+git clone https://github.com/aister9/dotforge.git
+cd dotforge
+python tools/setup_mcp.py codex
+```
+
+- **Codex**에서는 위 명령이 릴리스 빌드, stdio 통신 검사, 사용자 설정 등록을 수행합니다. 새 세션에서 `dotforge_palettes`를 호출해 `endesga64`가 보이는지 확인하세요.
+- **다른 클라이언트**에서는 마지막 줄을 `python tools/setup_mcp.py json`으로 바꾸세요. 출력된 `dotforge` 항목만 기존 `mcpServers`에 추가합니다. [Claude Code, Gemini CLI 및 수동 등록](docs/install-mcp.md)
+- **검사만** 하려면 `python tools/setup_mcp.py check`를 실행하세요. OS에 따라 `python3` 또는 `py -3`를 사용하세요.
+
 ## 산출물 쇼케이스
 
-> 아래 15개 이미지·GIF(`docs/showcase/`)는 **외부 원화 없이 100% 코드·수식·JSON으로 직접 렌더링한 절차적 산출물**입니다.
+### 한 장의 원화에서 움직이는 캐릭터까지
+
+| 미오 · 월아파 | 루루 · 당근 우편국 |
+| :---: | :---: |
+| ![미오가 초승달 지팡이를 휘둘러 월아파를 발사하는 모습](docs/showcase/mio_moonwave.gif) | ![루루가 편지를 들고 귀를 움직이며 눈을 깜빡이는 모습](docs/showcase/lulu_idle.gif) |
+| [기준 포즈 PNG](docs/showcase/mio.png) · 208×104 · 40프레임 · 20fps | [기준 포즈 PNG](docs/showcase/lulu.png) · 96×96 · 16프레임 · 12.5fps |
+
+두 캐릭터는 각각 생성형 이미지 도구로 만든 원화 한 장에서 시작했습니다. 셀 안쪽의 3×3 표본을 팔레트 인덱스로 바꿔 가장 많이 나온 색을 고르고, 눈과 작은 장식을 1배율에서 다듬었습니다. 투명색을 포함해 40색으로 고정한 뒤 파츠를 분리했습니다.
+
+**미오**는 15개 레이어를 사용합니다. 휘두르기 전에는 지팡이를 몸 뒤에, 발사할 때는 앞으로 배치합니다. 발사 자세를 4프레임 동안 고정해도 앞머리와 뒷머리, 방울, 반사광은 계속 움직입니다. 검기는 아래쪽 날이 앞으로 뻗도록 원근을 계산하고 지난 5프레임의 궤적을 잔상에 사용합니다.
+
+**루루**는 12개 파츠로 나눴습니다. 부츠를 고정하고 호흡보다 귀와 목도리가 조금 늦게 움직이도록 했습니다. 첫 프레임을 다시 합성해 기준 포즈와 모든 픽셀이 같은지 검사합니다.
+
+[캐릭터 제작 스킬](skills/mio-pixel-character/SKILL.md) · [팔레트와 리깅 설계](skills/mio-pixel-character/references/method.md) · [루루 구현 참고 코드](skills/mio-pixel-character/references/lulu.rs)
+
+원본 생성 이미지와 작업용 시트는 포함하지 않습니다. 다음 절부터는 원화 없이 코드와 JSON으로 그린 절차적 작업입니다.
 
 ### 2D 절차적 씬 · 조명 · 보색 연구
 
@@ -45,8 +78,7 @@
 `dotforge`는 **프로젝트 지침 파일**(`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.agents/skills.json`)과 **내장 stdio MCP 서버**(`dotforge mcp`)를 기본 포함합니다.
 **Antigravity · Claude Code / Desktop · GPT(Codex CLI / ChatGPT)** 연결 방법은 [docs/llm-integration.md](docs/llm-integration.md)를 참고하세요.
 
-- **지침 자동 로드**: 저장소를 열기만 하면 `AGENTS.md`(Codex/범용), `CLAUDE.md`(Claude Code), `GEMINI.md` + `.agents/skills.json`(Antigravity/Gemini CLI)이 자동 인식됩니다.
-- **내장 MCP 도구**: `cargo build --release` 후 `dotforge mcp --cwd <저장소 경로>`를 등록하면 `dotforge_palettes`, `dotforge_render`, `dotforge_cycle`, `dotforge_validate`, `dotforge_validate_gif`, `dotforge_voxel`, `dotforge_surfel_bake` 7개 도구가 바로 노출됩니다.
+- [설치 지침](docs/install-mcp.md)에 따라 등록한 뒤 실제 도구 목록은 `tools/list`로 확인합니다.
 
 에이전트는 **규칙 확인 → 코드/매니페스트 작성 → 렌더링 → `validate` / `validate-gif` 및 시각 검수 → 파라미터 반복 보정** 순서로 작업합니다. 프롬프트 첫 줄에 `skills/pixel-art/SKILL.md`를 읽도록 안내하면 품질 편차가 크게 줄어듭니다.
 
@@ -170,7 +202,7 @@ dotforge/
 
 ### 요구 사항
 
-- Rust toolchain (Edition 2021)
+- 최신 안정 Rust 및 Cargo (Edition 2021 프로젝트)
 - 선택 사항:
   - Node.js (일부 `tools/*.cjs` / `*.js` 유틸리티 및 테스트)
   - Python 3.10+ (`voxel` 베이크 및 `tools/voxel_*.py`; 세부 의존성은 [docs/voxel.md](docs/voxel.md) 참고)
@@ -178,8 +210,8 @@ dotforge/
 ### 빌드 및 테스트
 
 ```powershell
-cargo build --release
-cargo test
+cargo build --release --locked
+cargo test --workspace --locked
 ```
 
 ### 기본 실행 예제

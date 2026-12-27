@@ -3,8 +3,8 @@
 기존 [SNK 네오지오 16색 학습](snk-vfx.md)에 이어, **인덱스 팔레트 상한 64색(`0..63`)**, **정수 격자 `1×`**, **RGBA 알파 블렌딩 없음** 제약 안에서 서로 다른 고전 아케이드/콘솔 VFX 문법 6종을 절차적으로 구현·리빌드한 실습입니다.
 
 - 구현 코드: [retro64_vfx.rs](../crates/dotforge-cli/examples/retro64_vfx.rs)
-- 인터랙티브 뷰어 (오프라인 `file://` 단독 실행): [index.html](../output/retro64_vfx/index.html)
-- 검증 메타데이터: [manifest.json](../output/retro64_vfx/manifest.json)
+- 인터랙티브 뷰어 (오프라인 `file://` 단독 실행): `output/retro64_vfx/index.html`
+- 검증 메타데이터: `output/retro64_vfx/manifest.json`
 
 ## v1 → v2 미학 리빌드 핵심 (왜 더 예뻐졌는가)
 
@@ -51,4 +51,4 @@ v1을 `snk_vfx`와 나란히 비교한 결과, 64색을 썼는데도 덜 예뻤�
 cargo run --release --offline -p dotforge-cli --example retro64_vfx
 ```
 
-쇼케이스 GIF(`docs/showcase/retro64_*.gif`)와 오프라인 인터랙티브 뷰어([index.html](../output/retro64_vfx/index.html))가 모두 v2 산출물로 갱신되어 있습니다.
+쇼케이스 GIF(`docs/showcase/retro64_*.gif`)와 오프라인 인터랙티브 뷰어(`output/retro64_vfx/index.html`)가 모두 v2 산출물로 갱신되어 있습니다.

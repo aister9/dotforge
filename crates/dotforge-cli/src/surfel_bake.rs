@@ -2139,27 +2139,24 @@ mod tests {
         // Synthetic scene: blue dress surface at z=0, red hand surface floating in front at z=12.
         // The front view only sees red at center; left/right/back see blue.
         let res = 32usize;
-        let make_view = |id: usize, rgb_fill: [f32; 3]| {
+        let make_view = |rgb_fill: [f32; 3]| {
             let mask = vec![true; res * res];
             let rgb = vec![rgb_fill; res * res];
             let depth = vec![0.5f32; res * res];
             let normal = vec![V(0., 0., 1.); res * res];
             RegisteredView {
-                id,
                 res,
                 weight: 1.0,
                 rgb,
                 mask,
                 depth,
                 normal,
-                dist_out: vec![0.; res * res],
                 dist_in: vec![4.; res * res],
                 depth_jump_back: vec![false; res * res],
                 fg_row_span: vec![Some((0, res - 1)); res],
-                fg_col_span: vec![Some((0, res - 1)); res],
             }
         };
-        let mut front_view = make_view(VIEW_FRONT, [20., 70., 230.]); // blue dress elsewhere
+        let mut front_view = make_view([20., 70., 230.]); // blue dress elsewhere
         for y in 0..res {
             for x in 0..=17 {
                 front_view.rgb[y * res + x] = [230., 20., 20.]; // red foreground hand at center/left
@@ -2167,7 +2164,7 @@ mod tests {
         }
         let views: [Option<RegisteredView>; 6] = [
             Some(front_view),
-            Some(make_view(VIEW_BACK, [20., 70., 230.])),  // blue dress
+            Some(make_view([20., 70., 230.])),  // blue dress
             None,
             None,
             None,

@@ -8,7 +8,7 @@
 - **팔레트 제한**: 엄격한 `max_colors = 64` 락, 3종 즉시 스왑 (`Prime`, `Celestial`, `Solar`)
 - **오프라인 뷰어**: `output/pure_procedural_vfx/index.html` (단, Node/브라우저 미실행 환경에서 구조 검증만 완료)
 
-![Pure Procedural VFX Poster](../output/pure_procedural_vfx/poster_2x.png)
+!`output/pure_procedural_vfx/poster_2x.png`
 
 ## 5대 스테이지 구성
 

@@ -98,3 +98,6 @@ desktop.ini
 *.bak
 *.swp
 *~
+
+# Machine-local MCP commands and paths
+/.mcp.json

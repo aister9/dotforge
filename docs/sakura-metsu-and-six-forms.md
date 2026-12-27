@@ -4,16 +4,16 @@
 
 ## 1. 사쿠라 멸(滅) · 참(斬) 공간 파편 베기 (`sakura_metsu`)
 - 코드: [sakura_metsu.rs](../crates/dotforge-cli/examples/sakura_metsu.rs)
-- 뷰어: [index.html](../output/sakura_metsu/index.html)
-- 4× 주요 컷: [파편 베기]( ../output/sakura_metsu/sakura_shards_4x.png) · [고목 개화](../output/sakura_metsu/sakura_tree_4x.png) · [滅 양단 & 斬 낙관](../output/sakura_metsu/sakura_metsu_kanji_4x.png)
+- 뷰어: `output/sakura_metsu/index.html`
+- 4× 주요 컷: [파편 베기]( ../output/sakura_metsu/sakura_shards_4x.png) · `output/sakura_metsu/sakura_tree_4x.png` · `output/sakura_metsu/sakura_metsu_kanji_4x.png`
 - 쇼케이스 GIF: [홍매](showcase/sakura_metsu_crimson.gif) · [설매](showcase/sakura_metsu_frost.gif) · [흑야금매](showcase/sakura_metsu_gold.gif)
 - 연출 핵심: 7연쇄 저지먼트 컷 + 이동된 어두운 공간 파편 패널 → 균열에서 피어나는 벚나무와 금빛 스파크 → **가중치 테이퍼 붓글씨 `滅`**(`氵+厂+一+火+戈`) + 크림슨 컷인 반전 → 방사형 색수차 + 대각 양단 + **`斬` 13×13 양각 낙관**.
 - 검증 (`max_colors = 64`): 시트 `45c` (`8-orphan 3.17%`, VFX `0.49%`), GIF `42f / 32c`, `delta_max = 32.7%`, `seam = 0.00×`, **PASS**.
 
 ## 2. 매화검법 6식 (`plum_six_forms`)
 - 코드: [plum_six_forms.rs](../crates/dotforge-cli/examples/plum_six_forms.rs)
-- 뷰어 (6식 개별 탭 + 전체 72f 연계): [index.html](../output/plum_six_forms/index.html)
-- 6식 한눈에 보기 (`2×`): [six_forms_poster_2x.png](../output/plum_six_forms/six_forms_poster_2x.png)
+- 뷰어 (6식 개별 탭 + 전체 72f 연계): `output/plum_six_forms/index.html`
+- 6식 한눈에 보기 (`2×`): `output/plum_six_forms/six_forms_poster_2x.png`
 - 쇼케이스 GIF (72프레임 연속 릴): [홍매](showcase/plum_six_forms_crimson.gif) · [설매](showcase/plum_six_forms_frost.gif) · [흑야금매](showcase/plum_six_forms_gold.gif)
 
 | 식 | 이름 | 시트 색 / 8방향 고립 | GIF (`13f`) 최대색 / Δmax / seam | 판정 |
