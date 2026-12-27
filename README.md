@@ -50,6 +50,8 @@ dotforge character animate scenes/characters/lulu.json --out-dir output/lulu
 
 ## 산출물 쇼케이스
 
+[미오와 루루](#한-장의-원화에서-움직이는-캐릭터까지) · [유라](#유라--같은-mcp-도구로-다른-그림체-살리기) · [설](#설--빙결의-종소리) · [별길잡이와 실제 프롬프트](#별길잡이--github-주소와-두-줄의-프롬프트)
+
 ### 한 장의 원화에서 움직이는 캐릭터까지
 
 | 미오 · 월아파 | 루루 · 당근 우편국 |
@@ -70,6 +72,34 @@ dotforge character animate scenes/characters/lulu.json --out-dir output/lulu
 
 - **대기 동작**은 8개 레이어로 구성했습니다. 두 발은 고정하고 양쪽 귀와 꼬리는 서로 다른 박자로 움직입니다.
 - **신록의 물약**은 손과 약병을 분리하고 잔상, 물보라, 풀잎, 빛을 더해 13개 레이어로 구성했습니다. Python으로 약병의 궤적과 풀잎 21장의 움직임을 계산해 JSON에 담았습니다. 캐릭터 전용 Rust 코드는 추가하지 않았습니다.
+
+### 설 · 빙결의 종소리
+
+눈표범 수인 설이 손종을 울리면 푸른 음파가 퍼지고, 지면을 따라 얼음 결정 다섯 무리가 차례로 솟아오릅니다. 팔과 종의 회전축을 분리해 팔이 멈춘 뒤에도 종이 한 번 더 흔들리게 했습니다.
+
+| 설 · 대기 | 설 · 빙결의 종소리 |
+| :---: | :---: |
+| ![설의 꼬리와 붉은 목도리가 움직이고 손종이 흔들리는 모습](docs/showcase/seol_idle.gif) | ![설이 종을 울리자 얼음 결정이 지면을 따라 솟아오르는 모습](docs/showcase/seol_frost.gif) |
+| [기준 포즈 PNG](docs/showcase/seol.png) · 112×112 · 24프레임 | 256×112 · 48프레임 · 2.88초 |
+
+### 별길잡이 · GitHub 주소와 두 줄의 프롬프트
+
+**이전 대화 내용을 전혀 전달받지 않은 새 에이전트가 MCP 설치부터 원화 생성, 대기 모션과 스킬 애니메이션 제작까지 마쳤습니다.** 아래가 에이전트에게 보낸 요청 전문입니다. 제작 도중 추가 지시나 피드백은 없었습니다.
+
+```text
+https://github.com/aister9/dotforge
+이 Git을 빈 별도 폴더에 새로 설치하고 기존 작업 파일이나 사용자 설정을 쓰지 말고 격리된 설정에서 MCP를 연결해줘.
+반딧불 등불을 든 너구리 수인 길잡이를 원화부터 만들고, 대기 모션과 등불에서 반딧불 떼가 날아가 별자리로 이어지는 스킬 애니메이션까지 만들어줘.
+```
+
+| 별길잡이 · 대기 | 별길잡이 · 반딧불 별자리 |
+| :---: | :---: |
+| ![등불을 든 너구리 길잡이가 눈을 깜빡이며 꼬리를 흔드는 모습](docs/showcase/starguide_idle.gif) | ![등불에서 날아오른 반딧불이 오각별 모양으로 이어지는 모습](docs/showcase/starguide_skill.gif) |
+| [기준 포즈 PNG](docs/showcase/starguide.png) · 152×148 · 32프레임 | 256×192 · 74프레임 · 5.18초 |
+
+별자리 모양은 요청에 없었습니다. 에이전트는 길잡이의 브로치에 새긴 오각별을 하늘에 다시 그렸습니다. 대기와 스킬을 합친 106프레임 모두에서 8개 레이어를 다시 합친 결과가 완성 시트와 픽셀 단위로 일치했습니다.
+
+**테스트 환경** — 같은 PC와 에이전트 플랫폼에서 [공개 저장소의 당시 버전](https://github.com/aister9/dotforge/tree/91dcaa30f552f502897542ee2edb6a7b82e76e27)을 새 폴더에 복제하고 Cargo와 Codex 설정을 분리했습니다. 에이전트는 외부 이미지 생성 도구로 원화를 만들고, Python으로 JSON 레시피를 작성해 [캐릭터 MCP 도구 4개](docs/character-tools.md)를 호출했습니다. 기존 Rust 코드는 그대로 사용했습니다.
 
 ### 에이전트에 몇 줄을 입력했나요?
 
@@ -97,7 +127,7 @@ skills/mio-pixel-character/SKILL.md를 읽고 토끼 수인 우편배달부를 �
 
 [캐릭터 제작 스킬](skills/mio-pixel-character/SKILL.md) · [팔레트와 리깅 설계](skills/mio-pixel-character/references/method.md) · [루루 구현 참고 코드](skills/mio-pixel-character/references/lulu.rs)
 
-쇼케이스에는 원본 생성 이미지와 작업용 시트를 포함하지 않습니다. 유라의 이미지와 GIF는 완성 예시입니다. 직접 실행해 볼 수 있는 레시피는 [루루의 대기 동작](scenes/characters/lulu.json)과 [미오의 월아파](scenes/characters/mio.json)입니다.
+쇼케이스에는 원본 생성 이미지와 작업용 시트를 포함하지 않습니다. 유라, 설, 별길잡이는 완성된 PNG와 GIF만 제공합니다. 직접 실행해 볼 수 있는 레시피는 [루루의 대기 동작](scenes/characters/lulu.json)과 [미오의 월아파](scenes/characters/mio.json)입니다.
 
 다음 절부터는 원화 없이 코드와 JSON으로 그린 절차적 작업입니다.
 
