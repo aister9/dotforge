@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mio Pixel Character"
+  short_description: "Build layered chibi sprites with a locked palette"
+  default_prompt: "Use $mio-pixel-character to create an original layered chibi game character."

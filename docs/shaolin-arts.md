@@ -3,8 +3,8 @@
 지금까지 학습·검증한 **SNK(네오지오) + Retro 64색 + Modern 인디** 모든 기법을 한 무대에 집약한 64색 고정(`1×` 정수 격자) 오리지널 무협 VFX 모음입니다.
 
 - 구현 코드: [shaolin_arts.rs](../crates/dotforge-cli/examples/shaolin_arts.rs)
-- 오프라인 인터랙티브 뷰어 (6종 탭 + 오권 70f 릴 + 3팔레트 동시 비교): [index.html](../output/shaolin_arts/index.html)
-- 6종 한눈에 보기 (`2×`): [shaolin_poster_2x.png](../output/shaolin_arts/shaolin_poster_2x.png)
+- 오프라인 인터랙티브 뷰어 (6종 탭 + 오권 70f 릴 + 3팔레트 동시 비교): `output/shaolin_arts/index.html`
+- 6종 한눈에 보기 (`2×`): `output/shaolin_arts/shaolin_poster_2x.png`
 - 쇼케이스 GIF:
   - 여래신장 (금강 / 청옥): [shaolin_buddha_palm.gif](showcase/shaolin_buddha_palm.gif) · [shaolin_buddha_palm_jade.gif](showcase/shaolin_buddha_palm_jade.gif)
   - 소림오권 70f 릴: [shaolin_five_animals.gif](showcase/shaolin_five_animals.gif)

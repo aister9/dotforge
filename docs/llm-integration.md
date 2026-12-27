@@ -2,6 +2,8 @@
 
 `dotforge`는 **프로젝트 지침 파일**(`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.agents/skills.json`)과 **내장 stdio MCP 서버**(`dotforge mcp`)를 함께 제공하므로, 별도 Python/Node 서버 없이 **Claude, GPT(Codex), Antigravity, Gemini CLI**에 바로 연결할 수 있습니다.
 
+처음 설치한다면 [에이전트용 설치 절차](install-mcp.md)를 사용하세요. 아래는 수동 설정 예시입니다.
+
 ## 0. 공통 준비
 
 저장소를 클론한 뒤 릴리즈 바이너리를 한 번 빌드합니다.
@@ -9,14 +11,14 @@
 ```powershell
 git clone https://github.com/aister9/dotforge.git
 cd dotforge
-cargo build --release
+cargo build --release --locked
 ```
 
 빌드된 실행 파일 경로:
 - Windows: `<저장소 경로>\target\release\dotforge.exe`
 - macOS / Linux: `<저장소 경로>/target/release/dotforge`
 
-> 저장소를 에이전트로 열기만 해도 아래 지침 파일이 자동으로 인식됩니다.
+> 클라이언트별 프로젝트 지침 파일입니다. 자동 인식 여부는 클라이언트와 설정에 따라 다릅니다.
 > - **Codex (GPT)** / 범용 에이전트: [AGENTS.md](../AGENTS.md)
 > - **Claude Code**: [CLAUDE.md](../CLAUDE.md)
 > - **Antigravity / Gemini CLI**: [GEMINI.md](../GEMINI.md) + [.agents/skills.json](../.agents/skills.json) → [skills/pixel-art/SKILL.md](../skills/pixel-art/SKILL.md)
@@ -25,8 +27,8 @@ cargo build --release
 
 ## 1. Antigravity 연결
 
-1. **자동 스킬·규칙 인식**: `dotforge` 폴더를 워크스페이스로 열면 `GEMINI.md`, `AGENTS.md`, `.agents/skills.json`이 자동 로드되어 `dotforge` 스킬(`skills/pixel-art/SKILL.md`)을 바로 사용할 수 있습니다.
-2. **MCP 서버 연결** (`~/.gemini/config/mcp_config.json`):
+1. 저장소의 `GEMINI.md`와 `AGENTS.md`에서 작업 규칙을 확인합니다.
+2. 클라이언트의 MCP 설정 화면에서 아래 JSON의 `dotforge` 키를 기존 목록에 병합합니다.
 
 ```json
 {
@@ -52,7 +54,7 @@ Windows 예시:
 }
 ```
 
-연결 후 UI의 **Additional Options (`...`) > MCP Servers**에서 `dotforge` 도구 7개가 활성화되었는지 확인합니다.
+연결 후 MCP 도구 목록에서 `dotforge_palettes`를 호출해 응답을 확인합니다.
 
 ---
 

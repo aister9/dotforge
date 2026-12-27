@@ -3,8 +3,8 @@
 [64색 고전 도트 VFX 학습](retro64-vfx.md)에 이어, 최신 모던 인디 도트 게임의 대표 VFX 문법 3종을 **인덱스 팔레트 상한 64색(`0..63`)**, **정수 격자 `1×`**, **RGBA 알파 블렌딩 없음** 조건으로 `dotforge` 엔진에 직접 구현했습니다.
 
 - 구현 코드: [modern_vfx.rs](../crates/dotforge-cli/examples/modern_vfx.rs)
-- 인터랙티브 뷰어 (오프라인 `file://` 단독 실행): [index.html](../output/modern_vfx/index.html)
-- 검증 메타데이터: [manifest.json](../output/modern_vfx/manifest.json)
+- 인터랙티브 뷰어 (오프라인 `file://` 단독 실행): `output/modern_vfx/index.html`
+- 검증 메타데이터: `output/modern_vfx/manifest.json`
 
 ## 3단계 요약
 

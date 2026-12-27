@@ -1,5 +1,7 @@
 # dotforge — Agent Instructions
 
+When asked to install dotforge or connect MCP, follow [docs/install-mcp.md](docs/install-mcp.md) first. Configure only the requested client, preserve existing settings, and verify a real tool call.
+
 This repository is **dotforge**, a deterministic, per-pixel Rust pixel-art renderer, CLI, and validation pipeline with strict indexed palette limits (up to 256 colors; default ≤64).
 
 ## Read First

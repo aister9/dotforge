@@ -3,8 +3,8 @@
 네오지오(MVS/AES) 하드웨어 제약인 **인덱스 팔레트 16엔트리(투명 1 + 가시 15색)**, **정수 격자 `1×`**, **하드웨어 알파 블렌딩 없음**을 그대로 지켜 3가지 대표 이펙트를 절차적으로 생성한 실습입니다.
 
 - 구현 코드: [snk_vfx.rs](../crates/dotforge-cli/examples/snk_vfx.rs)
-- 인터랙티브 뷰어 (오프라인 `file://` 단독 실행): [index.html](../output/snk_vfx/index.html)
-- 검증 메타데이터: [manifest.json](../output/snk_vfx/manifest.json)
+- 인터랙티브 뷰어 (오프라인 `file://` 단독 실행): `output/snk_vfx/index.html`
+- 검증 메타데이터: `output/snk_vfx/manifest.json`
 
 ## 1단계 · 폭발 (Metal Slug 스타일 — 4계층 복합 스모그)
 
@@ -58,4 +58,4 @@
 cargo run --release -p dotforge-cli --example snk_vfx
 ```
 
-인터랙티브 뷰어([index.html](../output/snk_vfx/index.html))에서는 탭 전환, 3팔레트 동시 비교, 배경/실루엣/VFX 레이어 토글, 팔레트 스왑, 확대 배율(`2×`~`4×`), 속도(`1×`/`½×`/`¼×`), 프레임 스텝(`←` `→`, `Space`)을 바로 조작할 수 있습니다.
+인터랙티브 뷰어(`output/snk_vfx/index.html`)에서는 탭 전환, 3팔레트 동시 비교, 배경/실루엣/VFX 레이어 토글, 팔레트 스왑, 확대 배율(`2×`~`4×`), 속도(`1×`/`½×`/`¼×`), 프레임 스텝(`←` `→`, `Space`)을 바로 조작할 수 있습니다.

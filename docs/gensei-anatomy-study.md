@@ -3,7 +3,7 @@
 `shaolin_arts`에서 도형(폴리곤/리본) 근사만으로 그렸던 호랑이·용·학·여래신장을 **수작업 정수 격자(`ASCII` 클러스터 스프라이트)**로 다시 설계하며, **실루엣 → 명암 면(Plane) → 해부학 클러스터 → `Sel-Out`/기(氣) 발광** 4단계를 한 장에 비교한 스터디입니다.
 
 - 구현 코드: [gensei_anatomy_study.rs](../crates/dotforge-cli/examples/gensei_anatomy_study.rs)
-- 3단계 분해 보드 (`3×`): [anatomy_study_board_3x.png](../output/gensei_study/anatomy_study_board_3x.png)
+- 3단계 분해 보드 (`3×`): `output/gensei_study/anatomy_study_board_3x.png`
 - 개별 `4×` 카드: [맹호]( ../output/gensei_study/tiger_4x.png) · [금강장]( ../output/gensei_study/palm_4x.png) · [청룡]( ../output/gensei_study/dragon_4x.png) · [단정학]( ../output/gensei_study/crane_4x.png)
 - 라이브 호흡/발광 GIF: [tiger](showcase/gensei_tiger.gif) · [palm](showcase/gensei_palm.gif) · [dragon](showcase/gensei_dragon.gif) · [crane](showcase/gensei_crane.gif)
 
