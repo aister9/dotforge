@@ -152,10 +152,10 @@ fn handle_request(
 }
 
 const CHARACTER_STAGES: [(&str, &str); 4] = [
-    ("extract", "Snap a source PNG to an indexed sprite. Recipe needs source; optional size, padding, palette, max_colors, chroma, edits."),
-    ("layers", "Split the sprite with named parts (rects, polygons, colors, fill) and verify exact recomposition."),
-    ("rig", "Resolve character pivots and validate parent hierarchy, fixed and protected parts."),
-    ("animate", "Render character clips with keyframes and depth changes to layer sheets, GIF and a validated manifest."),
+    ("extract", "Snap a source PNG with shared palette and optional layer_first sampling. Recipe needs source; optional size, padding, palette, max_colors, chroma, edits."),
+    ("layers", "Split with source_polygons or native masks. Export independent layers and verify exact rest pose."),
+    ("rig", "Validate pivots, parents and protected parts. Generate joint underpaint from local colors or patch crops."),
+    ("animate", "Render indexed clips with optional lighting, joint gap and detached-pixel diagnostics, sheets and GIF."),
 ];
 
 fn tool_definitions() -> Value {

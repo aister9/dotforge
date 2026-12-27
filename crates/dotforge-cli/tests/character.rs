@@ -172,3 +172,120 @@ fn restore_upscaled_sprite_with_padding_and_pixel_edits() {
     }
     fs::remove_dir_all(out).unwrap();
 }
+
+#[test]
+fn cutout_recovery_lighting_and_limits() {
+    let out = std::env::temp_dir().join(format!("dotforge-bc-{}", std::process::id()));
+    fs::create_dir_all(&out).unwrap();
+    let file = out.join("input.json");
+    let run = |r: &Value| {
+        fs::write(&file, r.to_string()).unwrap();
+        cli()
+            .args(["character", "animate"])
+            .arg(&file)
+            .arg("--out-dir")
+            .arg(&out)
+            .output()
+            .unwrap()
+    };
+    use dotforge_core::{export::save_indexed_png, IndexedCanvas, Palette, Rgba8};
+    let palette = Palette::new(
+        "test",
+        vec![Rgba8::TRANSPARENT, Rgba8::rgb(206, 137, 32)],
+        4,
+        Some(0),
+    )
+    .unwrap();
+    let mut source = IndexedCanvas::new(28, 24, palette, 0).unwrap();
+    for x in 7..18 {
+        for y in 8..18 {
+            source.set_pixel(x, y, 1);
+        }
+    }
+    let png = out.join("test.png");
+    save_indexed_png(&source, png.clone()).unwrap();
+    let mut r = json!({
+        "source":png,"layer_first":true,"layer_colors":true,
+        "palette":["#301234","#ce8920","#fff099"],"edits":[],
+        "parts":[{"name":"body"},{"name":"arm","parent":"body","pivot":[12,12],
+         "source_polygons":[[[12,8],[18,8],[18,18],[12,18]]],"joint":{"radius":2}}],
+        "clips":{"raise":{"frames":5,"scale":1,"max_gaps":0,
+        "tracks":{"arm":[{"frame":0},{"frame":2,"offset":[2,0]},{"frame":4}]}}}
+    });
+    let rejected = run(&r);
+    assert!(!rejected.status.success());
+    assert!(
+        String::from_utf8_lossy(&rejected.stderr).contains("pixel checks"),
+        "{rejected:?}"
+    );
+    let report = || -> Value {
+        serde_json::from_slice(&fs::read(out.join("raise/audit.json")).unwrap()).unwrap()
+    };
+    assert!(report()["summary"]["gaps"].as_u64().unwrap() > 0);
+    r["parts"][1]["joint"]["overlap"] = json!(4);
+    let ok = run(&r);
+    assert!(ok.status.success(), "{ok:?}");
+    assert_eq!(report()["summary"]["gaps"], 0);
+    assert!(out.join("hidden_arm.png").is_file());
+    let get = || {
+        RgbaImage::load_png(&out.join("raise/sheet.png"))
+            .unwrap()
+            .pixels
+    };
+    let still = get();
+    r["clips"]["raise"]["light"] = json!({"direction":[-1,-1],"ramps":[[1,2,3]],"flashes":[{"frame":2,"radius":18,"duration":1,"strength":3,"position":[12,12],"rim":3}]});
+    let lit = run(&r);
+    assert!(lit.status.success(), "{lit:?}");
+    let bright = get();
+    assert_ne!(still, bright);
+    assert!(still.iter().zip(&bright).all(|(a, b)| a.a == b.a));
+    assert_eq!(report()["frames"][0]["relit"], 0);
+    assert!(report()["frames"][2]["relit"].as_u64().unwrap() > 0);
+    r["parts"][1]["tones"] = json!([{"ramp":[1,2,3],"base":2,"travel":2}]);
+    r["edits"] = json!([[14, 12, 1], [15, 12, 3]]);
+    r["clips"]["raise"]["tracks"]["arm"][1]["angle"] = json!(45);
+    r["clips"]["raise"]["max_gaps"] = json!(100);
+    let moved = run(&r);
+    assert!(moved.status.success(), "{moved:?}");
+    assert_eq!(report()["frames"][0]["tone_moves"]["arm"], 0);
+    assert!(report()["frames"][2]["tone_moves"]["arm"].as_u64().unwrap() > 0);
+    for label in ["base", "shadow", "highlight"] {
+        assert!(out.join(format!("tone_arm_{label}.png")).is_file());
+    }
+    r["parts"][1]["normal"] = json!({"radius":4,"strength":1.6});
+    r["clips"]["raise"]["local_sheets"] = json!(true);
+    let normal = run(&r);
+    assert!(normal.status.success(), "{normal:?}");
+    assert_eq!(report()["frames"][0]["tone_moves"]["arm"], 0);
+    assert!(report()["frames"][2]["tone_moves"]["arm"].as_u64().unwrap() > 0);
+    assert!(out.join("normal_arm.png").is_file());
+    assert!(out.join("raise/local_arm.png").is_file());
+    let no_shadow = get();
+    r["clips"]["raise"]["shadows"] =
+        json!([{"caster":"arm","receiver":"body","distance":3,"radius":3,"ao":4,"cast":1.5}]);
+    r["clips"]["raise"]["order"] = json!({"1":["arm","body"],"2":["body","arm"]});
+    let occluded = run(&r);
+    assert!(occluded.status.success(), "{occluded:?}");
+    let shaded = get();
+    assert_ne!(shaded, no_shadow);
+    assert!(shaded.iter().zip(&no_shadow).all(|(a, b)| a.a == b.a));
+    assert_eq!(
+        report()["frames"][0]["shadow_casters"]["body"],
+        json!(["arm"])
+    );
+    assert_eq!(report()["frames"][1]["shadow_casters"]["body"], json!([]));
+    r["clips"]["raise"]["shadows"][0]["caster"] = json!("body");
+    assert!(!run(&r).status.success());
+    r["clips"]["raise"]["shadows"] = json!([]);
+    r["parts"][1]["normal"]["radius"] = json!(0);
+    assert!(!run(&r).status.success());
+    r["parts"][1]["normal"] = Value::Null;
+    r["parts"][1]["tones"][0]["base"] = json!(3);
+    assert!(!run(&r).status.success());
+    r["parts"][1]["tones"] = json!([]);
+    r["clips"]["raise"]["light"]["ramps"] = json!([[1, 2], [2, 3]]);
+    assert!(!run(&r).status.success());
+    r["parts"][1]["joint"]["patch"] = json!({"source":"docs/showcase/mio.png","crop":[0,0,999,99]});
+    assert!(String::from_utf8_lossy(&run(&r).stderr).contains("patch crop"));
+    fs::remove_dir_all(out).unwrap();
+}

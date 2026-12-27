@@ -104,6 +104,16 @@ dotforge character animate scenes/characters/lulu.json --out-dir output/lulu
 | ![설의 꼬리와 붉은 목도리가 움직이고 손종이 흔들리는 모습](docs/showcase/seol_idle.gif) | ![설이 종을 울리자 얼음 결정이 지면을 따라 솟아오르는 모습](docs/showcase/seol_frost.gif) |
 | [기준 포즈 PNG](docs/showcase/seol.png) · 112×112 · 24프레임 | 256×112 · 48프레임 · 2.88초 |
 
+#### 설의 관절 복원과 조명 비교
+
+![왼쪽은 픽셀화 후 분리한 설, 오른쪽은 선분리와 관절 복원 및 동적 조명을 적용한 설](docs/showcase/seol_pipeline.gif)
+
+같은 48프레임을 왼쪽은 픽셀화한 뒤 잘라서, 오른쪽은 **레이어 선분리와 가려진 관절 복원(B+C)** 으로 만들었습니다. 어깨·꼬리 뿌리·종 손잡이에서 빈틈이 생긴 프레임은 **32개에서 0개**로 줄었습니다. 아래 확대 화면에서 소매 아래와 꼬리 뿌리를 살펴보세요.
+
+재질별 기본색·그림자·하이라이트를 분리한 뒤 간이 노멀맵으로 명암 경계를 바꿉니다. 팔은 몸통에, 몸통은 꼬리에 그림자를 드리웁니다. 접촉 음영(AO)은 두 파츠의 윤곽이 가까워질수록 짙어집니다.
+
+[관절 10배 확대 · 노멀맵 · 그림자 비교와 측정 기준](docs/showcase/seol.md) · [공개 PNG로 실행하는 130° 팔 회전 레시피](scenes/characters/seol.json)
+
 ### 별길잡이 · GitHub 주소와 두 줄의 프롬프트
 
 **이전 대화 내용을 전혀 전달받지 않은 새 에이전트가 MCP 설치부터 원화 생성, 대기 모션과 스킬 애니메이션 제작까지 마쳤습니다.** 아래가 에이전트에게 보낸 요청 전문입니다. 제작 도중 추가 지시나 피드백은 없었습니다.
@@ -149,7 +159,7 @@ skills/mio-pixel-character/SKILL.md를 읽고 토끼 수인 우편배달부를 �
 
 [캐릭터 제작 스킬](skills/mio-pixel-character/SKILL.md) · [팔레트와 리깅 설계](skills/mio-pixel-character/references/method.md) · [루루 구현 참고 코드](skills/mio-pixel-character/references/lulu.rs)
 
-쇼케이스에는 원본 생성 이미지와 작업용 시트를 포함하지 않습니다. 유라, 설, 별길잡이는 완성된 PNG와 GIF만 제공합니다. 직접 실행해 볼 수 있는 레시피는 [루루의 대기 동작](scenes/characters/lulu.json)과 [미오의 월아파](scenes/characters/mio.json)입니다.
+쇼케이스에는 원본 생성 이미지와 작업용 시트를 포함하지 않습니다. 유라와 별길잡이는 완성된 PNG와 GIF만 제공합니다. 직접 실행해 볼 수 있는 레시피는 [루루의 대기 동작](scenes/characters/lulu.json)과 [미오의 월아파](scenes/characters/mio.json), [설의 팔 회전과 그림자](scenes/characters/seol.json)입니다.
 
 다음 절부터는 원화 없이 코드와 JSON으로 그린 절차적 작업입니다.
 

@@ -1,4 +1,5 @@
 //! A single declarative recipe, replayed up to the requested stage.
+use dotforge_core::cutout::{self, Joint, Light};
 use dotforge_core::{
     anim::save_frames_gif,
     export::save_indexed_png as save,
@@ -35,6 +36,12 @@ enum Padding {
 #[serde(deny_unknown_fields)]
 struct Recipe {
     source: PathBuf,
+    #[serde(default)]
+    layer_first: bool,
+    #[serde(default)]
+    layer_colors: bool,
+    #[serde(default)]
+    island_limit: usize,
     size: Option<[u32; 2]>,
     padding: Option<Padding>,
     alpha_threshold: Option<u8>,
@@ -58,6 +65,13 @@ struct Recipe {
 struct Part {
     name: String,
     #[serde(default)]
+    source_polygons: Vec<Vec<XY>>,
+    joint: Option<Joint>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    tones: Vec<cutout::Tones>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    normal: Option<cutout::Normal>,
+    #[serde(default)]
     rects: Vec<[i32; 4]>,
     #[serde(default)]
     polygons: Vec<Vec<XY>>,
@@ -78,6 +92,13 @@ struct Part {
 #[serde(deny_unknown_fields)]
 struct Clip {
     frames: usize,
+    light: Option<Light>,
+    #[serde(default)]
+    shadows: Vec<cutout::Shadow>,
+    #[serde(default)]
+    local_sheets: bool,
+    max_gaps: Option<usize>,
+    max_detached: Option<usize>,
     delay_cs: Option<u16>,
     columns: Option<usize>,
     scale: Option<u32>,
@@ -127,7 +148,8 @@ fn edit(c: &mut Canvas, patch: &[[i32; 3]]) -> Result<()> {
     }
     Ok(())
 }
-fn extract(r: &Recipe, limit: usize) -> Result<Canvas> {
+type Owners = Vec<Option<usize>>;
+fn extract(r: &Recipe, limit: usize) -> Result<(Canvas, Owners)> {
     let mut src = RgbaImage::load_png(&r.source)?;
     let [w, h] = match (r.size, r.cell) {
         (Some(_), Some(_)) | (_, Some(0)) => {
@@ -159,6 +181,29 @@ fn extract(r: &Recipe, limit: usize) -> Result<Canvas> {
             return Err("chroma must be in 0..1".into());
         }
         src.extract_chroma_key_exterior(t, true);
+    }
+    if r.layer_colors && !r.layer_first {
+        return Err("layer_colors requires layer_first".into());
+    }
+    if r.parts.len() > 32 {
+        return Err("too many parts".into());
+    }
+    for p in &r.parts {
+        if !p.source_polygons.is_empty()
+            && (!r.layer_first
+                || p.effect
+                || p.source_polygons.iter().any(|poly| {
+                    poly.len() < 3
+                        || poly.iter().any(|&[x, y]| {
+                            x < 0 || y < 0 || x as u32 > src.width || y as u32 > src.height
+                        })
+                }))
+        {
+            return Err(format!(
+                "invalid source_polygons for {} (requires layer_first)",
+                p.name
+            ));
+        }
     }
     let sample_w = r.cell.map_or(src.width, |step| step * w);
     let sample_h = r.cell.map_or(src.height, |step| step * h);
@@ -205,24 +250,70 @@ fn extract(r: &Recipe, limit: usize) -> Result<Canvas> {
     }
     let pal = Palette::new("character", colors, limit, Some(0))?;
     let mut c = Canvas::new(w + left + right, h + top + bottom, pal, 0)?;
+    let mut owners = vec![None; c.pixels().len()];
     for y in 0..h {
         for x in 0..w {
+            let mut coverage = [0u8; 32];
+            let mut samples = [(usize::MAX, 0u8); 9];
+            let mut used = 0;
             let mut votes = [0u8; 256];
             for j in [1, 2, 3] {
                 for i in [1, 2, 3] {
-                    let a = src.get(
+                    let (sx, sy) = (
                         ((4 * x + i) as u64 * sample_w as u64 / (4 * w) as u64) as u32,
                         ((4 * y + j) as u64 * sample_h as u64 / (4 * h) as u64) as u32,
                     );
+                    let a = src.get(sx, sy);
                     let k = if a.a < threshold {
                         0
                     } else {
                         c.palette().nearest_opaque(a)
                     };
+                    if r.layer_first && k != 0 {
+                        let u = (sx as f64 + 0.5) * w as f64 / sample_w as f64 + left as f64;
+                        let v = (sy as f64 + 0.5) * h as f64 / sample_h as f64 + top as f64;
+                        if let Some(i) = r.parts.iter().rposition(|p| {
+                            if p.effect || (!p.colors.is_empty() && !p.colors.contains(&k)) {
+                                return false;
+                            }
+                            if !p.source_polygons.is_empty() {
+                                return p.source_polygons.iter().any(|poly| {
+                                    cutout::inside(poly, sx as f64 + 0.5, sy as f64 + 0.5)
+                                });
+                            }
+                            (p.rects.is_empty() && p.polygons.is_empty())
+                                || p.rects.iter().any(|&[a, b, rw, rh]| {
+                                    u >= a as f64
+                                        && v >= b as f64
+                                        && u < a as f64 + rw as f64
+                                        && v < b as f64 + rh as f64
+                                })
+                                || p.polygons.iter().any(|poly| cutout::inside(poly, u, v))
+                        }) {
+                            samples[used] = (i, k);
+                            used += 1;
+                            coverage[i] += 1;
+                        }
+                    }
                     votes[k as usize] += 1;
                 }
             }
-            let k = (0..limit).max_by_key(|&i| votes[i]).unwrap();
+            let mut k = (0..limit).max_by_key(|&i| votes[i]).unwrap();
+            if r.layer_first && k != 0 {
+                let n = ((y + top) * c.width() + x + left) as usize;
+                owners[n] = (0..r.parts.len())
+                    .filter(|&i| coverage[i] > 0)
+                    .max_by_key(|&i| coverage[i]);
+                if let Some(id) = owners[n].filter(|_| r.layer_colors) {
+                    let mut local = [0u8; 256];
+                    for &(part, color) in &samples[..used] {
+                        if id == part {
+                            local[color as usize] += 1
+                        }
+                    }
+                    k = (1..limit).max_by_key(|&i| local[i]).unwrap();
+                }
+            }
             c.set_pixel((x + left) as i32, (y + top) as i32, k as u8)
         }
     }
@@ -249,10 +340,18 @@ fn extract(r: &Recipe, limit: usize) -> Result<Canvas> {
         return Err("empty sprite".into());
     }
     c.validate_palette_lock()?;
-    Ok(c)
+    if r.layer_first {
+        for (o, &k) in owners.iter_mut().zip(c.pixels()) {
+            if k == 0 {
+                *o = None
+            }
+        }
+        cutout::extend(&c, &mut owners);
+    }
+    Ok((c, owners))
 }
 
-fn split(base: &Canvas, parts: &[Part]) -> Result<Vec<Canvas>> {
+fn split(base: &Canvas, parts: &[Part], sampled: Owners) -> Result<Vec<Canvas>> {
     let (w, h) = (base.width(), base.height());
     if !(1..=32).contains(&parts.len()) {
         return Err("expected 1..32 parts".into());
@@ -287,7 +386,7 @@ fn split(base: &Canvas, parts: &[Part]) -> Result<Vec<Canvas>> {
             return Err(format!("invalid color selector in {}", p.name));
         }
         let mut mask = blank(base, w, h)?;
-        let all = p.rects.is_empty() && p.polygons.is_empty();
+        let all = p.source_polygons.is_empty() && p.rects.is_empty() && p.polygons.is_empty();
         for &[x, y, a, b] in &p.rects {
             if a <= 0
                 || b <= 0
@@ -328,7 +427,8 @@ fn split(base: &Canvas, parts: &[Part]) -> Result<Vec<Canvas>> {
         if k == 0 {
             continue;
         }
-        let i = owner[n]
+        let i = sampled[n]
+            .or(owner[n])
             .ok_or_else(|| format!("unassigned pixel {},{}", n % w as usize, n / w as usize))?;
         layers[i].set_pixel((n % w as usize) as i32, (n / w as usize) as i32, k);
     }
@@ -357,6 +457,7 @@ struct Rig<'a> {
     parents: Vec<Option<usize>>,
     traversal: Vec<usize>,
     pivots: Vec<XY>,
+    backing: Vec<Option<Canvas>>,
 }
 impl<'a> Rig<'a> {
     fn new(parts: &'a [Part], layers: Vec<Canvas>) -> Result<Self> {
@@ -406,7 +507,49 @@ impl<'a> Rig<'a> {
                 .ok_or("parent cycle")?;
             traversal.push(i);
         }
+        let mut backing = vec![None; parts.len()];
+        for (i, p) in parts.iter().enumerate() {
+            if let Some(j) = &p.joint {
+                let q = parents[i].ok_or("joint requires a parent")?;
+                if p.effect || parts[q].effect || p.protect || p.pivot.is_none() {
+                    return Err(
+                        "joint requires an explicit movable pivot and non-effect parent".into(),
+                    );
+                }
+                if j.overlap > 0 {
+                    for (a, b) in [(i, q), (q, i)] {
+                        if parts[a].protect || parts[a].fixed {
+                            continue;
+                        }
+                        let parent_patch = Joint {
+                            overlap: j.overlap,
+                            radius: j.radius,
+                            ink: None,
+                            patch: None,
+                        };
+                        let mut patch = cutout::underpaint(
+                            &layers[a],
+                            &layers[b],
+                            pivots[i],
+                            if a == i { j } else { &parent_patch },
+                        )?;
+                        if let Some(prev) = &backing[a] {
+                            let prev: &Canvas = prev;
+                            for (v, &old) in patch.pixels_mut().iter_mut().zip(prev.pixels()) {
+                                if old != 0 {
+                                    *v = old
+                                }
+                            }
+                        }
+                        backing[a] = Some(patch)
+                    }
+                } else {
+                    cutout::underpaint(&layers[i], &layers[q], pivots[i], j)?;
+                }
+            }
+        }
         Ok(Self {
+            backing,
             parts,
             layers,
             parents,
@@ -414,7 +557,13 @@ impl<'a> Rig<'a> {
             pivots,
         })
     }
-    fn animate(&self, base: &Canvas, clip: &Clip, dir: &Path) -> Result<Value> {
+    fn animate(
+        &self,
+        base: &Canvas,
+        clip: &Clip,
+        normals: &[Option<cutout::NormalMap>],
+        dir: &Path,
+    ) -> Result<Value> {
         let count = clip.frames;
         let cols = clip.columns.unwrap_or(count.min(4));
         let scale = clip.scale.unwrap_or(3);
@@ -428,7 +577,12 @@ impl<'a> Rig<'a> {
             return Err("invalid frames, columns, scale or delay_cs".into());
         }
         let (sw, sh) = (w * cols as u32, h * count.div_ceil(cols) as u32);
-        if sw as u64 * sh as u64 * (self.parts.len() + 2) as u64 > 64_000_000
+        let extra = if clip.local_sheets {
+            self.parts.iter().filter(|p| !p.tones.is_empty()).count()
+        } else {
+            0
+        };
+        if sw as u64 * sh as u64 * (self.parts.len() + 2 + extra) as u64 > 64_000_000
             || w as u64 * h as u64 * count as u64 * (scale * scale) as u64 > 64_000_000
         {
             return Err("animation exceeds 64M sample budget".into());
@@ -464,8 +618,42 @@ impl<'a> Rig<'a> {
                 return Err(format!("invalid or fixed track {name}"));
             }
         }
+        if let Some(l) = &clip.light {
+            l.check(base.palette().colors().len(), count)?;
+        }
+        if clip.shadows.len() > 32 || (!clip.shadows.is_empty() && clip.light.is_none()) {
+            return Err("shadows require light and at most 32 pairs".into());
+        }
+        let mut pairs = vec![vec![]; self.parts.len()];
+        for rule in &clip.shadows {
+            rule.check()?;
+            let a = lookup(&rule.caster)?;
+            let b = lookup(&rule.receiver)?;
+            let target = &self.parts[b];
+            if self.parts[a].effect
+                || target.effect
+                || target.fixed
+                || target.protect
+                || pairs[b].iter().any(|&(id, _)| id == a)
+            {
+                return Err("invalid shadow pair: use unique actor pairs with movable, unprotected receivers".into());
+            }
+            pairs[b].push((a, rule));
+        }
+        let mut audit = vec![];
+        let (mut gaps, mut detached, mut gap_frames, mut changed) =
+            (0usize, 0usize, 0usize, 0usize);
         let mut sheets = (0..self.parts.len())
             .map(|_| blank(base, sw, sh))
+            .collect::<Result<Vec<_>>>()?;
+        let mut local_sheets = self
+            .parts
+            .iter()
+            .map(|p| {
+                (clip.local_sheets && !p.tones.is_empty())
+                    .then(|| blank(base, sw, sh))
+                    .transpose()
+            })
             .collect::<Result<Vec<_>>>()?;
         let mut all = blank(base, sw, sh)?;
         let mut frames = vec![];
@@ -478,6 +666,7 @@ impl<'a> Rig<'a> {
             let mut world: Vec<Option<(Bone, f32)>> = vec![None; self.parts.len()];
             let mut frame = blank(base, w, h)?;
             let mut anchors = BTreeMap::new();
+            let mut moved = BTreeMap::new();
             let mut rendered = (0..self.parts.len())
                 .map(|_| blank(base, w, h))
                 .collect::<Result<Vec<_>>>()?;
@@ -524,6 +713,31 @@ impl<'a> Rig<'a> {
                 if p.protect {
                     angle = 0.
                 }
+                if let Some(l) = &clip.light {
+                    if !p.tones.is_empty() {
+                        let count: usize = if let (Some(map), Some(opt)) = (&normals[i], &p.normal)
+                        {
+                            map.shade(&mut local, &p.tones, angle, l.direction, opt.strength)
+                        } else {
+                            p.tones
+                                .iter()
+                                .map(|m| m.move_masks(&mut local, angle, l.direction))
+                                .sum()
+                        };
+                        moved.insert(&p.name, count);
+                    }
+                }
+                if let Some(sheet) = &mut local_sheets[i] {
+                    for (n, &k) in local.pixels().iter().enumerate() {
+                        if k != 0 {
+                            sheet.set_pixel(
+                                ox + (n % w as usize) as i32,
+                                oy + (n / w as usize) as i32,
+                                k,
+                            );
+                        }
+                    }
+                }
                 let (tx, ty) = target.pixel();
                 let bone = Bone::pivot(origin, Pt(tx as f32, ty as f32), angle);
                 for (n, &k) in local.pixels().iter().enumerate() {
@@ -541,6 +755,106 @@ impl<'a> Rig<'a> {
                 anchors.insert(&p.name, json!([tx, ty]));
                 world[i] = Some((bone, angle));
             }
+            let mut actor = blank(base, w, h)?;
+            for &i in &order {
+                if self.parts[i].effect {
+                    continue;
+                }
+                for (v, &k) in actor.pixels_mut().iter_mut().zip(rendered[i].pixels()) {
+                    if k != 0 {
+                        *v = k
+                    }
+                }
+            }
+            let mut revealed = 0;
+            for &i in order.iter().rev() {
+                if let Some(patch) = &self.backing[i] {
+                    let mut layer = blank(base, w, h)?;
+                    world[i].unwrap().0.paint(patch, &mut layer, |p| p);
+                    for (n, &k) in layer.pixels().iter().enumerate() {
+                        if k != 0 && actor.pixels()[n] == 0 {
+                            rendered[i].pixels_mut()[n] = k;
+                            actor.pixels_mut()[n] = k;
+                            revealed += 1;
+                        }
+                    }
+                }
+            }
+            let mut joints = BTreeMap::new();
+            let mut missing = 0usize;
+            let mut depth = vec![0; order.len()];
+            for (z, &id) in order.iter().enumerate() {
+                depth[id] = z;
+            }
+            let mut active = BTreeMap::new();
+            let mut lit = 0usize;
+            for (i, p) in self.parts.iter().enumerate() {
+                if let Some(j) = &p.joint {
+                    let [x, y] = self.pivots[i];
+                    let (u, v) = world[self.parents[i].unwrap()]
+                        .unwrap()
+                        .0
+                        .map(Pt(x as f32, y as f32))
+                        .pixel();
+                    let mut holes = vec![];
+                    let mut count = 0;
+                    let r = j.radius;
+                    for dx in -r..=r {
+                        for dy in -r..=r {
+                            if dx * dx + dy * dy <= r * r
+                                && actor.get_pixel(u + dx, v + dy).unwrap_or(0) == 0
+                            {
+                                count += 1;
+                                if holes.len() < 32 {
+                                    holes.push([u + dx, v + dy])
+                                }
+                            }
+                        }
+                    }
+                    missing += count;
+                    joints.insert(
+                        &p.name,
+                        json!({"center":[u,v],"missing":count,"pixels":holes}),
+                    );
+                }
+                if let Some(l) = &clip.light {
+                    if !p.effect && !p.protect && !p.fixed {
+                        let turn = if p.tones.is_empty() {
+                            world[i].unwrap().1
+                        } else {
+                            0.
+                        };
+                        if pairs[i].is_empty() {
+                            lit += l.apply(&mut rendered[i], turn, f);
+                        } else {
+                            let (before, rest) = rendered.split_at_mut(i);
+                            let (target, after) = rest.split_first_mut().unwrap();
+                            let sources: Vec<_> = pairs[i]
+                                .iter()
+                                .filter(|&&(a, _)| depth[a] > depth[i])
+                                .map(|&(a, rule)| cutout::Occluder {
+                                    mask: if a < i { &before[a] } else { &after[a - i - 1] },
+                                    rule,
+                                })
+                                .collect();
+                            active.insert(
+                                &p.name,
+                                sources
+                                    .iter()
+                                    .map(|o| o.rule.caster.clone())
+                                    .collect::<Vec<_>>(),
+                            );
+                            lit += l.apply_shadowed(target, turn, f, &sources);
+                        }
+                    }
+                }
+            }
+            let stray = cutout::detached(&actor);
+            detached += stray;
+            gaps += missing;
+            gap_frames += usize::from(missing > 0);
+            changed += lit;
+            audit.push(json!({"frame":f,"shadow_casters":active,"tone_moves":moved,"joints":joints,"gaps":missing,"detached":stray,"revealed":revealed,"relit":lit}));
             for &i in &order {
                 for (n, &k) in rendered[i].pixels().iter().enumerate() {
                     if k == 0 {
@@ -571,6 +885,11 @@ impl<'a> Rig<'a> {
         for (p, c) in self.parts.iter().zip(sheets) {
             save(&c, dir.join(format!("part_{}.png", p.name)))?;
         }
+        for (p, sheet) in self.parts.iter().zip(local_sheets) {
+            if let Some(image) = sheet {
+                save(&image, dir.join(format!("local_{}.png", p.name)))?;
+            }
+        }
         save(&all, dir.join("sheet.png"))?;
         let gif = dir.join("preview.gif");
         save_frames_gif(&frames, &[], delay, scale, &gif)?;
@@ -581,13 +900,26 @@ impl<'a> Rig<'a> {
             dir.join("frames.json"),
             &json!({"size":[w,h],"columns":cols,"delay_cs":delay,"frames":info,"gif":report}),
         )?;
+        let stats =
+            json!({"gaps":gaps,"gap_frames":gap_frames,"detached":detached,"relit":changed});
+        write(
+            dir.join("audit.json"),
+            &json!({"summary":stats,"frames":audit}),
+        )?;
         if !report.passed || !png_report.passed {
             return Err(format!(
                 "validation failed: see {}/frames.json",
                 dir.display()
             ));
         }
-        Ok(json!({"dir":dir,"gif":report,"sheet":"sheet.png"}))
+        if clip.max_gaps.is_some_and(|n| gaps > n)
+            || clip.max_detached.is_some_and(|n| detached > n)
+        {
+            return Err(format!(
+                "pixel checks exceeded limits: {stats}, see audit.json"
+            ));
+        }
+        Ok(json!({"dir":dir,"gif":report,"sheet":"sheet.png","audit":stats}))
     }
 }
 
@@ -599,7 +931,11 @@ pub fn run(stage: Stage, input: &Path, out: &Path) -> Result<()> {
     if !(2..=256).contains(&limit) {
         return Err("max_colors must be 2..256".into());
     }
-    let base = extract(&r, limit)?;
+    let (base, mut owners) = extract(&r, limit)?;
+    if r.island_limit > 64 || (!r.layer_first && r.island_limit > 0) {
+        return Err("island_limit requires layer_first and must be <=64".into());
+    }
+    let repaired = cutout::repair(&base, &mut owners, r.island_limit);
     fs::create_dir_all(out).map_err(|e| e.to_string())?;
     save(&base, out.join("base.png"))?;
     save(&base.upscale_nearest(2)?, out.join("base_2x.png"))?;
@@ -608,10 +944,34 @@ pub fn run(stage: Stage, input: &Path, out: &Path) -> Result<()> {
         return Err("invalid base.png".into());
     }
     let mut summary = json!({"out_dir":out,"base":report,"palette":base.palette().colors().iter().skip(1).map(|k|format!("#{:02x}{:02x}{:02x}",k.r,k.g,k.b)).collect::<Vec<_>>()});
+    summary["layer_first"] = json!(r.layer_first);
+    summary["layer_colors"] = json!(r.layer_colors);
+    summary["reassigned"] = json!(repaired);
     write(out.join("extract.json"), &summary)?;
     if stage != Stage::Extract {
-        let parts = split(&base, &r.parts)?;
+        let parts = split(&base, &r.parts, owners)?;
+        let mut normals = Vec::new();
         for (p, c) in r.parts.iter().zip(&parts) {
+            if p.normal.is_some() && p.tones.is_empty() {
+                return Err("normal requires tones".into());
+            }
+            let map = p.normal.as_ref().map(|opt| opt.bake(c)).transpose()?;
+            if let Some(m) = &map {
+                save(&m.image, out.join(format!("normal_{}.png", p.name)))?;
+            }
+            normals.push(map);
+            if !p.tones.is_empty() {
+                if p.fixed || p.protect || p.effect {
+                    return Err("tones require a movable actor part".into());
+                }
+                cutout::Tones::check_all(&p.tones, base.palette().colors().len())?;
+                for (label, image) in ["base", "shadow", "highlight"]
+                    .into_iter()
+                    .zip(cutout::Tones::split(c, &p.tones))
+                {
+                    save(&image, out.join(format!("tone_{}_{}.png", p.name, label)))?;
+                }
+            }
             save(c, out.join(format!("part_{}.png", p.name)))?;
         }
         summary["layers"] = json!(r.parts.iter().map(|p| &p.name).collect::<Vec<_>>());
@@ -621,9 +981,17 @@ pub fn run(stage: Stage, input: &Path, out: &Path) -> Result<()> {
         )?;
         if stage != Stage::Layers {
             let rig = Rig::new(&r.parts, parts)?;
+            let mut counts = BTreeMap::new();
+            for (p, layer) in r.parts.iter().zip(&rig.backing) {
+                if let Some(c) = layer {
+                    save(c, out.join(format!("hidden_{}.png", p.name)))?;
+                    counts.insert(&p.name, c.pixels().iter().filter(|&&v| v != 0).count());
+                }
+            }
+            summary["underpaint"] = json!(counts);
             write(
                 out.join("rig.json"),
-                &json!({"parts":r.parts,"pivots":rig.pivots,"size":[base.width(),base.height()]}),
+                &json!({"parts":r.parts,"pivots":rig.pivots,"underpaint":counts,"size":[base.width(),base.height()]}),
             )?;
             summary["pivots"] = json!(rig.pivots);
             if stage == Stage::Animate {
@@ -635,7 +1003,7 @@ pub fn run(stage: Stage, input: &Path, out: &Path) -> Result<()> {
                         return Err("invalid clip name".into());
                     }
                     summary["clips"][name] = rig
-                        .animate(&base, clip, &out.join(name))
+                        .animate(&base, clip, &normals, &out.join(name))
                         .map_err(|e| format!("{name}: {e}"))?;
                 }
             }

@@ -9,9 +9,17 @@ description: 미오 방식으로 오리지널 SD 수인, 판타지 캐릭터 원
 
 [캐릭터 도구](../../docs/character-tools.md)를 기본으로 사용한다. 새 캐릭터는 scenes/characters/lulu.json 또는 mio.json을 참고해 별도 JSON으로 작성한다. dotforge_character_extract → dotforge_character_layers → dotforge_character_rig → dotforge_character_animate 순으로 호출한다. MCP가 없으면 같은 단계의 dotforge character CLI를 쓴다. 예제의 마스크와 관절을 새 원화에 그대로 적용하지 않는다.
 
+큰 회전이 있는 리그는 레시피에 layer_first를 켜고 island_limit 8부터 시험한다. 기존 가시 색을 유지하려면 layer_colors를 끈다. 움직이는 관절의 자식 파츠마다 pivot과 parent, joint의 radius와 overlap을 지정한다. 별도 복원 원화가 있으면 patch에 경로와 crop을 넣는다. 기준 포즈를 잠근 뒤 최대로 회전하는 프레임의 audit.json과 실제 확대본을 함께 확인한다. 명암이 고정되어 보이면 해당 클립의 light에 재질별 ramps와 direction을 지정하고, 마법 발동 시 flashes를 넣는다. 팔레트의 잉크와 표정은 빼고 고정 명암 시트와 실루엣을 비교한다.
+
 1. 종족, 직업, 멀리서 읽히는 실루엣, 대표 소품 하나와 포인트 색 하나를 결정한다. 요청이 없다면 오른쪽 3/4 전신, 귀 제외 2.3~2.6등신, 발이 떨어진 대기 자세로 시작한다.
 2. 사용자가 제공한 원화를 존중한다. 새 원화는 imagegen으로 한 장 생성하고 assets/raw 아래 보관한다. 머리와 손, 도구가 겹치지 않도록 설계한다. 원화는 제작 입력이다.
 3. 네이티브 높이와 중심축을 정한 후 dotforge-core로 투명 인덱스 포함 기본 40색을 잠근다. 셀 안쪽 표본의 인덱스 최빈값으로 격자를 복원한다. 1배율에서 눈, 입, 액세서리, 발 윤곽을 직접 정리하고 결과를 기준 포즈로 고정한다.
 4. 머리와 표정, 귀, 머리카락, 몸통, 팔, 다리, 소품을 실제 가림 관계에 따라 분해한다. 움직여서 드러나는 부분을 먼저 채운다. 파츠별로 임의의 외곽선을 둘러 내부에 이중선이 생기지 않게 한다. 동일 캔버스의 투명 PNG, 뒤에서 앞으로 순서, 피벗을 함께 내보낸다.
 5. 캐릭터 요청은 기본 자세를 우선 완성한다. 동작을 만들면 보호 영역은 정수 이동만 하고 관절, 접지, 지연 동작을 분리한다. 공격 요청에 한해 소품의 앞뒤 전환, 손 접점, 히트스톱과 별개로 흐르는 이펙트 시간을 설계한다.
 6. 파츠 재합성과 기준 포즈, 표정 보호 픽셀, 프레임 경계와 팔레트를 검사한다. dotforge validate와 GIF가 있으면 validate-gif에 실제 상한을 넘긴다. 1×와 2×, 모션 접촉표를 확인한다. 원화, 투명 에셋, 확대본, 레이어, 재현 코드와 검증 결과를 구분해 전달한다.
+
+팔이나 꼬리 내부 명암을 옮길 때는 parts의 tones에 재질별 ramp, base, travel을 지정하고 light.direction과 함께 사용한다. 무늬와 잉크는 ramp에서 제외한다. tone PNG 세 장의 기준 포즈 재합성과 반사광을 끈 비교, audit.json의 tone_moves를 확인한다. 상세 설정은 docs/character-tools.md를 참고한다.
+
+회전할 때 그림자의 면적까지 바꾸려면 tones가 있는 파츠에 normal을 넣고 radius는 파츠 반폭, strength는 1부터 시험한다. local_sheets로 회전 전 명암 형태를 비교하고 점무늬와 얼굴, 첫 프레임을 확인한다. normal PNG는 캐릭터와 분리된 38색 데이터 팔레트로 검사한다.
+
+앞뒤 파츠 간 그림자는 클립의 light와 shadows를 함께 설정한다. caster와 receiver 순서를 지정하고 거리와 AO 반경은 네이티브 픽셀 단위로 맞춘다. 각 효과를 따로 켜 비교하고 순서 전환, 노출된 관절, 대기 자세와 루프 이음새를 확인한다.

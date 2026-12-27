@@ -1,5 +1,6 @@
 pub mod anim;
 pub mod canvas;
+pub mod cutout;
 pub mod color;
 pub mod complement;
 pub mod detail;
