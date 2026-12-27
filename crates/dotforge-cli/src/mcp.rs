@@ -153,9 +153,9 @@ fn handle_request(
 
 const CHARACTER_STAGES: [(&str, &str); 4] = [
     ("extract", "Snap a source PNG with shared palette and optional layer_first sampling. Recipe needs source; optional size, padding, palette, max_colors, chroma, edits."),
-    ("layers", "Split with source_polygons or native masks. Export independent layers and verify exact rest pose."),
-    ("rig", "Validate pivots, parents and protected parts. Generate joint underpaint from local colors or patch crops."),
-    ("animate", "Render indexed clips with optional lighting, joint gap and detached-pixel diagnostics, sheets and GIF."),
+    ("layers", "Split with source_polygons or native masks. Check isolated parts in silhouettes.json, optionally complete occluded contours with silhouette.restore and verify the rest pose."),
+    ("rig", "Validate pivots, parents and protected parts. Complete silhouettes before joint underpaint from local colors or patch crops."),
+    ("animate", "Render indexed clips with optional silhouette recovery, isolated part checks, lighting and joint diagnostics, sheets and GIF."),
 ];
 
 fn tool_definitions() -> Value {

@@ -23,3 +23,7 @@ description: 미오 방식으로 오리지널 SD 수인, 판타지 캐릭터 원
 회전할 때 그림자의 면적까지 바꾸려면 tones가 있는 파츠에 normal을 넣고 radius는 파츠 반폭, strength는 1부터 시험한다. local_sheets로 회전 전 명암 형태를 비교하고 점무늬와 얼굴, 첫 프레임을 확인한다. normal PNG는 캐릭터와 분리된 38색 데이터 팔레트로 검사한다.
 
 앞뒤 파츠 간 그림자는 클립의 light와 shadows를 함께 설정한다. caster와 receiver 순서를 지정하고 거리와 AO 반경은 네이티브 픽셀 단위로 맞춘다. 각 효과를 따로 켜 비교하고 순서 전환, 노출된 관절, 대기 자세와 루프 이음새를 확인한다.
+
+### 가려진 파츠의 독립 검사
+
+관절 검사에 통과해도 꼬리, 망토, 뒷머리의 잘린 면을 따로 확인한다. dotforge_character_layers 결과의 silhouettes.json과 각 part PNG를 먼저 보고, 긴 unbacked_run이 있는 둥근 파츠에는 `"silhouette":{"restore":true}`를 넣고 다시 실행한다. 앞쪽 소매나 귀의 잉크가 남으면 snap_ink를 3~5로 시험하고, 무늬가 앞 파츠로 넘어가면 0으로 되돌린다. 기준 합성본과 before, restored, part를 비교하고 의도적인 구멍·분리 장식을 구분해 파츠별 max_holes, max_detached, max_unbacked를 정한다. 애니메이션 audit.json의 silhouette_visible이 가장 큰 자세와 반대 자세를 확대해 확인하고 isolated_detached도 점검한다. 형태가 부자연스러우면 side와 depth를 조정하거나 fill로 보완한다. 자세한 설정은 dotforge 저장소의 docs/character-tools.md를 따른다.

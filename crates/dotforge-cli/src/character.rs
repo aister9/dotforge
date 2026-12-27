@@ -67,6 +67,8 @@ struct Part {
     #[serde(default)]
     source_polygons: Vec<Vec<XY>>,
     joint: Option<Joint>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    silhouette: Option<cutout::silhouette::Silhouette>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     tones: Vec<cutout::Tones>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -366,6 +368,7 @@ fn split(base: &Canvas, parts: &[Part], sampled: Owners) -> Result<Vec<Canvas>> 
             if p.pivot.is_none()
                 || !p.rects.is_empty()
                 || !p.polygons.is_empty()
+                || p.silhouette.is_some()
                 || !p.fill.is_empty()
                 || !p.colors.is_empty()
                 || p.fixed
@@ -458,9 +461,14 @@ struct Rig<'a> {
     traversal: Vec<usize>,
     pivots: Vec<XY>,
     backing: Vec<Option<Canvas>>,
+    restored: BTreeMap<usize, Canvas>,
 }
 impl<'a> Rig<'a> {
-    fn new(parts: &'a [Part], layers: Vec<Canvas>) -> Result<Self> {
+    fn new(
+        parts: &'a [Part],
+        layers: Vec<Canvas>,
+        restored: BTreeMap<usize, Canvas>,
+    ) -> Result<Self> {
         let mut parents = vec![];
         let mut pivots = vec![];
         for (p, c) in parts.iter().zip(&layers) {
@@ -550,6 +558,7 @@ impl<'a> Rig<'a> {
         }
         Ok(Self {
             backing,
+            restored,
             parts,
             layers,
             parents,
@@ -755,6 +764,13 @@ impl<'a> Rig<'a> {
                 anchors.insert(&p.name, json!([tx, ty]));
                 world[i] = Some((bone, angle));
             }
+            // Inspect isolated layers before joint backing can hide a split.
+            let mut isolated = BTreeMap::new();
+            for (i, p) in self.parts.iter().enumerate() {
+                if p.silhouette.is_some() {
+                    isolated.insert(&p.name, cutout::detached(&rendered[i]));
+                }
+            }
             let mut actor = blank(base, w, h)?;
             for &i in &order {
                 if self.parts[i].effect {
@@ -854,7 +870,25 @@ impl<'a> Rig<'a> {
             gaps += missing;
             gap_frames += usize::from(missing > 0);
             changed += lit;
-            audit.push(json!({"frame":f,"shadow_casters":active,"tone_moves":moved,"joints":joints,"gaps":missing,"detached":stray,"revealed":revealed,"relit":lit}));
+            let mut exposed = BTreeMap::new();
+            for (&i, mask) in &self.restored {
+                let mut posed = blank(base, w, h)?;
+                world[i].unwrap().0.paint(mask, &mut posed, |p| p);
+                let pixels = posed
+                    .pixels()
+                    .iter()
+                    .enumerate()
+                    .filter(|&(n, &k)| {
+                        k != 0
+                            && rendered[i].pixels()[n] != 0
+                            && order[depth[i] + 1..]
+                                .iter()
+                                .all(|&j| rendered[j].pixels()[n] == 0)
+                    })
+                    .count();
+                exposed.insert(&self.parts[i].name, pixels);
+            }
+            audit.push(json!({"frame":f,"isolated_detached":isolated,"silhouette_visible":exposed,"shadow_casters":active,"tone_moves":moved,"joints":joints,"gaps":missing,"detached":stray,"revealed":revealed,"relit":lit}));
             for &i in &order {
                 for (n, &k) in rendered[i].pixels().iter().enumerate() {
                     if k == 0 {
@@ -949,7 +983,60 @@ pub fn run(stage: Stage, input: &Path, out: &Path) -> Result<()> {
     summary["reassigned"] = json!(repaired);
     write(out.join("extract.json"), &summary)?;
     if stage != Stage::Extract {
-        let parts = split(&base, &r.parts, owners)?;
+        let mut parts = split(&base, &r.parts, owners)?;
+        let mut snapped = BTreeMap::new();
+        for (i, p) in r.parts.iter().enumerate() {
+            if let Some(opt) = &p.silhouette {
+                snapped.insert(&p.name, cutout::silhouette::snap(&mut parts, i, opt)?);
+            }
+        }
+        let mut front = vec![false; base.pixels().len()];
+        let mut composite = vec![0u8; front.len()];
+        let mut inspections = BTreeMap::new();
+        let mut restored = BTreeMap::new();
+        let mut rejected = vec![];
+        for (id, (p, c)) in r.parts.iter().zip(&mut parts).enumerate().rev() {
+            if p.effect {
+                continue;
+            }
+            let defaults = cutout::silhouette::Silhouette::default();
+            let opt = p.silhouette.as_ref().unwrap_or(&defaults);
+            let mut delta = c.clone();
+            let mut report = cutout::silhouette::complete(c, &front, opt)?;
+            report.snapped = snapped.get(&p.name).copied().unwrap_or(0);
+            if opt.restore {
+                save(&delta, out.join(format!("before_{}.png", p.name)))?;
+                for (n, k) in delta.pixels_mut().iter_mut().enumerate() {
+                    *k = if *k == 0 && front[n] {
+                        c.pixels()[n]
+                    } else {
+                        0
+                    };
+                }
+                save(&delta, out.join(format!("restored_{}.png", p.name)))?;
+                restored.insert(id, delta);
+            }
+            if !report.passed {
+                rejected.push(&p.name);
+            }
+            inspections.insert(&p.name, report);
+            for (n, &k) in c.pixels().iter().enumerate() {
+                if !front[n] && k != 0 {
+                    composite[n] = k;
+                    front[n] = true;
+                }
+            }
+        }
+        if composite != base.pixels() {
+            return Err("silhouette changed visible rest pixels".into());
+        }
+        write(out.join("silhouettes.json"), &json!(inspections))?;
+        summary["silhouettes"] = json!(inspections);
+        if !rejected.is_empty() {
+            return Err(format!(
+                "independent part checks failed for {rejected:?}; see silhouettes.json"
+            ));
+        }
         let mut normals = Vec::new();
         for (p, c) in r.parts.iter().zip(&parts) {
             if p.normal.is_some() && p.tones.is_empty() {
@@ -980,7 +1067,7 @@ pub fn run(stage: Stage, input: &Path, out: &Path) -> Result<()> {
             &json!({"parts":r.parts,"rest_matches":true}),
         )?;
         if stage != Stage::Layers {
-            let rig = Rig::new(&r.parts, parts)?;
+            let rig = Rig::new(&r.parts, parts, restored)?;
             let mut counts = BTreeMap::new();
             for (p, layer) in r.parts.iter().zip(&rig.backing) {
                 if let Some(c) = layer {

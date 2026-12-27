@@ -233,6 +233,19 @@ fn cutout_recovery_lighting_and_limits() {
             .pixels
     };
     let still = get();
+    r["parts"][0]["silhouette"] = json!({"max_unbacked":0});
+    let incomplete = run(&r);
+    assert!(String::from_utf8_lossy(&incomplete.stderr).contains("independent part checks failed"));
+    r["parts"][0]["silhouette"]["restore"] = json!(true);
+    let restored = run(&r);
+    assert!(restored.status.success(), "{restored:?}");
+    let inspection: Value =
+        serde_json::from_slice(&fs::read(out.join("silhouettes.json")).unwrap()).unwrap();
+    assert!(inspection["body"]["added"].as_u64().unwrap() > 0);
+    assert!(out.join("restored_body.png").is_file());
+    assert_eq!(report()["frames"][0]["silhouette_visible"]["body"], 0);
+    r["parts"][0]["silhouette"] = Value::Null;
+
     r["clips"]["raise"]["light"] = json!({"direction":[-1,-1],"ramps":[[1,2,3]],"flashes":[{"frame":2,"radius":18,"duration":1,"strength":3,"position":[12,12],"rim":3}]});
     let lit = run(&r);
     assert!(lit.status.success(), "{lit:?}");
