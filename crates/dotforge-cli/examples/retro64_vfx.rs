@@ -2457,7 +2457,7 @@ fn write_html_viewer(manifest_json: &str) -> Result<(), String> {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>dotforge — 64색 고전 도트 VFX 6대 레퍼런스 학습실 (v2)</title>
+<title>dotforge — 64색 고전 도트 VFX 6대 레퍼런스 구현 예제 (v2)</title>
 <style>
 *{{box-sizing:border-box}}
 body{{margin:0;background:#0d1018;color:#e6eaf2;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}}
@@ -2500,7 +2500,7 @@ output,b.mono{{font:700 13px monospace;color:#8cf2ff}}
   <header>
     <div>
       <small>DOTFORGE / 64-COLOR CRISP CLUSTER PIPELINE (v2)</small>
-      <h1>64색 고전 도트 VFX 6대 레퍼런스 학습실</h1>
+      <h1>64색 고전 도트 VFX 6대 레퍼런스 구현 예제</h1>
     </div>
     <div class="tabs" id="tabs"></div>
   </header>

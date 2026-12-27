@@ -1,13 +1,15 @@
 # 환세취호전(컴파일) 스타일 동물 · 손 픽셀 해부학 스터디
 
+> **제작 방식** · 에이전트로 연출 기법을 분석해 코드로 구현했습니다. dotforge 팀은 참고 자료를 AI 모델 훈련이나 미세조정에 사용하지 않았습니다. [자세한 설명](reference-use.md)
+
 `shaolin_arts`에서 도형(폴리곤/리본) 근사만으로 그렸던 호랑이·용·학·여래신장을 **수작업 정수 격자(`ASCII` 클러스터 스프라이트)**로 다시 설계하며, **실루엣 → 명암 면(Plane) → 해부학 클러스터 → `Sel-Out`/기(氣) 발광** 4단계를 한 장에 비교한 스터디입니다.
 
 - 구현 코드: [gensei_anatomy_study.rs](../crates/dotforge-cli/examples/gensei_anatomy_study.rs)
 - 3단계 분해 보드 (`3×`): `output/gensei_study/anatomy_study_board_3x.png`
-- 개별 `4×` 카드: [맹호]( ../output/gensei_study/tiger_4x.png) · [금강장]( ../output/gensei_study/palm_4x.png) · [청룡]( ../output/gensei_study/dragon_4x.png) · [단정학]( ../output/gensei_study/crane_4x.png)
+- 개별 `4×` 카드: 맹호 `output/gensei_study/tiger_4x.png` · 금강장 `output/gensei_study/palm_4x.png` · 청룡 `output/gensei_study/dragon_4x.png` · 단정학 `output/gensei_study/crane_4x.png`
 - 라이브 호흡/발광 GIF: [tiger](showcase/gensei_tiger.gif) · [palm](showcase/gensei_palm.gif) · [dragon](showcase/gensei_dragon.gif) · [crane](showcase/gensei_crane.gif)
 
-## 핵심 학습 규칙 (도형 근사 → 진짜 도트 클러스터)
+## 핵심 작화 규칙 (도형 근사 → 진짜 도트 클러스터)
 
 1. **실루엣 우선 검증**: 색·줄무늬·깃털을 넣기 전 단색 실루엣(`Column 1`)만으로 맹호·손바닥·용·학이 1초 안에 구분되어야 함.
 2. **해부학 랜드마크**:
