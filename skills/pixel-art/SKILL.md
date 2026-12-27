@@ -13,6 +13,8 @@ When a work is named as a reference, describe its composition, palette, timing a
 
 ## Rendering Modes
 
+For new layered character animations, follow [the character workflow](../../docs/character-tools.md). Author complete native PNG parts before compositing. Use an explicit shared palette and parts[].master.source, check area loss and contour match in silhouettes.json, then inspect the largest reveal in motion. Reserve silhouette inference for parts without complete artwork.
+
 Choose the mode that fits the request:
 
 1. **Programmatic Scene / DSL (default)** — Build every pixel deterministically on `IndexedCanvas` (`u8` palette indices) using `dotforge-core` or `dotforge render scenes/<name>.json`.

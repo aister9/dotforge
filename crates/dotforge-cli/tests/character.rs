@@ -14,6 +14,66 @@ fn cli() -> Command {
 }
 
 #[test]
+fn native_master_composes_and_recovers_a_fully_hidden_part() {
+    use dotforge_core::{export::save_indexed_png, IndexedCanvas, Palette, Rgba8};
+    let out = std::env::temp_dir().join(format!("dotforge-masters-{}", std::process::id()));
+    fs::create_dir_all(&out).unwrap();
+    let pal = Palette::new(
+        "master",
+        vec![
+            Rgba8::TRANSPARENT,
+            Rgba8::rgb(255, 0, 0),
+            Rgba8::rgb(0, 0, 255),
+        ],
+        3,
+        Some(0),
+    )
+    .unwrap();
+    let mut c = IndexedCanvas::new(12, 12, pal, 0).unwrap();
+    for x in 3..7 {
+        for y in 3..7 {
+            c.set_pixel(x, y, 1);
+        }
+    }
+    save_indexed_png(&c, out.join("rear.png")).unwrap();
+    for x in 2..9 {
+        for y in 2..9 {
+            c.set_pixel(x, y, 2);
+        }
+    }
+    save_indexed_png(&c, out.join("front.png")).unwrap();
+    let mut recipe = json!({"palette":["#ff0000","#0000ff"],"parts":[
+        {"name":"rear","master":{"source":"rear.png"}},
+        {"name":"front","master":{"source":"front.png"}}]});
+    let run = |r: &Value| {
+        fs::write(out.join("r.json"), r.to_string()).unwrap();
+        cli()
+            .current_dir(&out)
+            .args(["character", "layers", "r.json", "--out-dir", "test"])
+            .output()
+            .unwrap()
+    };
+    let result = run(&recipe);
+    assert!(result.status.success(), "{result:?}");
+    let report = || {
+        serde_json::from_slice::<Value>(&fs::read(out.join("test/silhouettes.json")).unwrap())
+            .unwrap()
+    };
+    assert_eq!(report()["rear"]["master"]["copied"], 16);
+    assert_eq!(
+        report()["rear"]["master"]["after"]["contour_match_pct"],
+        100.
+    );
+    recipe["source"] = json!("front.png");
+    recipe["parts"][0]["master"]["check_only"] = json!(true);
+    assert!(!run(&recipe).status.success());
+    assert_eq!(report()["rear"]["master"]["after"]["area_loss_pct"], 100.);
+    recipe["palette"] = json!(["#0000ff"]);
+    assert!(String::from_utf8_lossy(&run(&recipe).stderr).contains("outside palette"));
+    fs::remove_dir_all(out).unwrap();
+}
+
+#[test]
 fn character_stdio_and_layer_roundtrip() {
     let out = std::env::temp_dir().join(format!("dotforge-character-{}", std::process::id()));
     let mut child = cli()

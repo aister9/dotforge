@@ -1,4 +1,4 @@
-# 한 장의 PNG에서 레이어 애니메이션까지
+# 파츠 원화 또는 전신 PNG에서 레이어 애니메이션까지
 
 저장소 루트에서 실행한다. 설치된 서버에 네 도구가 보이지 않으면 `cargo build --release --locked -p dotforge-cli --bin dotforge`로 다시 빌드하고 MCP 서버를 재시작한다.
 
@@ -9,7 +9,29 @@ dotforge character animate scenes/characters/mio.json --out-dir output/mio
 
 [루루](../scenes/characters/lulu.json)는 귀와 리본의 지연 동작과 눈 깜빡임을, [미오](../scenes/characters/mio.json)는 지팡이의 앞뒤 전환과 월아파를 보여 준다. 두 예제는 저장소의 쇼케이스 PNG를 재료로 새로 구성했다. 기존 쇼케이스 GIF와 동작이 다르다.
 
-[설의 비교 실험](showcase/seol.md)은 공개된 기준 PNG로 노멀맵과 파츠 간 그림자를 비교한다. [설 레시피](../scenes/characters/seol.json)의 두 클립은 같은 동작을 사용한다.
+## 완전한 파츠 원화로 시작하기
+
+새 리그는 먼저 꼬리의 뿌리, 망토 안쪽, 머리카락 뒤의 몸통까지 각각 그린다. 모든 파츠는 같은 원점과 크기(각 변 최대 512)의 1× PNG로 저장한다. 알파는 0 또는 255만 사용하고 가려진 무늬 색도 공통 팔레트에 넣는다. 경로는 MCP 작업 폴더 기준이다.
+
+```json
+{
+  "palette": ["#171936", "#cb452a", "#ffb856", "#24bfba"],
+  "parts": [
+    {"name":"tail", "master":{"source":"parts/tail.png","max_area_loss_pct":0,"min_contour_match_pct":100}},
+    {"name":"body", "master":{"source":"parts/body.png"}}
+  ]
+}
+```
+
+최상위 `source`가 없으면 모든 일반 파츠에 `master.source`가 필요하다. extract는 뒤에서 앞으로 합성한다. 이때 size, cell, padding, chroma를 생략한다. effect에는 원화를 넣지 않는다. 별도 전신 source를 유지할 때는 필요한 파츠에만 master를 붙일 수 있다. 이 경우에도 파츠 원화는 패딩을 포함한 최종 격자에 맞춘다.
+
+layers는 별도 마스크가 없으면 원본 알파로 파츠를 배정한다. 앞 파츠가 덮은 곳에서만 원본의 불투명 픽셀을 복사한다. 원본이 있으면 기하 추론보다 우선한다. 기준 포즈가 달라지면 실패한다. rig와 animate도 관절 보완과 조명 처리 전에 같은 검사를 반복한다. `before_*.png`, `restored_*.png`, `part_*.png`와 `silhouettes.json`을 확인한다.
+
+각 파츠의 `master.before`와 `after`는 정지 상태에서 원본과 비교한다. 면적 손실률은 원본 불투명 픽셀 중 빠진 비율이다. 초과 픽셀은 extra로 따로 세며 손실을 상쇄하지 않는다. 외곽선 일치율은 상하좌우 중 투명 또는 캔버스 밖과 접하는 픽셀 집합의 교집합을 합집합으로 나눈 백분율이다. 구멍 경계도 포함한다. recolored는 공통 영역의 팔레트 인덱스 차이이며 별도 진단값이다. 기본 허용치는 손실 0%, 일치 100%다. 범위는 0~100이다.
+
+기존 방식과 비교할 때 전신 source와 기존 마스크를 유지하고 `master.check_only: true`로 지정하면 원본이 복원이나 배정에 개입하지 않는다. 이때 silhouette.restore를 켜면 추론 결과를 측정한다. 차이가 있는 결과도 렌더링하려면 비교용 레시피에서만 최대 손실 100과 최소 일치 0을 지정한다. 완성본은 엄격한 기본값으로 재검사한다. 원본 없는 파츠에는 일치율이 제공되지 않는다. 회전 중에는 audit.json의 isolated_detached와 silhouette_visible 및 실제 프레임을 함께 확인한다.
+
+[폭풍검사 예제](../scenes/characters/storm.json)와 [세 방식의 비교 결과](showcase/storm.md)에서 다섯 파츠의 합성 및 복원 과정을 확인할 수 있다.
 
 ## 에이전트가 하는 일
 

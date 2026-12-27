@@ -35,7 +35,7 @@ enum Padding {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Recipe {
-    source: PathBuf,
+    source: Option<PathBuf>,
     #[serde(default)]
     layer_first: bool,
     #[serde(default)]
@@ -62,8 +62,19 @@ struct Recipe {
 }
 #[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
+struct Master {
+    source: PathBuf,
+    #[serde(default)]
+    check_only: bool,
+    max_area_loss_pct: Option<f64>,
+    min_contour_match_pct: Option<f64>,
+}
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
 struct Part {
     name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    master: Option<Master>,
     #[serde(default)]
     source_polygons: Vec<Vec<XY>>,
     joint: Option<Joint>,
@@ -151,8 +162,42 @@ fn edit(c: &mut Canvas, patch: &[[i32; 3]]) -> Result<()> {
     Ok(())
 }
 type Owners = Vec<Option<usize>>;
-fn extract(r: &Recipe, limit: usize) -> Result<(Canvas, Owners)> {
-    let mut src = RgbaImage::load_png(&r.source)?;
+fn extract(r: &Recipe, limit: usize, masters: &[Option<RgbaImage>]) -> Result<(Canvas, Owners)> {
+    let mut src = if let Some(path) = &r.source {
+        RgbaImage::load_png(path)?
+    } else {
+        if r.size.is_some()
+            || r.cell.is_some()
+            || r.padding.is_some()
+            || r.chroma.is_some()
+            || r.palette.is_empty()
+        {
+            return Err("master composition requires explicit palette and native grid without size, cell, padding or chroma".into());
+        }
+        let first = masters
+            .iter()
+            .flatten()
+            .next()
+            .ok_or("expected source or complete part masters")?;
+        let mut img = RgbaImage::new(first.width, first.height, Rgba8::TRANSPARENT);
+        for (p, m) in r.parts.iter().zip(masters) {
+            if p.effect {
+                continue;
+            }
+            let layer = m
+                .as_ref()
+                .ok_or("every actor needs a master without source")?;
+            if layer.width != img.width || layer.height != img.height {
+                return Err("master dimensions differ".into());
+            }
+            for (dst, &k) in img.pixels.iter_mut().zip(&layer.pixels) {
+                if k.a != 0 {
+                    *dst = k;
+                }
+            }
+        }
+        img
+    };
     let [w, h] = match (r.size, r.cell) {
         (Some(_), Some(_)) | (_, Some(0)) => {
             return Err("use size or a positive cell, not both".into())
@@ -353,7 +398,12 @@ fn extract(r: &Recipe, limit: usize) -> Result<(Canvas, Owners)> {
     Ok((c, owners))
 }
 
-fn split(base: &Canvas, parts: &[Part], sampled: Owners) -> Result<Vec<Canvas>> {
+fn split(
+    base: &Canvas,
+    parts: &[Part],
+    sampled: Owners,
+    masters: &[Option<Canvas>],
+) -> Result<Vec<Canvas>> {
     let (w, h) = (base.width(), base.height());
     if !(1..=32).contains(&parts.len()) {
         return Err("expected 1..32 parts".into());
@@ -389,7 +439,11 @@ fn split(base: &Canvas, parts: &[Part], sampled: Owners) -> Result<Vec<Canvas>> 
             return Err(format!("invalid color selector in {}", p.name));
         }
         let mut mask = blank(base, w, h)?;
-        let all = p.source_polygons.is_empty() && p.rects.is_empty() && p.polygons.is_empty();
+        let mut all = p.source_polygons.is_empty() && p.rects.is_empty() && p.polygons.is_empty();
+        if all && p.master.as_ref().is_some_and(|m| !m.check_only) {
+            mask = masters[i].as_ref().unwrap().clone();
+            all = false;
+        }
         for &[x, y, a, b] in &p.rects {
             if a <= 0
                 || b <= 0
@@ -436,7 +490,7 @@ fn split(base: &Canvas, parts: &[Part], sampled: Owners) -> Result<Vec<Canvas>> 
         layers[i].set_pixel((n % w as usize) as i32, (n / w as usize) as i32, k);
     }
     for (p, c) in parts.iter().zip(&layers) {
-        if !p.effect && c.pixels().iter().all(|&k| k == 0) {
+        if !p.effect && p.master.is_none() && c.pixels().iter().all(|&k| k == 0) {
             return Err(format!("empty layer {}", p.name));
         }
     }
@@ -767,7 +821,7 @@ impl<'a> Rig<'a> {
             // Inspect isolated layers before joint backing can hide a split.
             let mut isolated = BTreeMap::new();
             for (i, p) in self.parts.iter().enumerate() {
-                if p.silhouette.is_some() {
+                if p.silhouette.is_some() || p.master.is_some() {
                     isolated.insert(&p.name, cutout::detached(&rendered[i]));
                 }
             }
@@ -965,7 +1019,66 @@ pub fn run(stage: Stage, input: &Path, out: &Path) -> Result<()> {
     if !(2..=256).contains(&limit) {
         return Err("max_colors must be 2..256".into());
     }
-    let (base, mut owners) = extract(&r, limit)?;
+    if r.parts.len() > 32 {
+        return Err("too many parts".into());
+    }
+    let raw = r
+        .parts
+        .iter()
+        .map(|p| {
+            p.master
+                .as_ref()
+                .map(|m| {
+                    if p.effect {
+                        return Err("effect cannot have a master".to_string());
+                    }
+                    let img = RgbaImage::load_png(&m.source)?;
+                    if img.width > 512
+                        || img.height > 512
+                        || !img.pixels.iter().any(|k| k.a == 255)
+                        || img.pixels.iter().any(|k| k.a != 0 && k.a != 255)
+                    {
+                        return Err(format!(
+                            "{} master needs nonempty binary alpha and native size <=512",
+                            p.name
+                        ));
+                    }
+                    Ok(img)
+                })
+                .transpose()
+        })
+        .collect::<Result<Vec<_>>>()?;
+    let (base, mut owners) = extract(&r, limit, &raw)?;
+    let masters = raw
+        .iter()
+        .zip(&r.parts)
+        .map(|(image, p)| {
+            image
+                .as_ref()
+                .map(|img| {
+                    if (img.width, img.height) != (base.width(), base.height()) {
+                        return Err(format!(
+                            "{} master must match padded base dimensions",
+                            p.name
+                        ));
+                    }
+                    let mut c = blank(&base, img.width, img.height)?;
+                    for (v, &k) in c.pixels_mut().iter_mut().zip(&img.pixels) {
+                        if k.a != 0 {
+                            *v = base
+                                .palette()
+                                .colors()
+                                .iter()
+                                .position(|&a| a == k)
+                                .ok_or_else(|| format!("{} master color outside palette", p.name))?
+                                as u8;
+                        }
+                    }
+                    Ok(c)
+                })
+                .transpose()
+        })
+        .collect::<Result<Vec<_>>>()?;
     if r.island_limit > 64 || (!r.layer_first && r.island_limit > 0) {
         return Err("island_limit requires layer_first and must be <=64".into());
     }
@@ -983,7 +1096,7 @@ pub fn run(stage: Stage, input: &Path, out: &Path) -> Result<()> {
     summary["reassigned"] = json!(repaired);
     write(out.join("extract.json"), &summary)?;
     if stage != Stage::Extract {
-        let mut parts = split(&base, &r.parts, owners)?;
+        let mut parts = split(&base, &r.parts, owners, &masters)?;
         let mut snapped = BTreeMap::new();
         for (i, p) in r.parts.iter().enumerate() {
             if let Some(opt) = &p.silhouette {
@@ -1002,12 +1115,27 @@ pub fn run(stage: Stage, input: &Path, out: &Path) -> Result<()> {
             let defaults = cutout::silhouette::Silhouette::default();
             let opt = p.silhouette.as_ref().unwrap_or(&defaults);
             let mut delta = c.clone();
-            let mut report = cutout::silhouette::complete(c, &front, opt)?;
+            let mut report = if let (Some(m), Some(reference)) = (&p.master, &masters[id]) {
+                cutout::silhouette::complete_from_master(
+                    c,
+                    &front,
+                    opt,
+                    reference,
+                    m.check_only,
+                    m.max_area_loss_pct.unwrap_or(0.),
+                    m.min_contour_match_pct.unwrap_or(100.),
+                )?
+            } else {
+                cutout::silhouette::complete(c, &front, opt)?
+            };
+            if c.pixels().iter().all(|&k| k == 0) {
+                report.passed = false;
+            }
             report.snapped = snapped.get(&p.name).copied().unwrap_or(0);
-            if opt.restore {
+            if opt.restore || p.master.is_some() {
                 save(&delta, out.join(format!("before_{}.png", p.name)))?;
                 for (n, k) in delta.pixels_mut().iter_mut().enumerate() {
-                    *k = if *k == 0 && front[n] {
+                    *k = if *k != c.pixels()[n] && front[n] {
                         c.pixels()[n]
                     } else {
                         0
