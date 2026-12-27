@@ -1727,7 +1727,7 @@ output,b.mono{{font:700 13px monospace;color:#ffd080}}
   <header>
     <div>
       <small>DOTFORGE / NEO GEO 15+1 COLORS</small>
-      <h1>SNK 스타일 픽셀 이펙트 학습실</h1>
+      <h1>SNK 스타일 픽셀 이펙트 구현 예제</h1>
     </div>
     <div class="tabs" id="tabs"></div>
   </header>

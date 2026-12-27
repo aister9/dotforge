@@ -1,5 +1,7 @@
 # 화산 매화검 · 발검 일도양단 (Modern × Retro64 × SNK 융합)
 
+> **제작 방식** · 에이전트로 연출 기법을 분석해 코드로 구현했습니다. dotforge 팀은 참고 자료를 AI 모델 훈련이나 미세조정에 사용하지 않았습니다. [자세한 설명](reference-use.md)
+
 SNK 네오지오(16색), 고전 64색(Retro64), 최신 모던 인디(Blade Chimera · Animal Well · Katana Zero)의 강점만 하나로 결합해 만든 **64색 고정 · `1×` 정수 격자** 시네마틱 검술 VFX입니다.
 
 - 구현 코드: [plum_iaijutsu.rs](../crates/dotforge-cli/examples/plum_iaijutsu.rs)

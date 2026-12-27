@@ -1,6 +1,8 @@
 # 소림 무학: 여래신장(如來神掌) & 소림오권(少林五拳)
 
-지금까지 학습·검증한 **SNK(네오지오) + Retro 64색 + Modern 인디** 모든 기법을 한 무대에 집약한 64색 고정(`1×` 정수 격자) 오리지널 무협 VFX 모음입니다.
+> **제작 방식** · 에이전트로 연출 기법을 분석해 코드로 구현했습니다. dotforge 팀은 참고 자료를 AI 모델 훈련이나 미세조정에 사용하지 않았습니다. [자세한 설명](reference-use.md)
+
+지금까지 분석하고 구현한 **SNK(네오지오) + Retro 64색 + Modern 인디** 모든 기법을 한 무대에 집약한 64색 고정(`1×` 정수 격자) 오리지널 무협 VFX 모음입니다.
 
 - 구현 코드: [shaolin_arts.rs](../crates/dotforge-cli/examples/shaolin_arts.rs)
 - 오프라인 인터랙티브 뷰어 (6종 탭 + 오권 70f 릴 + 3팔레트 동시 비교): `output/shaolin_arts/index.html`

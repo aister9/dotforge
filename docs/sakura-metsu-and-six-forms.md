@@ -1,11 +1,13 @@
 # 벚꽃 멸(滅)·참(斬) & 매화검법 6식 픽셀 리빌드
 
-기존 영상 레퍼런스(`Sakura_Metsu_Shards.mp4`, `Plum_6_Forms.mp4`)의 흐릿한 블러/빈 검은 배경을 벗겨 내고, [화산 매화검 · 발검 일도양단](plum-iaijutsu.md)에서 검증된 **SNK × Retro64 × Modern 융합 문법**(64색 고정, `1×` 정수 격자, 무 알파 블렌딩)으로 전면 재구축한 결과물입니다.
+> **제작 방식** · 에이전트로 연출 기법을 분석해 코드로 구현했습니다. dotforge 팀은 참고 자료를 AI 모델 훈련이나 미세조정에 사용하지 않았습니다. [자세한 설명](reference-use.md)
+
+에이전트로 참고 영상(`Sakura_Metsu_Shards.mp4`, `Plum_6_Forms.mp4`)의 화면 구성과 동작 타이밍을 분석했습니다. [화산 매화검 · 발검 일도양단](plum-iaijutsu.md)에서 검증된 **SNK × Retro64 × Modern 융합 문법**(64색 고정, `1×` 정수 격자, 무 알파 블렌딩)으로 새 장면을 코드로 그렸습니다.
 
 ## 1. 사쿠라 멸(滅) · 참(斬) 공간 파편 베기 (`sakura_metsu`)
 - 코드: [sakura_metsu.rs](../crates/dotforge-cli/examples/sakura_metsu.rs)
 - 뷰어: `output/sakura_metsu/index.html`
-- 4× 주요 컷: [파편 베기]( ../output/sakura_metsu/sakura_shards_4x.png) · `output/sakura_metsu/sakura_tree_4x.png` · `output/sakura_metsu/sakura_metsu_kanji_4x.png`
+- 4× 주요 컷: 파편 베기 `output/sakura_metsu/sakura_shards_4x.png` · `output/sakura_metsu/sakura_tree_4x.png` · `output/sakura_metsu/sakura_metsu_kanji_4x.png`
 - 쇼케이스 GIF: [홍매](showcase/sakura_metsu_crimson.gif) · [설매](showcase/sakura_metsu_frost.gif) · [흑야금매](showcase/sakura_metsu_gold.gif)
 - 연출 핵심: 7연쇄 저지먼트 컷 + 이동된 어두운 공간 파편 패널 → 균열에서 피어나는 벚나무와 금빛 스파크 → **가중치 테이퍼 붓글씨 `滅`**(`氵+厂+一+火+戈`) + 크림슨 컷인 반전 → 방사형 색수차 + 대각 양단 + **`斬` 13×13 양각 낙관**.
 - 검증 (`max_colors = 64`): 시트 `45c` (`8-orphan 3.17%`, VFX `0.49%`), GIF `42f / 32c`, `delta_max = 32.7%`, `seam = 0.00×`, **PASS**.

@@ -7,6 +7,10 @@ description: Generate, animate, light, and validate strict-palette pixel art wit
 
 Use this skill whenever creating, editing, animating, lighting, or validating pixel art in the `dotforge` repository.
 
+## Style and VFX references
+
+When a work is named as a reference, describe its composition, palette, timing and layer order as adjustable design choices. Implement new shapes and motion in code. Document any source artwork used separately. This skill records instructions for agents. The dotforge team did not train or fine-tune models on the [style and VFX references](../../docs/reference-use.md).
+
 ## Rendering Modes
 
 Choose the mode that fits the request:

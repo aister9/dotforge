@@ -1,5 +1,7 @@
 # 신규 모션 VFX 4종 (다크 판타지 2종 × 파스텔 성광 2종, 64색 잠금)
 
+> **제작 방식** · 에이전트로 연출 기법을 분석해 코드로 구현했습니다. dotforge 팀은 참고 자료를 AI 모델 훈련이나 미세조정에 사용하지 않았습니다. [자세한 설명](reference-use.md)
+
 기존 [KR ARPG VFX 기본 4단계](kr-arpg-vfx.md)의 팔레트 스왑이 아닌, **완전히 새로운 캐릭터·실루엣·모션·카메라 타이밍**으로 제작한 `1×` 정수 격자 / 최대 64색 / 무 알파 블렌딩 시나리오 4종입니다.
 
 - 구현 코드: [kr_arpg_vfx_moods.rs](../crates/dotforge-cli/examples/kr_arpg_vfx_moods.rs)
