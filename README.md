@@ -32,6 +32,12 @@ python tools/setup_mcp.py codex
 - **다른 클라이언트**에서는 마지막 줄을 `python tools/setup_mcp.py json`으로 바꾸세요. 출력된 `dotforge` 항목만 기존 `mcpServers`에 추가합니다. [Claude Code, Gemini CLI 및 수동 등록](docs/install-mcp.md)
 - **검사만** 하려면 `python tools/setup_mcp.py check`를 실행하세요. OS에 따라 `python3` 또는 `py -3`를 사용하세요.
 
+### 권장 에이전트 모델
+
+원화와 렌더링 결과를 비교하면서 리깅 코드까지 수정하려면, 사용 환경에서 선택할 수 있는 최신 모델을 권장합니다. 프로젝트 추천 예시는 [GPT-6.3 Astra](https://openai.com/index/introducing-gpt-6-3-astra/), [Claude Opus 5.6](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6), [Gemini Helium](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/)입니다.
+
+특정 모델은 필수가 아닙니다. 에이전트에서 이미지 확인, 파일 편집, 로컬 명령 실행을 지원하는지 확인하세요. 원화부터 만들려면 이미지 생성 도구도 연결해야 합니다.
+
 ## 산출물 쇼케이스
 
 ### 한 장의 원화에서 움직이는 캐릭터까지
@@ -40,6 +46,24 @@ python tools/setup_mcp.py codex
 | :---: | :---: |
 | ![미오가 초승달 지팡이를 휘둘러 월아파를 발사하는 모습](docs/showcase/mio_moonwave.gif) | ![루루가 편지를 들고 귀를 움직이며 눈을 깜빡이는 모습](docs/showcase/lulu_idle.gif) |
 | [기준 포즈 PNG](docs/showcase/mio.png) · 208×104 · 40프레임 · 20fps | [기준 포즈 PNG](docs/showcase/lulu.png) · 96×96 · 16프레임 · 12.5fps |
+
+### 에이전트에 몇 줄을 입력했나요?
+
+**루루는 미오를 만든 대화에서 아래 한 줄로 시작했습니다.**
+
+> 미오 캐릭터는 진짜 이쁜거같은데, 이 캐릭터 만든 방식을 새로운 스킬로 하나 묶어주고, 그 스킬을 이용해서 토끼 수인도 하나 만들어줘.
+
+미오의 첫 요청은 원화부터 리깅과 스킬 애니메이션까지 만들고, 앞뒤 레이어를 분리해 달라는 두 문단이었습니다. 에이전트가 외형과 소품을 구체화해 이미지 생성 도구에 전달했습니다. 월아파의 잔상과 원근감은 이후 피드백을 거쳐 다듬었습니다.
+
+**[미오·루루의 실제 요청과 원화 생성 프롬프트 전문](docs/character-prompts.md)** · [새 대화용 예시 두 가지](docs/character-prompts.md#새-대화에서-바로-써-보기)
+
+새 대화에서는 저장소를 열고 아래처럼 요청해 보세요.
+
+```text
+skills/mio-pixel-character/SKILL.md를 읽고 토끼 수인 우편배달부를 만들어줘. 귀가 움직이는 대기 GIF와 투명 PNG도 줘.
+```
+
+### 원화에서 도트와 리깅으로
 
 두 캐릭터는 각각 생성형 이미지 도구로 만든 원화 한 장에서 시작했습니다. 셀 안쪽의 3×3 표본을 팔레트 인덱스로 바꿔 가장 많이 나온 색을 고르고, 눈과 작은 장식을 1배율에서 다듬었습니다. 투명색을 포함해 40색으로 고정한 뒤 파츠를 분리했습니다.
 
