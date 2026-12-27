@@ -72,7 +72,7 @@ dotforge character animate scenes/characters/lulu.json --out-dir output/lulu
 
 ## 산출물 쇼케이스
 
-[미오와 루루](#한-장의-원화에서-움직이는-캐릭터까지) · [유라](#유라--같은-mcp-도구로-다른-그림체-살리기) · [설](#설--빙결의-종소리) · [별길잡이와 실제 프롬프트](#별길잡이--github-주소와-두-줄의-프롬프트)
+[미오와 루루](#한-장의-원화에서-움직이는-캐릭터까지) · [유라](#유라--같은-mcp-도구로-다른-그림체-살리기) · [설](#설--빙결의-종소리) · [아스터](#아스터--블라인드-테스트와-꼬리-복원) · [별길잡이와 실제 프롬프트](#별길잡이--github-주소와-두-줄의-프롬프트)
 
 ### 한 장의 원화에서 움직이는 캐릭터까지
 
@@ -113,6 +113,28 @@ dotforge character animate scenes/characters/lulu.json --out-dir output/lulu
 재질별 기본색·그림자·하이라이트를 분리한 뒤 간이 노멀맵으로 명암 경계를 바꿉니다. 팔은 몸통에, 몸통은 꼬리에 그림자를 드리웁니다. 접촉 음영(AO)은 두 파츠의 윤곽이 가까워질수록 짙어집니다.
 
 [관절 10배 확대 · 노멀맵 · 그림자 비교와 측정 기준](docs/showcase/seol.md) · [공개 PNG로 실행하는 130° 팔 회전 레시피](scenes/characters/seol.json)
+
+### 아스터 · 블라인드 테스트와 꼬리 복원
+
+이전 대화를 물려받지 않은 새 에이전트가 공개 저장소를 복제하고 MCP를 연결해 다람쥐 별종술사 아스터의 원화와 유성우를 만들었습니다. 아래는 처음 전달한 요청 전문입니다. 도중에 원화를 누가 만들지 묻는 질문에 에이전트가 직접 만들라고 한 번 확인했습니다.
+
+```text
+https://github.com/aister9/dotforge
+빈 폴더에 이 공개 저장소만 새로 설치하고 MCP를 연결해, 오리지널 다람쥐 수인 별종술사가 몸 앞에서 별종을 휘둘러 유성우를 부르는 픽셀 아트 스킬 애니메이션을 원화부터 만들어줘.
+기존 로컬 프로젝트와 작업물은 참고하지 말고 B+C 리깅, 노멀맵, 투영 그림자와 AO를 적용해 줘. 결과 GIF와 재현용 레시피, MCP 실행 기록도 남겨줘.
+```
+
+| 블라인드 테스트 결과 | 후속 실험 · 전체 실루엣 자동 복원 |
+| :---: | :---: |
+| ![아스터가 별종을 휘둘러 유성우를 부르는 원래 동작](docs/showcase/aster_blind.gif) | ![같은 동작에서 머리 뒤의 꼬리 윤곽을 복원한 결과](docs/showcase/aster_auto.gif) |
+
+**관절 검사에서 빈틈이 0개여도 꼬리는 잘릴 수 있습니다.** 꼬리가 왼쪽으로 기울 때 귀와 소매 뒤에 숨었던 빈 영역이 드러났습니다. 같은 원화와 동작으로 수작업 복원과 엔진의 자동 복원을 비교했습니다.
+
+![왼쪽부터 원래 꼬리, 수작업으로 복원한 꼬리, 자동으로 복원한 꼬리](docs/showcase/aster_tail.gif)
+
+수작업본과 겹치는 꼬리 실루엣의 비율(IoU)은 77.3%에서 95.8%로 높아졌습니다. 기존 면적을 제외하고 새로 채운 부분끼리만 비교하면 83.2%입니다.
+
+[세 버전 동시 재생과 검증 기록](docs/showcase/aster.md) · [실행용 레시피](scenes/characters/aster.json) · [기준 PNG](docs/showcase/aster.png)
 
 ### 별길잡이 · GitHub 주소와 두 줄의 프롬프트
 
@@ -159,7 +181,7 @@ skills/mio-pixel-character/SKILL.md를 읽고 토끼 수인 우편배달부를 �
 
 [캐릭터 제작 스킬](skills/mio-pixel-character/SKILL.md) · [팔레트와 리깅 설계](skills/mio-pixel-character/references/method.md) · [루루 구현 참고 코드](skills/mio-pixel-character/references/lulu.rs)
 
-쇼케이스에는 원본 생성 이미지와 작업용 시트를 포함하지 않습니다. 유라와 별길잡이는 완성된 PNG와 GIF만 제공합니다. 직접 실행해 볼 수 있는 레시피는 [루루의 대기 동작](scenes/characters/lulu.json)과 [미오의 월아파](scenes/characters/mio.json), [설의 팔 회전과 그림자](scenes/characters/seol.json)입니다.
+쇼케이스에는 원본 생성 이미지와 작업용 시트를 포함하지 않습니다. 유라와 별길잡이는 완성된 PNG와 GIF만 제공합니다. 직접 실행해 볼 수 있는 레시피는 [루루의 대기 동작](scenes/characters/lulu.json)과 [미오의 월아파](scenes/characters/mio.json), [설의 팔 회전과 그림자](scenes/characters/seol.json), [아스터의 유성우](scenes/characters/aster.json)입니다.
 
 다음 절부터는 원화 없이 코드와 JSON으로 그린 절차적 작업입니다.
 
