@@ -1,0 +1,149 @@
+{
+  "infer": {
+    "parts": {
+      "tail": {
+        "area_loss_pct": 30.895283772981614,
+        "contour_match_pct": 34.05172413793103,
+        "extra": 1,
+        "missing": 773,
+        "recolored": 213,
+        "copied": 0,
+        "added": 402,
+        "isolated": 0,
+        "visible_frames": 21
+      },
+      "cloak": {
+        "area_loss_pct": 27.066246056782333,
+        "contour_match_pct": 57.27699530516432,
+        "extra": 0,
+        "missing": 429,
+        "recolored": 28,
+        "copied": 0,
+        "added": 58,
+        "isolated": 0,
+        "visible_frames": 21
+      }
+    },
+    "stats": {
+      "detached": 4,
+      "gap_frames": 0,
+      "gaps": 0,
+      "relit": 0
+    },
+    "gif": {
+      "width": 576,
+      "height": 432,
+      "frame_count": 23,
+      "approx_fps": 14.285714,
+      "max_frame_colors": 25,
+      "max_colors_limit": 32,
+      "palette_ok": true,
+      "avg_frame_delta_pct": 13.577836,
+      "max_frame_delta_pct": 26.812065,
+      "loop_seam_delta_pct": 0.0,
+      "seam_smoothness_ratio": 0.0,
+      "warnings": [],
+      "passed": true
+    },
+    "changed": 6774,
+    "frames": 21,
+    "peak": 13
+  },
+  "hybrid": {
+    "parts": {
+      "tail": {
+        "area_loss_pct": 0.0,
+        "contour_match_pct": 98.85057471264368,
+        "extra": 1,
+        "missing": 0,
+        "recolored": 91,
+        "copied": 0,
+        "added": 164,
+        "isolated": 0,
+        "visible_frames": 21
+      },
+      "cloak": {
+        "area_loss_pct": 0.0,
+        "contour_match_pct": 100.0,
+        "extra": 0,
+        "missing": 0,
+        "recolored": 17,
+        "copied": 0,
+        "added": 40,
+        "isolated": 0,
+        "visible_frames": 18
+      }
+    },
+    "stats": {
+      "detached": 4,
+      "gap_frames": 0,
+      "gaps": 0,
+      "relit": 0
+    },
+    "gif": {
+      "width": 576,
+      "height": 432,
+      "frame_count": 23,
+      "approx_fps": 14.285714,
+      "max_frame_colors": 25,
+      "max_colors_limit": 32,
+      "palette_ok": true,
+      "avg_frame_delta_pct": 13.635377,
+      "max_frame_delta_pct": 26.98206,
+      "loop_seam_delta_pct": 0.0,
+      "seam_smoothness_ratio": 0.0,
+      "warnings": [],
+      "passed": true
+    },
+    "changed": 1565,
+    "frames": 21,
+    "peak": 3
+  },
+  "master": {
+    "parts": {
+      "tail": {
+        "area_loss_pct": 0.0,
+        "contour_match_pct": 100.0,
+        "extra": 0,
+        "missing": 0,
+        "recolored": 0,
+        "copied": 1174,
+        "added": 1174,
+        "isolated": 0,
+        "visible_frames": 21
+      },
+      "cloak": {
+        "area_loss_pct": 0.0,
+        "contour_match_pct": 100.0,
+        "extra": 0,
+        "missing": 0,
+        "recolored": 0,
+        "copied": 487,
+        "added": 487,
+        "isolated": 0,
+        "visible_frames": 19
+      }
+    },
+    "stats": {
+      "detached": 4,
+      "gap_frames": 0,
+      "gaps": 0,
+      "relit": 0
+    },
+    "gif": {
+      "width": 576,
+      "height": 432,
+      "frame_count": 23,
+      "approx_fps": 14.285714,
+      "max_frame_colors": 25,
+      "max_colors_limit": 32,
+      "palette_ok": true,
+      "avg_frame_delta_pct": 13.676314,
+      "max_frame_delta_pct": 27.133968,
+      "loop_seam_delta_pct": 0.0,
+      "seam_smoothness_ratio": 0.0,
+      "warnings": [],
+      "passed": true
+    }
+  }
+}

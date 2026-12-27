@@ -152,10 +152,10 @@ fn handle_request(
 }
 
 const CHARACTER_STAGES: [(&str, &str); 4] = [
-    ("extract", "Snap a source PNG with shared palette and optional layer_first sampling. Recipe needs source; optional size, padding, palette, max_colors, chroma, edits."),
-    ("layers", "Split with source_polygons or native masks. Check isolated parts in silhouettes.json, optionally complete occluded contours with silhouette.restore and verify the rest pose."),
-    ("rig", "Validate pivots, parents and protected parts. Complete silhouettes before joint underpaint from local colors or patch crops."),
-    ("animate", "Render indexed clips with optional silhouette recovery, isolated part checks, lighting and joint diagnostics, sheets and GIF."),
+    ("extract", "Compose complete native parts back to front with parts[].master.source PNG and explicit palette, or snap a source PNG with optional layer_first sampling."),
+    ("layers", "Recover hidden pixels from parts[].master.source or infer with silhouette.restore. Inspect silhouettes.json master.before/after, max_area_loss_pct and min_contour_match_pct (defaults 0 and 100)."),
+    ("rig", "Validate pivots, parents and protected parts. Restore and check part masters before joint underpaint from local colors or patch crops."),
+    ("animate", "Render indexed clips after master fidelity checks, with isolated part checks, lighting, joint diagnostics, sheets and GIF."),
 ];
 
 fn tool_definitions() -> Value {

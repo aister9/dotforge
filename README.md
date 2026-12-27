@@ -72,7 +72,7 @@ dotforge character animate scenes/characters/lulu.json --out-dir output/lulu
 
 ## 산출물 쇼케이스
 
-[미오와 루루](#한-장의-원화에서-움직이는-캐릭터까지) · [유라](#유라--같은-mcp-도구로-다른-그림체-살리기) · [설](#설--빙결의-종소리) · [아스터](#아스터--블라인드-테스트와-꼬리-복원) · [별길잡이와 실제 프롬프트](#별길잡이--github-주소와-두-줄의-프롬프트)
+[미오와 루루](#한-장의-원화에서-움직이는-캐릭터까지) · [유라](#유라--같은-mcp-도구로-다른-그림체-살리기) · [설](#설--빙결의-종소리) · [아스터](#아스터--블라인드-테스트와-꼬리-복원) · [폭풍검사](#레서판다-폭풍검사--가려진-줄무늬-복원) · [별길잡이와 실제 프롬프트](#별길잡이--github-주소와-두-줄의-프롬프트)
 
 ### 한 장의 원화에서 움직이는 캐릭터까지
 
@@ -136,6 +136,18 @@ https://github.com/aister9/dotforge
 
 [세 버전 동시 재생과 검증 기록](docs/showcase/aster.md) · [실행용 레시피](scenes/characters/aster.json) · [기준 PNG](docs/showcase/aster.png)
 
+### 레서판다 폭풍검사 · 가려진 줄무늬 복원
+
+이전 대화를 모르는 새 에이전트에게 GitHub 주소와 두 줄의 요청을 전달했습니다. 에이전트는 같은 PC의 빈 폴더에 공개 저장소를 복제하고 stdio MCP를 연결했습니다. Python으로 꼬리와 망토를 포함한 다섯 파츠를 직접 그린 뒤, 가려진 무늬를 일부 미리 채우고 나머지는 엔진이 추론하도록 했습니다.
+
+| 블라인드 테스트 · 사전 보완과 추론 | 후속 실험 · 원본 파츠 복원 |
+|---|---|
+| ![블라인드 테스트에서 만든 폭풍검사의 번개 공격](docs/showcase/storm/hybrid.gif) | ![같은 검격에서 꼬리와 망토를 원본 파츠로 복원한 모습](docs/showcase/storm/master.gif) |
+
+두 GIF는 같은 23프레임 동작입니다. **면적 손실이 0%여도 줄무늬 색이 달라질 수 있습니다.** 블라인드 결과에서 원본과 색이 다른 픽셀은 꼬리 91개, 망토 17개였습니다. 새 방식은 합성 전 PNG에서 가려진 픽셀을 복사해 두 파츠 모두 외곽선 일치율 100%, 색 불일치 0개를 기록했습니다.
+
+[실제 프롬프트와 세 방식 비교](docs/showcase/storm.md) · [파츠 원화로 실행하기](scenes/characters/storm.json) · [면적과 외곽선 검사 설정](docs/character-tools.md#완전한-파츠-원화로-시작하기)
+
 ### 별길잡이 · GitHub 주소와 두 줄의 프롬프트
 
 **이전 대화 내용을 전혀 전달받지 않은 새 에이전트가 MCP 설치부터 원화 생성, 대기 모션과 스킬 애니메이션 제작까지 마쳤습니다.** 아래가 에이전트에게 보낸 요청 전문입니다. 제작 도중 추가 지시나 피드백은 없었습니다.
@@ -181,7 +193,7 @@ skills/mio-pixel-character/SKILL.md를 읽고 토끼 수인 우편배달부를 �
 
 [캐릭터 제작 스킬](skills/mio-pixel-character/SKILL.md) · [팔레트와 리깅 설계](skills/mio-pixel-character/references/method.md) · [루루 구현 참고 코드](skills/mio-pixel-character/references/lulu.rs)
 
-쇼케이스에는 원본 생성 이미지와 작업용 시트를 포함하지 않습니다. 유라와 별길잡이는 완성된 PNG와 GIF만 제공합니다. 직접 실행해 볼 수 있는 레시피는 [루루의 대기 동작](scenes/characters/lulu.json)과 [미오의 월아파](scenes/characters/mio.json), [설의 팔 회전과 그림자](scenes/characters/seol.json), [아스터의 유성우](scenes/characters/aster.json)입니다.
+쇼케이스에는 고해상도 생성 이미지와 작업용 시트를 포함하지 않습니다. 폭풍검사는 합성 전의 1배율 픽셀 파츠를 제공합니다. 유라와 별길잡이는 완성된 PNG와 GIF만 제공합니다. 직접 실행해 볼 수 있는 레시피는 [루루의 대기 동작](scenes/characters/lulu.json)과 [미오의 월아파](scenes/characters/mio.json), [설의 팔 회전과 그림자](scenes/characters/seol.json), [아스터의 유성우](scenes/characters/aster.json), [폭풍검사의 번개 검격](scenes/characters/storm.json)입니다.
 
 다음 절부터는 원화 없이 코드와 JSON으로 그린 절차적 작업입니다.
 

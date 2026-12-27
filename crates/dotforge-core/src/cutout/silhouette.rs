@@ -37,6 +37,8 @@ pub struct Inspection {
 }
 #[derive(Serialize, Debug)]
 pub struct Report {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub master: Option<MasterAudit>,
     pub side: Side,
     pub before: Inspection,
     pub after: Inspection,
@@ -44,6 +46,112 @@ pub struct Report {
     pub snapped: usize,
     pub passed: bool,
 }
+#[derive(Debug, Serialize)]
+pub struct Fidelity {
+    pub missing: usize,
+    pub extra: usize,
+    pub recolored: usize,
+    pub area_loss_pct: f64,
+    pub contour_match_pct: f64,
+}
+
+#[derive(Debug, Serialize)]
+pub struct MasterAudit {
+    pub pixels: usize,
+    pub copied: usize,
+    pub before: Fidelity,
+    pub after: Fidelity,
+}
+
+/// Exact, native-grid boundary IoU. Canvas edges and boundaries of holes count.
+fn fidelity(src: &Canvas, reference: &Canvas, pixels: usize) -> Fidelity {
+    let w = src.width() as usize;
+    let len = src.pixels().len();
+    let edge = |c: &Canvas, i: usize| {
+        c.pixels()[i] != 0
+            && (i < w
+                || i + w >= len
+                || i % w == 0
+                || i % w == w - 1
+                || neighbors(i, w, len, false).any(|j| c.pixels()[j] == 0))
+    };
+    let (mut missing, mut extra, mut recolored, mut intersection, mut union) = (0, 0, 0, 0, 0);
+    for (i, (&a, &b)) in src.pixels().iter().zip(reference.pixels()).enumerate() {
+        missing += usize::from(a == 0 && b != 0);
+        extra += usize::from(a != 0 && b == 0);
+        recolored += usize::from(a != 0 && b != 0 && a != b);
+        let (x, y) = (edge(src, i), edge(reference, i));
+        intersection += usize::from(x && y);
+        union += usize::from(x || y);
+    }
+    Fidelity {
+        missing,
+        extra,
+        recolored,
+        area_loss_pct: 100.0 * missing as f64 / pixels as f64,
+        contour_match_pct: 100.0 * intersection as f64 / union as f64,
+    }
+}
+
+/// A reference replaces geometric inference unless explicitly used for measurement only.
+pub fn complete_from_master(
+    src: &mut Canvas,
+    front: &[bool],
+    opt: &Silhouette,
+    reference: &Canvas,
+    check_only: bool,
+    max_loss: f64,
+    min_match: f64,
+) -> Result<Report, String> {
+    if src.width() != reference.width()
+        || src.height() != reference.height()
+        || src.palette().colors() != reference.palette().colors()
+        || front.len() != src.pixels().len()
+        || !(0.0..=100.0).contains(&max_loss)
+        || !(0.0..=100.0).contains(&min_match)
+    {
+        return Err("master needs identical grid and palette, thresholds in 0..100".into());
+    }
+    let pixels = reference.pixels().iter().filter(|&&k| k != 0).count();
+    if pixels == 0 {
+        return Err("empty master".into());
+    }
+    let before = fidelity(src, reference, pixels);
+    let mut copied = 0;
+    let mut report = if check_only {
+        complete(src, front, opt)?
+    } else {
+        let audit = Silhouette {
+            side: opt.side,
+            max_detached: opt.max_detached,
+            max_holes: opt.max_holes,
+            max_unbacked: opt.max_unbacked,
+            ..Default::default()
+        };
+        let initial = complete(src, front, &audit)?;
+        for (i, k) in src.pixels_mut().iter_mut().enumerate() {
+            let color = reference.pixels()[i];
+            if front[i] && color != 0 && *k != color {
+                *k = color;
+                copied += 1;
+            }
+        }
+        let mut result = complete(src, front, &audit)?;
+        result.before = initial.before;
+        result.added = result.after.pixels - result.before.pixels;
+        result
+    };
+    let after = fidelity(src, reference, pixels);
+    report.passed &= after.area_loss_pct <= max_loss && after.contour_match_pct >= min_match;
+    report.master = Some(MasterAudit {
+        pixels,
+        copied,
+        before,
+        after,
+    });
+    Ok(report)
+}
+
 fn inspect(src: &Canvas, run: usize) -> Inspection {
     let w = src.width() as usize;
     let len = src.pixels().len();
@@ -260,6 +368,7 @@ pub fn complete(src: &mut Canvas, front: &[bool], opt: &Silhouette) -> Result<Re
         && opt.max_holes.is_none_or(|n| after.holes <= n)
         && opt.max_unbacked.is_none_or(|n| after.unbacked_run <= n);
     Ok(Report {
+        master: None,
         side: scan.side,
         added: after.pixels - before.pixels,
         snapped: 0,
@@ -418,6 +527,39 @@ mod tests {
             0,
         )
         .unwrap()
+    }
+    #[test]
+    fn master_counts_missing_even_when_an_extra_pixel_balances_area() {
+        let mut reference = canvas();
+        reference.set_pixel(0, 0, 1);
+        reference.set_pixel(1, 0, 2);
+        let mut layer = canvas();
+        layer.set_pixel(0, 0, 2);
+        layer.set_pixel(2, 0, 1);
+        let mut front = vec![false; 120];
+        let opt = Silhouette::default();
+        let r =
+            complete_from_master(&mut layer, &front, &opt, &reference, false, 0., 100.).unwrap();
+        assert!(!r.passed);
+        let m = r.master.unwrap().after;
+        assert_eq!((m.area_loss_pct, m.extra, m.recolored), (50., 1, 1));
+        assert!((m.contour_match_pct - 100. / 3.).abs() < 1e-9);
+        assert_eq!(layer.get_pixel(0, 0), Some(2));
+        front[1] = true;
+        layer.set_pixel(2, 0, 0);
+        assert!(
+            !complete_from_master(&mut layer, &front, &opt, &reference, true, 0., 100.)
+                .unwrap()
+                .passed
+        );
+        let r =
+            complete_from_master(&mut layer, &front, &opt, &reference, false, 0., 100.).unwrap();
+        assert!(r.passed);
+        assert_eq!(r.added, 1);
+        assert_eq!(layer.get_pixel(1, 0), Some(2));
+        assert!(
+            complete_from_master(&mut layer, &front, &opt, &reference, false, -1., 100.).is_err()
+        );
     }
     #[test]
     fn fills_only_occluded_pixels_in_four_directions() {
