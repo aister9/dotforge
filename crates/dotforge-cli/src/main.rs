@@ -1,3 +1,4 @@
+mod character;
 mod cycle;
 mod mcp;
 mod surfel_bake;
@@ -43,6 +44,14 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Commands {
+    /// Run a character JSON recipe up to a specified stage.
+    Character {
+        #[arg(value_enum)]
+        stage: character::Stage,
+        input: PathBuf,
+        #[arg(long)]
+        out_dir: PathBuf,
+    },
     /// Run a stdio MCP (Model Context Protocol) server for Claude, GPT/Codex, Antigravity, etc.
     Mcp {
         /// Optional default working directory for resolving relative scene/asset paths.
@@ -1155,6 +1164,7 @@ fn render_demo() -> Result<IndexedCanvas, String> {
 fn run() -> Result<(), String> {
     let cli = Cli::parse();
     match cli.command {
+        Commands::Character { stage, input, out_dir } => character::run(stage, &input, &out_dir),
         Commands::Mcp { cwd } => mcp::run_mcp_server(cwd.as_deref()),
         Commands::SurfelBake { input, out_dir } => {
             surfel_bake::run_surfel_bake(&input, out_dir.as_deref())

@@ -64,7 +64,7 @@ fn mcp_stdio_roundtrip_palettes_render_validate() {
     }));
     let list = recv();
     let tools = list["result"]["tools"].as_array().unwrap();
-    assert_eq!(tools.len(), 7);
+    assert_eq!(tools.len(), 11);
     assert!(tools.iter().any(|t| t["name"] == "dotforge_render"));
     assert!(tools.iter().any(|t| t["name"] == "dotforge_validate"));
 

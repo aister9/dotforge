@@ -123,6 +123,10 @@ args = ["mcp", "--cwd", "C:\\path\\to\\dotforge"]
 | `dotforge_validate` | 1× PNG 색상 수·고립 픽셀 검증 (JSON 반환) | `input`, `max_colors`, `cwd` |
 | `dotforge_validate_gif` | GIF 팔레트 잠금·델타·루프 검증 (JSON 반환) | `input`, `max_colors`, `cwd` |
 | `dotforge_voxel` | 6면 참조도 → VOX / GLB / `scene.json` 베이크 | `input`, `out_dir`, `python`, `cwd` |
+| `dotforge_character_extract` | [캐릭터 JSON](character-tools.md)에서 격자와 팔레트 복원 | `input`, `out_dir`, `cwd` |
+| `dotforge_character_layers` | 파츠 분리 및 재합성 검사 | `input`, `out_dir`, `cwd` |
+| `dotforge_character_rig` | 부모 관계와 피벗 검증 | `input`, `out_dir`, `cwd` |
+| `dotforge_character_animate` | 동작별 레이어 시트, GIF, 프레임 정보 출력 | `input`, `out_dir`, `cwd` |
 | `dotforge_surfel_bake` | 2D 원화(+깊이/노멀) → `SRF1` 서펠 & Godot 4 번들 | `input`, `out_dir`, `cwd` |
 
 > **검증 결과 처리**: `dotforge_validate`와 `dotforge_validate_gif`가 규칙 위반(`"passed": false`)을 발견하면, `isError: true`와 함께 전체 JSON 리포트를 텍스트로 반환하므로 에이전트가 원인을 읽고 바로 재수정할 수 있습니다.

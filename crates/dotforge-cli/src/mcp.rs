@@ -151,8 +151,15 @@ fn handle_request(
     }
 }
 
+const CHARACTER_STAGES: [(&str, &str); 4] = [
+    ("extract", "Snap a source PNG to an indexed sprite. Recipe needs source; optional size, padding, palette, max_colors, chroma, edits."),
+    ("layers", "Split the sprite with named parts (rects, polygons, colors, fill) and verify exact recomposition."),
+    ("rig", "Resolve character pivots and validate parent hierarchy, fixed and protected parts."),
+    ("animate", "Render character clips with keyframes and depth changes to layer sheets, GIF and a validated manifest."),
+];
+
 fn tool_definitions() -> Value {
-    json!([
+    let mut tools = json!([
         {
             "name": "dotforge_palettes",
             "description": "List built-in palette presets and their maximum color counts.",
@@ -255,7 +262,22 @@ fn tool_definitions() -> Value {
                 }
             }
         }
-    ])
+    ]);
+    for (stage, description) in CHARACTER_STAGES {
+        tools.as_array_mut().unwrap().push(json!({
+            "name": format!("dotforge_character_{stage}"),
+            "description": format!("{description} Use scenes/characters/lulu.json as a template. See docs/character-tools.md."),
+            "inputSchema": {
+                "type":"object","required":["input","out_dir"],"additionalProperties":false,
+                "properties":{
+                    "input":{"type":"string","description":"Character JSON recipe path. Relative paths resolve from cwd."},
+                    "out_dir":{"type":"string","description":"Dedicated output directory. Generated files are replaced."},
+                    "cwd":{"type":"string","description":"Working directory (defaults to server root)."}
+                }
+            }
+        }));
+    }
+    tools
 }
 
 fn req_str<'a>(args: &'a Value, key: &str) -> Result<&'a str, String> {
@@ -336,6 +358,18 @@ fn call_tool(
 
 fn build_cli_args(name: &str, args: &Value) -> Result<Option<Vec<String>>, String> {
     let mut cmd = Vec::new();
+    if let Some(stage) = name.strip_prefix("dotforge_character_") {
+        if !CHARACTER_STAGES.iter().any(|(key, _)| *key == stage) {
+            return Ok(None);
+        }
+        return Ok(Some(vec![
+            "character".into(),
+            stage.into(),
+            req_str(args, "input")?.into(),
+            "--out-dir".into(),
+            req_str(args, "out_dir")?.into(),
+        ]));
+    }
     match name {
         "dotforge_palettes" => {
             cmd.push("palettes".into());
