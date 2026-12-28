@@ -1,6 +1,6 @@
 # 레서판다 폭풍검사 · 망토 뒤에 숨은 줄무늬
 
-[README](../../README.md#레서판다-폭풍검사--가려진-줄무늬-복원) · [기준 포즈](storm/storm.png) · [검사 결과 JSON](storm/results.json)
+[쇼케이스](../gallery.md#레서판다-폭풍검사--가려진-줄무늬-복원) · [기준 포즈](storm/storm.png) · [검사 결과 JSON](storm/results.json)
 
 ## 블라인드 테스트
 
