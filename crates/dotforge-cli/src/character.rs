@@ -1,5 +1,5 @@
 //! A single declarative recipe, replayed up to the requested stage.
-use dotforge_core::cutout::{self, Joint, Light};
+use dotforge_core::cutout::{self, pose, Joint, Light};
 use dotforge_core::{
     anim::save_frames_gif,
     export::save_indexed_png as save,
@@ -16,6 +16,7 @@ use std::{
     path::{Path, PathBuf},
 };
 type Result<T> = std::result::Result<T, String>;
+type Probes = BTreeMap<(usize, String), BTreeMap<String, pose::detail::Sample>>;
 type XY = [i32; 2];
 #[derive(Clone, Copy, clap::ValueEnum, PartialEq)]
 pub enum Stage {
@@ -35,6 +36,7 @@ enum Padding {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Recipe {
+    pose_sheet: Option<pose::Sheet>,
     source: Option<PathBuf>,
     #[serde(default)]
     layer_first: bool,
@@ -72,6 +74,14 @@ struct Master {
 #[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Part {
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    detail_checks: BTreeMap<String, pose::detail::Check>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    identity: Option<String>,
+    #[serde(default)]
+    pose_rotate: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pose_follow: Option<String>,
     name: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     master: Option<Master>,
@@ -104,6 +114,11 @@ struct Part {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Clip {
+    auto_inbetweens: Option<pose::Inbetweens>,
+    #[serde(default)]
+    pose_keys: Vec<pose::Key>,
+    #[serde(default)]
+    effect_sheets: BTreeMap<String, PathBuf>,
     frames: usize,
     light: Option<Light>,
     #[serde(default)]
@@ -508,6 +523,157 @@ fn split(
     }
     Ok(layers)
 }
+fn poses(r: &Recipe, base: &Canvas, out: &Path, stage: Stage) -> Result<pose::Library> {
+    let Some(sheet) = &r.pose_sheet else {
+        return Ok(BTreeMap::new());
+    };
+    let names: Vec<_> = r
+        .parts
+        .iter()
+        .filter(|p| !p.effect)
+        .map(|p| p.name.as_str())
+        .collect();
+    if names.is_empty()
+        || r.parts
+            .iter()
+            .enumerate()
+            .any(|(i, p)| !valid_name(&p.name) || r.parts[..i].iter().any(|q| q.name == p.name))
+        || !sheet.poses.contains_key("rest")
+        || sheet.poses.len() > 64
+        || sheet.poses.len() * base.pixels().len() * names.len() > 64_000_000
+    {
+        return Err(
+            "pose_sheet requires unique actor names, rest, <=64 poses and <=64M layer pixels"
+                .into(),
+        );
+    }
+    if r.parts.iter().any(|p| {
+        !p.effect
+            && (p.fixed
+                || p.parent.is_some()
+                || p.joint.is_some()
+                || p.master.is_some()
+                || p.silhouette.is_some()
+                || !p.fill.is_empty()
+                || !p.rects.is_empty()
+                || !p.polygons.is_empty()
+                || !p.colors.is_empty()
+                || !p.source_polygons.is_empty())
+    }) {
+        return Err("pose_sheet uses absolute guides instead of rest masks, masters, fixed parts or parent joints".into());
+    }
+    for p in &r.parts {
+        if p.pose_follow
+            .as_ref()
+            .is_some_and(|n| p.effect || !names.contains(&n.as_str()) || n == &p.name)
+        {
+            return Err(format!("invalid pose_follow for {}", p.name));
+        }
+    }
+    let image = RgbaImage::load_png(&sheet.source)?;
+    let extra = sheet
+        .extra_source
+        .as_ref()
+        .map(RgbaImage::load_png)
+        .transpose()?;
+    if sheet.grid.contains(&0)
+        || image.width % sheet.grid[0] != 0
+        || image.height % sheet.grid[1] != 0
+    {
+        return Err("pose grid must divide the sheet exactly".into());
+    }
+    let mut lib = BTreeMap::new();
+    for (name, cell) in &sheet.poses {
+        if !valid_name(name) {
+            return Err("invalid pose name".into());
+        }
+        let c = match (name.as_str(), cell.cell) {
+            ("rest", None) => base.clone(),
+            ("rest", Some(_)) | (_, None) => return Err("only rest must omit cell".into()),
+            (_, Some(id)) => pose::sample(
+                base,
+                if cell.extra {
+                    extra.as_ref().ok_or("extra cell requires extra_source")?
+                } else {
+                    &image
+                },
+                sheet.grid,
+                id,
+                cell.width,
+                cell.offset,
+                r.alpha_threshold.unwrap_or(128),
+            )?,
+        };
+        let dir = out.join("poses").join(name);
+        fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+        save(&c, dir.join("pose.png"))?;
+        if stage == Stage::Extract {
+            continue;
+        }
+        let mut resolved = cell.clone();
+        pose::inherit(base, &c, &sheet.poses["rest"], &mut resolved)?;
+        let layers = pose::split(&c, &resolved, &names, sheet.overlap)
+            .map_err(|e| format!("{name}: {e}"))?;
+        for (key, layer) in &layers {
+            save(&layer.image, dir.join(format!("part_{key}.png")))?;
+        }
+        for (n, &k) in c.pixels().iter().enumerate() {
+            if names
+                .iter()
+                .rev()
+                .map(|id| layers[*id].image.pixels()[n])
+                .find(|&v| v != 0)
+                .unwrap_or(0)
+                != k
+            {
+                return Err(format!("pose {name} changed at {n}"));
+            }
+        }
+        lib.insert(name.clone(), layers);
+    }
+    Ok(lib)
+}
+fn check_poses(clip: &Clip, lib: &pose::Library, parts: &[Part]) -> Result<()> {
+    let keys = &clip.pose_keys;
+    for p in parts {
+        if let Some(id) = &p.identity {
+            if keys.is_empty()
+                || !lib.get(id).is_some_and(|m| m.contains_key(&p.name))
+                || !p.tones.is_empty()
+                || p.normal.is_some()
+                || clip.tracks.get(&p.name).is_some_and(|track| {
+                    track.iter().any(|k| {
+                        !k.shapes.is_empty()
+                            || !k.edits.is_empty()
+                            || (!p.pose_rotate && k.angle != 0.)
+                    })
+                })
+            {
+                return Err(format!("{} identity requires an unedited pose layer and pose_keys; enable pose_rotate for angular tracks",p.name));
+            }
+        }
+    }
+    if keys.is_empty() {
+        return Ok(());
+    }
+    if keys[0].frame != 0
+        || keys.windows(2).any(|w| w[0].frame >= w[1].frame)
+        || keys.iter().any(|k| {
+            k.frame >= clip.frames
+                || !lib.contains_key(&k.pose)
+                || k.switch.is_some_and(|s| s <= 0. || s > 1.)
+                || k.variants
+                    .iter()
+                    .any(|(name, id)| !lib.get(id).is_some_and(|m| m.contains_key(name)))
+        })
+        || parts
+            .iter()
+            .any(|p| !p.effect && p.pose_rotate && p.protect)
+    {
+        return Err("invalid pose timeline: start at 0, increasing frames, known poses/variants, switch in (0,1], no protected rotation".into());
+    }
+    Ok(())
+}
 struct Rig<'a> {
     parts: &'a [Part],
     layers: Vec<Canvas>,
@@ -624,9 +790,13 @@ impl<'a> Rig<'a> {
         &self,
         base: &Canvas,
         clip: &Clip,
+        library: &pose::Library,
+        probes: &Probes,
         normals: &[Option<cutout::NormalMap>],
         dir: &Path,
     ) -> Result<Value> {
+        let mut detail_frames = vec![];
+        let mut review_frames = 0;
         let count = clip.frames;
         let cols = clip.columns.unwrap_or(count.min(4));
         let scale = clip.scale.unwrap_or(3);
@@ -645,7 +815,8 @@ impl<'a> Rig<'a> {
         } else {
             0
         };
-        if sw as u64 * sh as u64 * (self.parts.len() + 2 + extra) as u64 > 64_000_000
+        if sw as u64 * sh as u64 * (self.parts.len() + 2 + extra + clip.effect_sheets.len()) as u64
+            > 64_000_000
             || w as u64 * h as u64 * count as u64 * (scale * scale) as u64 > 64_000_000
         {
             return Err("animation exceeds 64M sample budget".into());
@@ -657,6 +828,29 @@ impl<'a> Rig<'a> {
                 .ok_or_else(|| format!("unknown part {name}"))
         };
         let mut orders = BTreeMap::new();
+        let mut effects = BTreeMap::new();
+        for (name, path) in &clip.effect_sheets {
+            let i = lookup(name)?;
+            let img = RgbaImage::load_png(path)?;
+            if !self.parts[i].effect || img.width != sw || img.height != sh {
+                return Err(format!(
+                    "effect sheet {name} requires an effect part and {sw}x{sh} pixels"
+                ));
+            }
+            let mut indexed = blank(base, sw, sh)?;
+            for (v, k) in indexed.pixels_mut().iter_mut().zip(img.pixels) {
+                if k.a >= 128 {
+                    *v = base
+                        .palette()
+                        .colors()
+                        .iter()
+                        .position(|&c| c == k)
+                        .ok_or_else(|| format!("effect {name} outside palette"))?
+                        as u8;
+                }
+            }
+            effects.insert(i, indexed);
+        }
         for (&f, names) in &clip.order {
             let ids = names.iter().map(lookup).collect::<Result<Vec<_>>>()?;
             if f >= count
@@ -729,6 +923,9 @@ impl<'a> Rig<'a> {
             let mut world: Vec<Option<(Bone, f32)>> = vec![None; self.parts.len()];
             let mut frame = blank(base, w, h)?;
             let mut anchors = BTreeMap::new();
+            let mut drawings = BTreeMap::new();
+            let mut identities = BTreeMap::new();
+            let mut bridges = BTreeMap::new();
             let mut moved = BTreeMap::new();
             let mut rendered = (0..self.parts.len())
                 .map(|_| blank(base, w, h))
@@ -737,10 +934,42 @@ impl<'a> Rig<'a> {
             for &i in &self.traversal {
                 let p = &self.parts[i];
                 let [x, y] = self.pivots[i];
-                let origin = Pt(x as f32, y as f32);
+                let mut origin = Pt(x as f32, y as f32);
                 let mut target = origin;
                 let mut angle = 0.;
                 let mut local = self.layers[i].clone();
+                if !p.effect && !clip.pose_keys.is_empty() {
+                    let sample = pose::tween(library, &clip.pose_keys, f, &p.name, p.pose_rotate)?;
+                    drawings.insert(&p.name, sample.pose);
+                    local = sample.layer.image.clone();
+                    let [u, v] = sample.layer.pivot;
+                    origin = Pt(u as f32, v as f32);
+                    target = Pt(sample.target[0] as f32, sample.target[1] as f32);
+                    if let Some(anchor) = &p.pose_follow {
+                        let leader = pose::tween(library, &clip.pose_keys, f, anchor, false)?;
+                        target = origin.offset(
+                            (leader.target[0] - leader.layer.pivot[0]) as f32,
+                            (leader.target[1] - leader.layer.pivot[1]) as f32,
+                        );
+                    }
+                    angle = sample.turn;
+                    if let Some(id) = &p.identity {
+                        let reference = &library[id][&p.name];
+                        local = reference.image.clone();
+                        origin = Pt(reference.pivot[0] as f32, reference.pivot[1] as f32);
+                        if p.pose_rotate {
+                            angle += sample.layer.angle - reference.angle;
+                        }
+                        identities.insert(&p.name, id);
+                    }
+                }
+                if let Some(sheet) = effects.get(&i) {
+                    for y in 0..h as i32 {
+                        for x in 0..w as i32 {
+                            local.set_pixel(x, y, sheet.get_pixel(ox + x, oy + y).unwrap());
+                        }
+                    }
+                }
                 if let Some(keys) = clip.tracks.get(&p.name) {
                     let j = keys.partition_point(|k| k.frame <= f);
                     if j > 0 {
@@ -753,8 +982,8 @@ impl<'a> Rig<'a> {
                         };
                         let offset =
                             |n: usize| a.offset[n] as f32 + (b.offset[n] - a.offset[n]) as f32 * t;
-                        target = origin.offset(offset(0), offset(1));
-                        angle = (a.angle + (b.angle - a.angle) * t).to_radians();
+                        target = target.offset(offset(0), offset(1));
+                        angle += (a.angle + (b.angle - a.angle) * t).to_radians();
                         for (color, poly) in &a.shapes {
                             if *color as usize >= local.palette().colors().len()
                                 || poly.len() < 3
@@ -778,7 +1007,13 @@ impl<'a> Rig<'a> {
                 }
                 if let Some(l) = &clip.light {
                     if !p.tones.is_empty() {
-                        let count: usize = if let (Some(map), Some(opt)) = (&normals[i], &p.normal)
+                        let posed_map = if !clip.pose_keys.is_empty() {
+                            p.normal.as_ref().map(|n| n.bake(&local)).transpose()?
+                        } else {
+                            None
+                        };
+                        let count: usize = if let (Some(map), Some(opt)) =
+                            (posed_map.as_ref().or(normals[i].as_ref()), &p.normal)
                         {
                             map.shade(&mut local, &p.tones, angle, l.direction, opt.strength)
                         } else {
@@ -815,13 +1050,21 @@ impl<'a> Rig<'a> {
                     }
                 }
                 bone.paint(&local, &mut rendered[i], |p| p);
+                if !p.effect
+                    && !clip.pose_keys.is_empty()
+                    && angle != 0.
+                    && cutout::detached(&rendered[i]) > cutout::detached(&local)
+                {
+                    let added = pose::bridge(&local, &mut rendered[i], bone);
+                    bridges.insert(&p.name, added);
+                }
                 anchors.insert(&p.name, json!([tx, ty]));
                 world[i] = Some((bone, angle));
             }
             // Inspect isolated layers before joint backing can hide a split.
             let mut isolated = BTreeMap::new();
             for (i, p) in self.parts.iter().enumerate() {
-                if p.silhouette.is_some() || p.master.is_some() {
+                if p.silhouette.is_some() || p.master.is_some() || drawings.contains_key(&p.name) {
                     isolated.insert(&p.name, cutout::detached(&rendered[i]));
                 }
             }
@@ -888,7 +1131,7 @@ impl<'a> Rig<'a> {
                     );
                 }
                 if let Some(l) = &clip.light {
-                    if !p.effect && !p.protect && !p.fixed {
+                    if !p.effect && !p.protect && !p.fixed && p.identity.is_none() {
                         let turn = if p.tones.is_empty() {
                             world[i].unwrap().1
                         } else {
@@ -942,6 +1185,27 @@ impl<'a> Rig<'a> {
                     .count();
                 exposed.insert(&self.parts[i].name, pixels);
             }
+            if !probes.is_empty() {
+                let mut checks = vec![];
+                let mut review = false;
+                for ((i, name), samples) in probes {
+                    let part = &self.parts[*i].name;
+                    let pose = drawings[part];
+                    let visibility =
+                        samples[pose].visibility(world[*i].unwrap().0, &rendered[*i], |x, y| {
+                            order[depth[*i] + 1..]
+                                .iter()
+                                .any(|&j| rendered[j].get_pixel(x, y) != Some(0))
+                        });
+                    let source_review = samples[pose].compare(&samples["rest"]).review;
+                    review |= visibility.review || source_review;
+                    checks.push(json!({"part":part,"detail":name,"pose":pose,"source_review":source_review,"visibility":visibility}));
+                }
+                if review {
+                    review_frames += 1;
+                }
+                detail_frames.push(json!({"frame":f,"review":review,"checks":checks}));
+            }
             audit.push(json!({"frame":f,"isolated_detached":isolated,"silhouette_visible":exposed,"shadow_casters":active,"tone_moves":moved,"joints":joints,"gaps":missing,"detached":stray,"revealed":revealed,"relit":lit}));
             for &i in &order {
                 for (n, &k) in rendered[i].pixels().iter().enumerate() {
@@ -966,7 +1230,7 @@ impl<'a> Rig<'a> {
                 }
             }
             frame.validate_palette_lock()?;
-            info.push(json!({"frame":f,"anchors":anchors,"order":order.iter().map(|&i|&self.parts[i].name).collect::<Vec<_>>()}));
+            info.push(json!({"frame":f,"anchors":anchors,"drawings":drawings,"identities":identities,"bridge_pixels":bridges,"order":order.iter().map(|&i|&self.parts[i].name).collect::<Vec<_>>()}));
             frames.push(frame);
         }
         fs::create_dir_all(dir).map_err(|e| e.to_string())?;
@@ -1007,12 +1271,20 @@ impl<'a> Rig<'a> {
                 "pixel checks exceeded limits: {stats}, see audit.json"
             ));
         }
-        Ok(json!({"dir":dir,"gif":report,"sheet":"sheet.png","audit":stats}))
+        let mut result = json!({"dir":dir,"gif":report,"sheet":"sheet.png","audit":stats});
+        if !probes.is_empty() {
+            write(
+                dir.join("details.json"),
+                &json!({"review_frames":review_frames,"frames":detail_frames}),
+            )?;
+            result["detail_review_frames"] = json!(review_frames);
+        }
+        Ok(result)
     }
 }
 
 pub fn run(stage: Stage, input: &Path, out: &Path) -> Result<()> {
-    let r: Recipe =
+    let mut r: Recipe =
         serde_json::from_slice(&fs::read(input).map_err(|e| format!("{}: {e}", input.display()))?)
             .map_err(|e| e.to_string())?;
     let limit = r.max_colors.unwrap_or(40);
@@ -1094,9 +1366,64 @@ pub fn run(stage: Stage, input: &Path, out: &Path) -> Result<()> {
     summary["layer_first"] = json!(r.layer_first);
     summary["layer_colors"] = json!(r.layer_colors);
     summary["reassigned"] = json!(repaired);
+    let library = poses(&r, &base, out, stage)?;
+    let mut probes = Probes::new();
+    let mut details = vec![];
+    for (i, p) in r.parts.iter().enumerate() {
+        for (name, check) in &p.detail_checks {
+            if !valid_name(name)
+                || r.pose_sheet.is_none()
+                || p.effect
+                || p.identity.is_some()
+                || r.clips.values().any(|c| c.pose_keys.is_empty())
+            {
+                return Err(format!("{}: detail_checks require named checks on pose_sheet actors, pose_keys and no identity override",p.name));
+            }
+            if stage == Stage::Extract {
+                continue;
+            }
+            if probes.len() >= 64 {
+                return Err("at most 64 detail checks".into());
+            }
+            let samples = check
+                .prepare(&library, &p.name)
+                .map_err(|e| format!("{}.{name}: {e}", p.name))?;
+            for (label, sample) in &samples {
+                let comparison = sample.compare(&samples["rest"]);
+                details.push(json!({"part":p.name,"detail":name,"pose":label,"min_pct":check.min_pct,"comparison":comparison}));
+            }
+            probes.insert((i, name.clone()), samples);
+        }
+    }
+    if !details.is_empty() {
+        write(out.join("details.json"), &json!({"checks":details}))?;
+        summary["detail_reviews"] = json!(details
+            .iter()
+            .filter(|d| d["comparison"]["review"] == true)
+            .count());
+    }
+    if let Some(sheet) = &r.pose_sheet {
+        summary["poses"] = json!(sheet.poses.keys().collect::<Vec<_>>());
+    }
     write(out.join("extract.json"), &summary)?;
     if stage != Stage::Extract {
-        let mut parts = split(&base, &r.parts, owners, &masters)?;
+        let mut parts = if let Some(rest) = library.get("rest") {
+            r.parts
+                .iter()
+                .map(|p| {
+                    if p.effect {
+                        if p.pivot.is_none() {
+                            return Err("effect requires pivot".into());
+                        }
+                        blank(&base, base.width(), base.height())
+                    } else {
+                        Ok(rest[&p.name].image.clone())
+                    }
+                })
+                .collect::<Result<Vec<_>>>()?
+        } else {
+            split(&base, &r.parts, owners, &masters)?
+        };
         let mut snapped = BTreeMap::new();
         for (i, p) in r.parts.iter().enumerate() {
             if let Some(opt) = &p.silhouette {
@@ -1195,6 +1522,40 @@ pub fn run(stage: Stage, input: &Path, out: &Path) -> Result<()> {
             &json!({"parts":r.parts,"rest_matches":true}),
         )?;
         if stage != Stage::Layers {
+            let mut decisions = BTreeMap::new();
+            let rotating: Vec<_> = r
+                .parts
+                .iter()
+                .filter(|p| p.pose_rotate)
+                .map(|p| p.name.as_str())
+                .collect();
+            for (name, clip) in &mut r.clips {
+                check_poses(clip, &library, &r.parts)?;
+                if let Some(config) = &clip.auto_inbetweens {
+                    let log = pose::insert_keys(&library, &mut clip.pose_keys, config, &rotating)?;
+                    decisions.insert(name.clone(), log);
+                }
+            }
+            if !decisions.is_empty() {
+                write(out.join("inbetweens.json"), &json!(decisions))?;
+                summary["inbetweens"] = json!(decisions);
+            }
+            if !library.is_empty() {
+                let mut guides = BTreeMap::new();
+                for (label, group) in &library {
+                    guides.insert(
+                        label,
+                        group
+                            .iter()
+                            .map(|(n, l)| (n, json!({"pivot":l.pivot,"angle":l.angle})))
+                            .collect::<BTreeMap<_, _>>(),
+                    );
+                }
+                write(
+                    out.join("poses.json"),
+                    &json!({"guides":guides,"timelines":r.clips.iter().map(|(n,c)|(n,&c.pose_keys)).collect::<BTreeMap<_,_>>() }),
+                )?;
+            }
             let rig = Rig::new(&r.parts, parts, restored)?;
             let mut counts = BTreeMap::new();
             for (p, layer) in r.parts.iter().zip(&rig.backing) {
@@ -1218,7 +1579,7 @@ pub fn run(stage: Stage, input: &Path, out: &Path) -> Result<()> {
                         return Err("invalid clip name".into());
                     }
                     summary["clips"][name] = rig
-                        .animate(&base, clip, &normals, &out.join(name))
+                        .animate(&base, clip, &library, &probes, &normals, &out.join(name))
                         .map_err(|e| format!("{name}: {e}"))?;
                 }
             }

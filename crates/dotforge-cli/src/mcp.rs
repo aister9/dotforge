@@ -152,10 +152,10 @@ fn handle_request(
 }
 
 const CHARACTER_STAGES: [(&str, &str); 4] = [
-    ("extract", "Compose complete native parts back to front with parts[].master.source PNG and explicit palette, or snap a source PNG with optional layer_first sampling."),
-    ("layers", "Recover hidden pixels from parts[].master.source or infer with silhouette.restore. Inspect silhouettes.json master.before/after, max_area_loss_pct and min_contour_match_pct (defaults 0 and 100)."),
-    ("rig", "Validate pivots, parents and protected parts. Restore and check part masters before joint underpaint from local colors or patch crops."),
-    ("animate", "Render indexed clips after master fidelity checks, with isolated part checks, lighting, joint diagnostics, sheets and GIF."),
+    ("extract", "Default to one rest pose from a source PNG or complete part masters. Use pose_sheet only for explicit multi-pose requests or existing pose-sheet recipes. See docs/character-tools.md."),
+    ("layers", "Default to single-pose layers. Use parts[].master.source or silhouette.restore, verify recomposition and inspect silhouettes.json. Optional pose_sheet recipes support detail_checks in details.json."),
+    ("rig", "Default to a single rest pose with pivots, parent and joint overlap. Check rig.json and hidden parts. Only for explicit pose_sheet recipes, validate pose_keys and optional auto_inbetweens."),
+    ("animate", "Default to single-pose part tracks, layer order, lighting and effects. Inspect frames.json and audit.json. For explicit pose_keys, use parts[].detail_checks for read-only review in details.json."),
 ];
 
 fn tool_definitions() -> Value {

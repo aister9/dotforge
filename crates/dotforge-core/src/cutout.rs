@@ -5,6 +5,7 @@ use std::collections::VecDeque;
 use std::path::PathBuf;
 
 pub mod silhouette;
+pub mod pose;
 pub type XY = [i32; 2];
 
 /// Even-odd membership on the original sample grid.

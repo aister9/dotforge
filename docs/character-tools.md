@@ -1,5 +1,7 @@
 # 파츠 원화 또는 전신 PNG에서 레이어 애니메이션까지
 
+새 캐릭터와 스킬 애니메이션은 **하나의 기준 자세에서 파츠를 분리하고 리깅하는 방식**을 기본으로 한다. 전신 원화 한 장이나 같은 자세의 독립 파츠 원화를 사용한다. 가려진 부분을 복원하고 관절과 레이어 순서, `tracks`로 움직인다. 동작이 커도 자동으로 자세별 원화 방식으로 전환하지 않는다. 사용자가 본타이드식 자세별 원화를 요청하거나 기존 레시피에 `pose_sheet`가 있을 때만 해당 경로를 사용한다.
+
 저장소 루트에서 실행한다. 설치된 서버에 네 도구가 보이지 않으면 `cargo build --release --locked -p dotforge-cli --bin dotforge`로 다시 빌드하고 MCP 서버를 재시작한다.
 
 ```sh
@@ -177,3 +179,81 @@ light가 있는 클립에 shadows 배열을 넣는다. 예를 들어 설의 소�
 - animate의 audit.json에서 isolated_detached는 silhouette을 지정한 파츠를 프레임마다 단독으로 변환한 직후의 분리 픽셀 수다. silhouette_visible은 복원 영역을 같은 자세로 변환했을 때 앞 레이어에 덮이지 않은 불투명 위치 수다. 수치가 최대인 프레임과 반대 방향의 자세를 확대해 본다.
 
 하나의 실루엣에서 보이지 않던 무늬와 실제 깊이를 알 수 없다. 곡선의 양 끝이 없거나 여러 방향으로 복잡하게 잘리면 방향과 깊이, 경계 마스크를 조절하거나 직접 fill을 지정한다. 원래 고리인 장신구와 분리된 장식은 정상적인 구멍이나 조각을 포함할 수 있다.
+
+## 선택 기능 · 본타이드식 자세별 원화와 리깅
+
+이 방식을 선택한 경우 같은 캐릭터의 핵심 자세를 투명한 등분 시트로 준비한다. 기본 자세 PNG는 별도로 보관한다. 배경과 발광은 원화에서 제외한다. 기존 네 도구를 같은 입력으로 순서대로 호출한다.
+
+1. `dotforge_character_extract`에서 `pose_sheet.grid`를 [열, 행]으로 지정한다. `rest`는 최상위 source, 다른 자세는 행 우선 0번부터 cell을 지정한다. 공통 palette와 max_colors를 잠그고 각 poses/<이름>/pose.png의 발바닥과 눈 높이를 검사한다. width는 여백을 포함한 셀 전체의 목표 너비이며 offset은 기준 캔버스에서의 좌상단이다.
+2. `dotforge_character_layers`에서 rest.bones에 파츠별 관절선을 넣는다. 첫 점은 피벗, 두 번째 점은 회전 방향, 이후 점은 픽셀 배정용이다. 다른 자세의 생략한 선은 불투명 경계 상자를 기준으로 옮긴다. 손과 무기처럼 서로 교차하는 구간은 위치를 직접 지정한다. 자동으로 신체를 인식하는 기능은 없다. 겹침에는 overlap 1~3부터 시도하고 독립 파츠와 재합성본을 검사한다.
+3. `dotforge_character_rig`에서 clips의 pose_keys를 0부터 오름차순으로 지정한다. 회전할 파츠만 pose_rotate를 켜고, 물건을 손과 함께 움직일 때는 pose_follow로 기준 파츠의 변위를 사용한다. poses.json을 검사한다.
+4. `dotforge_character_animate`에서 키 사이의 이동과 회전은 보간되고 그림은 switch 시점에 바뀐다. hold는 다음 키까지 자세를 유지한다. variants로 특정 파츠만 다른 원화에서 선택할 수 있다. frames.json의 drawings와 bridge_pixels, audit.json의 detached와 isolated_detached를 확인한다. 전환 직전과 직후에 손·얼굴·접지·무기 끝을 확대한다. 자세 차이가 커서 튀면 중간 원화를 추가한다. 자세별 시트와 단일 포즈 master는 별도 모드다.
+
+### 최소 레시피
+
+아래 예시는 32×32 기본 PNG와 64×32 투명 2칸 시트를 사용한다. 세 입력 그림에 두 파츠가 모두 보여야 한다. 모든 점은 offset을 적용한 뒤의 1배율 캔버스 좌표다. 서버 작업 폴더에서 상대 경로를 해석한다.
+
+```json
+{
+  "source":"idle.png",
+  "palette":["#130e29","#413669","#48e6d4","#fff8da"],
+  "parts":[{"name":"body"},{"name":"wand","pose_rotate":true}],
+  "pose_sheet":{
+    "source":"poses.png","grid":[2,1],"overlap":2,
+    "poses":{
+      "rest":{"bones":{"body":[[12,14],[12,25]],"wand":[[21,17],[22,6]]}},
+      "wind":{"cell":0,"width":32,"offset":[0,0],"bones":{"wand":[[17,17],[7,7]]}},
+      "cast":{"cell":1,"bones":{"body":[[15,16],[13,25]],"wand":[[19,16],[29,15]]}}
+    }
+  },
+  "clips":{"spell":{"frames":21,"delay_cs":5,"pose_keys":[
+    {"frame":0,"pose":"rest"},{"frame":6,"pose":"wind","switch":0.7},
+    {"frame":9,"pose":"cast","hold":true},{"frame":12,"pose":"cast"},
+    {"frame":20,"pose":"rest"}
+  ]}}
+}
+```
+
+- 시트는 최대 64자세(rest 포함), 파츠는 이펙트 포함 최대 32개다. 셀과 원본 격자 비율로 3×3 표본을 뽑아 팔레트 인덱스 최빈값을 사용한다. 투명 배경을 사용한다. 잘린 픽셀, 빈 파츠, 잘못된 그리드 및 재합성 불일치는 오류다.
+- 선과 가장 가까운 픽셀을 파츠에 배정한다. 거리가 같으면 앞 파츠가 우선이다. overlap은 앞 파츠 뒤에만 색을 0~8픽셀 연장한다. 기본 자세용 rects, polygons, fill, master, joint, parent, fixed, silhouette와 함께 쓰지 않는다. 기존 단일 원화 형식은 그대로 사용할 수 있다.
+- pose_keys는 피벗의 선형 이동과 선택적인 최단각 회전을 사용한다. switch는 해당 키에서 다음 키까지의 전환 비율로 0 초과 1 이하, 기본값은 0.5다. 예를 들어 `"variants":{"wand":"wind"}`를 cast 키에 추가하면 해당 키의 지팡이는 wind 원화를 사용한다. pose_follow는 연결한 파츠의 **원화 간 이동량**을 사용하며 추가 tracks 변형은 상속하지 않는다. 변형 적용 후의 픽셀은 정수 격자에 놓인다.
+- 클립의 `"effect_sheets":{"spark":"fx.png"}`는 effect 파츠에 기존 시트를 매 프레임 공급한다. 크기는 (캔버스 너비 × columns, 캔버스 높이 × 올림(frames / columns))이다. 불투명 색은 팔레트에 있어야 한다. 기존 tracks의 offset과 angle은 보간에 더해진다. hold는 자세 키만 정지시키므로 효과와 보조 움직임을 따로 유지할 수 있다.
+- 회전 후 떨어진 픽셀이 늘면 원래 연결된 픽셀의 좌표를 전방 투영해 빈 곳을 보완한다. frames.json의 bridge_pixels는 추가한 픽셀 수다. poses.json의 angle은 라디안, 기존 tracks.angle은 도 단위다. 별도 관절 마스크를 쓰지 않는 이 모드에서는 gaps 수치만으로 접촉 상태를 판정하지 않는다.
+
+### 자세별 원화 보존과 디테일 검사
+
+V7처럼 각 자세의 그림을 사용한다. 얼굴 전체를 교체하기 전에 눈, 귀 옆 장신구, 옷단, 장비 장식에 각각 `parts[].detail_checks`를 설정한다. 이 검사는 픽셀을 변경하지 않는다. 같은 파츠에 `identity`를 함께 지정할 수 없다. 클립마다 pose_keys가 필요하다.
+
+```json
+{"name":"head","detail_checks":{"ear_star":{"colors":[21,27,28,29],"min_pct":70,"boxes":{"rest":[49,27,6,7],"fire":[58,36,7,7]}}}}
+```
+
+- colors는 공통 팔레트의 불투명 인덱스다. boxes는 자세별 1× 캔버스의 [x,y,너비,높이]다. 생략한 자세는 파츠 전체를 검사한다. 여러 장식이 같은 색을 쓰면 각 자세에 작은 영역을 지정한다. rest 표본은 비어 있을 수 없다. 레시피당 최대 64개까지 검사한다.
+- layers와 rig의 루트 details.json에서 reference와 source는 기준과 현재 자세의 표본 수다. shared는 색마다 두 개수의 최솟값을 더한 값이다. shared/reference가 min_pct(1~100%) 미만이면 review가 켜진다. 위치·형태의 동일성이나 추가 픽셀은 판정하지 않는다.
+- animate는 클립별 details.json도 쓴다. 선택된 원화의 표본을 실제 관절 변환으로 투영한다. matched는 같은 색으로 남은 고유 좌표 수, covered는 그중 앞 레이어가 덮은 수, visible은 나머지다. 표본이 없거나 visible/source가 기준 미만이면 visibility.review가 켜진다. 회전 반올림과 조명도 일치율을 낮출 수 있다. source_review는 원화 비교 결과다.
+- MCP 결과의 detail_reviews는 원화 경고 건수, clips의 detail_review_frames는 두 종류 중 하나라도 경고가 있는 프레임 수다. 경고는 렌더를 중단하지 않는다. 효과를 끈 클립과 최종 합성을 같은 시점에서 비교하고 의도된 가림과 손실을 구분한다. 수정이 필요하면 해당 자세의 원화나 마스크, 순서만 조정한다.
+
+### 선택 사항 · 파츠 교체와 중간 원화 선택
+
+얼굴은 파츠에 `"identity":"rest"`를 지정해 기준 자세의 그림을 정수 이동한다. 장비는 여기에 `"pose_rotate":true`를 추가한다. 각 자세의 첫 관절점을 손잡이에 맞추고 두 번째 점을 장비 끝 방향으로 지정한다. 고정한 파츠는 포즈별 그림을 교체하지 않고 조명과 색상 편집을 건너뛴다. 회전 시 재표본화로 외곽선 픽셀 수가 바뀔 수 있다. 얼굴이 장비 뒤로 숨지 않도록 order와 접촉점을 점검한다.
+
+변화가 큰 동작에는 양 끝 자세를 참고해 **별개의 중간 원화 후보**를 그린다. 기존 시트의 빈 칸 또는 동일한 열·행 수의 두 번째 시트를 사용한다. 후자는 pose_sheet.extra_source에 경로를 넣고 해당 자세에 extra를 true로 지정한다. 자동 배치를 시험할 때 후보를 pose_keys에 미리 넣지 않는다. 클립에 `"auto_inbetweens":{"threshold":9,"candidates":["gather","step"]}`를 추가하고 rig를 호출한다. 후보는 실제로 등록한 자세 이름으로 바꾼다.
+
+inbetweens.json에서 교체 전후 변화량과 삽입된 프레임을 확인한다. 큰 변화가 남는 구간은 추가 후보를 그리거나 피벗을 수정한다. 엔진은 제공된 원화 중에서 선택하며 새로운 이미지를 합성해 그리지는 않는다. frames.json의 drawings는 동작 기준, identities는 실제 고정 원본이다. 얼굴 파츠는 피벗을 맞춘 뒤 기준 원화와 비교하고, 장비는 길이·손 접촉과 회전 중 분리 픽셀을 확인한다. 캐릭터 단독 시트로 전환 직전과 직후를 비교한다.
+
+각 구간에서 모든 일반 파츠의 피벗 변위 제곱에 회전 파츠의 각도 변화에 따른 반지름 24px 방향점의 이동 거리 제곱을 더하고, 파츠 수로 나눠 제곱근을 구한다. 이 값은 시각 품질 점수가 아니다. threshold는 양수이고, 후보 수는 최대 64개다. 두 키의 간격이 2프레임 이상이고 첫 키가 hold가 아니면서 변화량이 threshold 이상이면 후보마다 양쪽 변화량 중 큰 값을 비교한다. 그 값이 가장 작고 기존 변화량보다 작은 후보 하나를 중간 프레임에 추가한다. 홀수 간격은 뒤쪽으로 올림한다. 같은 후보가 여러 구간에서 선택될 수 있다. 적합한 후보가 없으면 원래 키를 유지한다.
+
+예를 들어 원본 시트의 0번 칸이 준비 자세이고 후보 시트의 0번 칸이 중간 자세라면 아래처럼 지정한다. 실제 좌표와 팔레트는 원화에 맞춘다.
+
+```json
+{
+ "source":"idle.png","palette":["#130e29","#48e6d4","#fff8da"],
+ "parts":[{"name":"coat"},{"name":"staff","pose_rotate":true},{"name":"head"}],
+ "pose_sheet":{"source":"key.png","extra_source":"transition.png","grid":[1,1],
+   "poses":{"rest":{"bones":{"head":[[16,12]],"coat":[[16,21]],"staff":[[23,19],[24,5]]}},
+            "cast":{"cell":0,"bones":{"staff":[[22,20],[30,20]]}},
+            "step":{"extra":true,"cell":0,"bones":{"staff":[[22,20],[29,11]]}}}},
+ "clips":{"cast":{"frames":9,"pose_keys":[{"frame":0,"pose":"rest"},{"frame":8,"pose":"cast"}],
+ "auto_inbetweens":{"threshold":9,"candidates":["step"]}}}
+}
+```
