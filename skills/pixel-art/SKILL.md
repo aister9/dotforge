@@ -13,6 +13,8 @@ When a work is named as a reference, describe its composition, palette, timing a
 
 ## Rendering Modes
 
+Default to one rest pose, complete layers, joint restoration and animation tracks, including for large attacks. Use pose sheets only when explicitly requested or already present in a recipe. For pose sheets, keep the authored drawings. Use parts[].detail_checks for small features and compare root and clip details.json alongside unlit and composited frames. Reserve identity replacement for explicitly interchangeable parts.
+
 For new layered character animations, follow [the character workflow](../../docs/character-tools.md). Author complete native PNG parts before compositing. Use an explicit shared palette and parts[].master.source, check area loss and contour match in silhouettes.json, then inspect the largest reveal in motion. Reserve silhouette inference for parts without complete artwork.
 
 Choose the mode that fits the request:

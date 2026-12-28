@@ -14,6 +14,104 @@ fn cli() -> Command {
 }
 
 #[test]
+fn pose_sheet_guides_variants_hold_and_interpolation() {
+    use dotforge_core::{export::save_indexed_png, IndexedCanvas, Palette, Rgba8};
+    let out = std::env::temp_dir().join(format!("dotforge-pose-{}", std::process::id()));
+    fs::create_dir_all(&out).unwrap();
+    let pal = Palette::new(
+        "keys",
+        vec![
+            Rgba8::TRANSPARENT,
+            Rgba8::rgb(255, 0, 0),
+            Rgba8::rgb(0, 0, 255),
+        ],
+        3,
+        Some(0),
+    )
+    .unwrap();
+    let mut base = IndexedCanvas::new(16, 12, pal.clone(), 0).unwrap();
+    let mut atlas = IndexedCanvas::new(32, 12, pal, 0).unwrap();
+    for x in 2..8 {
+        for y in 3..9 {
+            base.set_pixel(x, y, 1);
+            atlas.set_pixel(x, y, 1);
+            atlas.set_pixel(x + 22, y, 2);
+        }
+    }
+    save_indexed_png(&base, out.join("base.png")).unwrap();
+    save_indexed_png(&atlas, out.join("atlas.png")).unwrap();
+    let mut recipe = json!({"source":"base.png","palette":["#ff0000","#0000ff"],"parts":[{"name":"arm"},{"name":"coat"}],
+     "pose_sheet":{"source":"atlas.png","grid":[2,1],"poses":{"rest":{"bones":{"arm":[[2,5]],"coat":[[7,5]]}},"right":{"cell":1}}},
+     "clips":{"walk":{"frames":8,"columns":4,"pose_keys":[{"frame":0,"pose":"rest","switch":0.75},{"frame":4,"pose":"right","hold":true},{"frame":6,"pose":"rest","variants":{"arm":"right"}}]}}});
+    let run = |r: &Value| {
+        fs::write(out.join("r.json"), r.to_string()).unwrap();
+        cli()
+            .current_dir(&out)
+            .args(["character", "animate", "r.json", "--out-dir", "test"])
+            .output()
+            .unwrap()
+    };
+    let result = run(&recipe);
+    assert!(result.status.success(), "{result:?}");
+    let doc: Value =
+        serde_json::from_slice(&fs::read(out.join("test/walk/frames.json")).unwrap()).unwrap();
+    let f = &doc["frames"];
+    assert_eq!(f[2]["anchors"]["arm"], json!([5, 5]));
+    assert_eq!(f[2]["drawings"]["arm"], "rest");
+    assert_eq!(f[3]["drawings"]["arm"], "right");
+    assert_eq!(f[5]["anchors"]["coat"], json!([13, 5]));
+    assert_eq!(f[6]["drawings"], json!({"arm":"right","coat":"rest"}));
+    let sheet = RgbaImage::load_png(&out.join("test/walk/sheet.png")).unwrap();
+    assert_eq!(sheet.get(37, 5), Rgba8::rgb(255, 0, 0));
+    assert_eq!(sheet.get(8, 17), Rgba8::rgb(0, 0, 255));
+    // A color change must be reported without substituting the reference drawing.
+    let before = fs::read(out.join("test/walk/sheet.png")).unwrap();
+    let mut checked = recipe.clone();
+    checked["parts"][0]["detail_checks"] =
+        json!({"pin":{"colors":[1],"min_pct":100,"boxes":{"rest":[2,5,1,1]}}});
+    let result = run(&checked);
+    assert!(result.status.success(), "{result:?}");
+    assert_eq!(before, fs::read(out.join("test/walk/sheet.png")).unwrap());
+    let details: Value =
+        serde_json::from_slice(&fs::read(out.join("test/walk/details.json")).unwrap()).unwrap();
+    let frames = &details["frames"];
+    assert_eq!(frames[0]["checks"][0]["visibility"]["visible"], 1);
+    assert_eq!(frames[0]["review"], false);
+    assert_eq!(frames[3]["checks"][0]["source_review"], true);
+    assert_eq!(frames[6]["checks"][0]["pose"], "right");
+    checked["parts"][0]["identity"] = json!("rest");
+    assert!(!run(&checked).status.success());
+    checked["parts"][0]["identity"] = Value::Null;
+    checked["parts"][0]["detail_checks"]["pin"]["boxes"]["rest"] = json!([0, 0, 1, 1]);
+    assert!(!run(&checked).status.success());
+    checked["parts"][0]["detail_checks"]["pin"]["boxes"]["rest"] = json!([16, 5, 1, 1]);
+    assert!(!run(&checked).status.success());
+    let mut enhanced = recipe.clone();
+    enhanced["parts"][0]["identity"] = json!("rest");
+    enhanced["pose_sheet"]["extra_source"] = json!("atlas.png");
+    enhanced["pose_sheet"]["poses"]["mid"] = json!({"cell":0,"extra":true,"offset":[3,0]});
+    enhanced["clips"]["walk"]["auto_inbetweens"] = json!({"threshold":4,"candidates":["mid"]});
+    let result = run(&enhanced);
+    assert!(result.status.success(), "{result:?}");
+    let report: Value =
+        serde_json::from_slice(&fs::read(out.join("test/inbetweens.json")).unwrap()).unwrap();
+    assert_eq!(report["walk"][0]["frame"], 2);
+    assert_eq!(report["walk"][0]["peak_after"], 3.0);
+    assert!(report["walk"][1]["inserted"].is_null());
+    let image = RgbaImage::load_png(&out.join("test/walk/sheet.png")).unwrap();
+    assert_eq!(image.get(8, 17), Rgba8::rgb(255, 0, 0));
+    assert_eq!(image.get(13, 17), Rgba8::rgb(0, 0, 255));
+    enhanced["parts"][0]["identity"] = json!("missing");
+    assert!(!run(&enhanced).status.success());
+    recipe["clips"]["walk"]["pose_keys"][0]["switch"] = json!(0);
+    assert!(!run(&recipe).status.success());
+    recipe["clips"]["walk"]["pose_keys"][0]["switch"] = json!(0.5);
+    recipe["pose_sheet"]["poses"]["right"]["cell"] = json!(2);
+    assert!(!run(&recipe).status.success());
+    fs::remove_dir_all(out).unwrap();
+}
+
+#[test]
 fn native_master_composes_and_recovers_a_fully_hidden_part() {
     use dotforge_core::{export::save_indexed_png, IndexedCanvas, Palette, Rgba8};
     let out = std::env::temp_dir().join(format!("dotforge-masters-{}", std::process::id()));
@@ -117,6 +215,14 @@ fn character_stdio_and_layer_roundtrip() {
             serde_json::from_slice(&fs::read(dir.join("frames.json")).unwrap()).unwrap();
         assert_eq!(meta["gif"]["passed"], true);
         assert_eq!(meta["frames"].as_array().unwrap().len(), count);
+        // The default examples animate a single rest drawing, even during the cast.
+        for frame in meta["frames"].as_array().unwrap() {
+            assert_eq!(frame["drawings"], json!({}));
+            assert_eq!(frame["identities"], json!({}));
+        }
+        for file in ["poses.json", "inbetweens.json", "details.json"] {
+            assert!(!out.join(id).join(file).exists());
+        }
         let sheet = get("sheet.png");
         let base = get("../base.png");
         let src = RgbaImage::load_png(
