@@ -1,6 +1,6 @@
 # 아스터 · 별종이 울릴 때 꼬리 뒤에서 일어난 일
 
-[README](../../README.md#아스터--블라인드-테스트와-꼬리-복원) · [기준 PNG](aster.png) · [레시피](../../scenes/characters/aster.json) · [파츠별 검사 설정](../character-tools.md#파츠-전체-윤곽-복원과-독립-검사)
+[쇼케이스](../gallery.md#아스터--블라인드-테스트와-꼬리-복원) · [기준 PNG](aster.png) · [레시피](../../scenes/characters/aster.json) · [파츠별 검사 설정](../character-tools.md#파츠-전체-윤곽-복원과-독립-검사)
 
 ## 블라인드 테스트에서 만든 유성우
 

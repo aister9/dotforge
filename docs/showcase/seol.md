@@ -1,6 +1,6 @@
 # 설의 관절과 그림자 비교
 
-[README의 설 쇼케이스](../../README.md#설--빙결의-종소리) · [도구 설정](../character-tools.md) · [실행용 레시피](../../scenes/characters/seol.json)
+[설 쇼케이스](../gallery.md#설--빙결의-종소리) · [도구 설정](../character-tools.md) · [실행용 레시피](../../scenes/characters/seol.json)
 
 ## 1. 팔을 크게 흔들면 어디가 비는가
 
