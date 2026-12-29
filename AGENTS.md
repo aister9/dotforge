@@ -4,6 +4,7 @@ This repository is **dotforge**, a deterministic, per-pixel Rust pixel-art rende
 
 ## Read First
 
+- Eight-direction sprites from drawn art (idle/walk per direction, atlas, walkable demo): `skills/eight-direction-sprite/SKILL.md`
 - Pixel-art rules & workflow: `skills/pixel-art/SKILL.md`
 - Technical references: `docs/references/README.md`
 - Domain guides:
