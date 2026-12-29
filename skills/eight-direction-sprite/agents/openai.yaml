@@ -1,0 +1,4 @@
+interface:
+  display_name: "Eight Direction Sprite"
+  short_description: "Turn drawn art into 8-way idle and walk sprites"
+  default_prompt: "Use $eight-direction-sprite to make eight-direction idle and walk sprites from my character art."
