@@ -1,0 +1,523 @@
+{
+  "id": "ember_crescent",
+  "short": "05·이단참격",
+  "label": "05 · 이단 교차 참격 (Twin-Trajectory Slash)",
+  "subtitle": "동일 극좌표 연산자 재사용 · 시차 교차 이중 궤적 + MaskErase 홈 + 교점 플래시",
+  "width": 192,
+  "height": 112,
+  "bar": 6,
+  "floor_y": 72,
+  "stage_variant": 4,
+  "with_moon": false,
+  "actor": "ronin",
+  "peak_frame": 8,
+  "frame_count": 20,
+  "trajectories": [
+    {
+      "center": [
+        94.0,
+        56.0
+      ],
+      "ellipse_scale": [
+        1.05,
+        0.56
+      ],
+      "tilt_rad": -0.45,
+      "start_angle": -2.5,
+      "arc_sweep": 3.6,
+      "clockwise": true,
+      "swing_duration": 0.22,
+      "simultaneous": false,
+      "depth_split": false
+    },
+    {
+      "center": [
+        100.0,
+        62.0
+      ],
+      "ellipse_scale": [
+        1.15,
+        0.44
+      ],
+      "tilt_rad": 0.26,
+      "start_angle": 2.3,
+      "arc_sweep": 3.9,
+      "clockwise": false,
+      "swing_duration": 0.24,
+      "simultaneous": false,
+      "depth_split": true
+    }
+  ],
+  "light": {
+    "color": [
+      56,
+      208,
+      152
+    ],
+    "radius": 72.0,
+    "intensity": 0.4,
+    "peak_time": 0.4,
+    "center": [
+      98.0,
+      58.0
+    ],
+    "reflection_col": 57
+  },
+  "ca_roi": [
+    26,
+    16,
+    140,
+    80
+  ],
+  "ca_peak_frame": 8,
+  "bloom_strength": 1.0,
+  "layers": [
+    {
+      "id": "c1_body",
+      "label": "Cut 1 · Jade Body",
+      "traj_index": 0,
+      "profile": {
+        "radius": 52.0,
+        "bulge_amp": 4.0,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "asymmetric_power",
+        "w_max": 13.5,
+        "p_tail": 2.6,
+        "p_head": 0.95
+      },
+      "delay": 0.06,
+      "lifetime": 0.32,
+      "easing": "ease_in_quad",
+      "ramp": [
+        57,
+        58,
+        59,
+        60,
+        61,
+        62
+      ],
+      "blend": "opaque",
+      "depth": "front",
+      "seed": 503,
+      "kind": {
+        "kind": "polar_band",
+        "radial_shift": 0.0,
+        "warp_amp": 1.0,
+        "warp_freq_u": 5.0,
+        "warp_scroll": 2.5,
+        "dissolve_start": 0.5,
+        "dissolve_freq": 10.0,
+        "core_bias": 0.72,
+        "scanline_step": null
+      }
+    },
+    {
+      "id": "c1_brush",
+      "label": "Cut 1 · Brush",
+      "traj_index": 0,
+      "profile": {
+        "radius": 51.0,
+        "bulge_amp": 4.0,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "asymmetric_power",
+        "w_max": 12.0,
+        "p_tail": 2.3,
+        "p_head": 0.9
+      },
+      "delay": 0.08,
+      "lifetime": 0.34,
+      "easing": "ease_in_quad",
+      "ramp": [
+        59,
+        60,
+        61,
+        63
+      ],
+      "blend": "opaque",
+      "depth": "front",
+      "seed": 521,
+      "kind": {
+        "kind": "brush_strokes",
+        "freq_u": 1.4,
+        "freq_v": 4.4,
+        "threshold": 0.36,
+        "scroll_u": 1.2,
+        "dissolve_start": 0.42,
+        "radial_shift": 0.0,
+        "streak_harmonics": 0.48
+      }
+    },
+    {
+      "id": "c1_edge",
+      "label": "Cut 1 · Edge",
+      "traj_index": 0,
+      "profile": {
+        "radius": 52.0,
+        "bulge_amp": 4.0,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "uniform",
+        "w": 2.0
+      },
+      "delay": 0.06,
+      "lifetime": 0.26,
+      "easing": "ease_in_quad",
+      "ramp": [
+        61,
+        62,
+        63,
+        11
+      ],
+      "blend": "opaque",
+      "depth": "front",
+      "seed": 509,
+      "kind": {
+        "kind": "cutting_edge",
+        "sigma": 1.2,
+        "radial_shift": 0.2,
+        "doppler_bias": 0.15
+      }
+    },
+    {
+      "id": "c2_glow",
+      "label": "Cut 2 · Glow",
+      "traj_index": 1,
+      "profile": {
+        "radius": 58.0,
+        "bulge_amp": 4.5,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "asymmetric_power",
+        "w_max": 12.0,
+        "p_tail": 2.5,
+        "p_head": 0.5
+      },
+      "delay": 0.22,
+      "lifetime": 0.38,
+      "easing": "ease_in_quad",
+      "ramp": [
+        17,
+        18,
+        19,
+        20,
+        21,
+        22
+      ],
+      "blend": {
+        "hue_locked_add": "primary"
+      },
+      "depth": "both",
+      "seed": 541,
+      "kind": {
+        "kind": "glow_halo",
+        "spread": 9.0,
+        "strength": 0.55,
+        "radial_shift": 0.0,
+        "point_mode": false,
+        "point_radius": 0.0,
+        "use_bayer": true
+      }
+    },
+    {
+      "id": "c2_body",
+      "label": "Cut 2 · Crimson Body",
+      "traj_index": 1,
+      "profile": {
+        "radius": 58.0,
+        "bulge_amp": 4.5,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "asymmetric_power",
+        "w_max": 15.0,
+        "p_tail": 2.6,
+        "p_head": 0.95
+      },
+      "delay": 0.22,
+      "lifetime": 0.34,
+      "easing": "ease_in_quad",
+      "ramp": [
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "blend": "opaque",
+      "depth": "both",
+      "seed": 557,
+      "kind": {
+        "kind": "polar_band",
+        "radial_shift": 0.0,
+        "warp_amp": 1.2,
+        "warp_freq_u": 5.5,
+        "warp_scroll": 2.4,
+        "dissolve_start": 0.52,
+        "dissolve_freq": 10.5,
+        "core_bias": 0.72,
+        "scanline_step": null
+      }
+    },
+    {
+      "id": "c2_groove",
+      "label": "Cut 2 · MaskErase Groove",
+      "traj_index": 1,
+      "profile": {
+        "radius": 57.0,
+        "bulge_amp": 4.5,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.06,
+        "u_end": 0.92,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "asymmetric_power",
+        "w_max": 10.0,
+        "p_tail": 2.2,
+        "p_head": 0.95
+      },
+      "delay": 0.23,
+      "lifetime": 0.34,
+      "easing": "ease_in_quad",
+      "ramp": [
+        1
+      ],
+      "blend": "mask_erase",
+      "depth": "both",
+      "seed": 563,
+      "kind": {
+        "kind": "mask_cutout_arc",
+        "radial_shift": -1.5,
+        "groove_count": 2,
+        "groove_duty": 0.2,
+        "freq_u": 3.5
+      }
+    },
+    {
+      "id": "c2_brush",
+      "label": "Cut 2 · Brush",
+      "traj_index": 1,
+      "profile": {
+        "radius": 57.0,
+        "bulge_amp": 4.5,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "asymmetric_power",
+        "w_max": 12.5,
+        "p_tail": 2.5,
+        "p_head": 0.9
+      },
+      "delay": 0.23,
+      "lifetime": 0.36,
+      "easing": "ease_in_quad",
+      "ramp": [
+        20,
+        22,
+        46,
+        12
+      ],
+      "blend": "opaque",
+      "depth": "both",
+      "seed": 577,
+      "kind": {
+        "kind": "brush_strokes",
+        "freq_u": 1.45,
+        "freq_v": 4.4,
+        "threshold": 0.36,
+        "scroll_u": 1.2,
+        "dissolve_start": 0.42,
+        "radial_shift": 0.0,
+        "streak_harmonics": 0.5
+      }
+    },
+    {
+      "id": "c2_edge",
+      "label": "Cut 2 · Edge",
+      "traj_index": 1,
+      "profile": {
+        "radius": 58.0,
+        "bulge_amp": 4.5,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "uniform",
+        "w": 2.0
+      },
+      "delay": 0.22,
+      "lifetime": 0.28,
+      "easing": "ease_in_quad",
+      "ramp": [
+        23,
+        24,
+        12,
+        11
+      ],
+      "blend": "opaque",
+      "depth": "both",
+      "seed": 569,
+      "kind": {
+        "kind": "cutting_edge",
+        "sigma": 1.25,
+        "radial_shift": 0.2,
+        "doppler_bias": 0.2
+      }
+    },
+    {
+      "id": "c2_cross_glint",
+      "label": "Crossing Flash",
+      "traj_index": 1,
+      "profile": {
+        "radius": 48.0,
+        "bulge_amp": 3.0,
+        "offset_xy": [
+          44.0,
+          -8.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "uniform",
+        "w": 1.0
+      },
+      "delay": 0.34,
+      "lifetime": 0.16,
+      "easing": "spike_decay",
+      "ramp": [
+        61,
+        46,
+        12,
+        11
+      ],
+      "blend": "opaque",
+      "depth": "front",
+      "seed": 581,
+      "kind": {
+        "kind": "anticipation_core",
+        "r_start": 6.0,
+        "r_end": 1.0,
+        "at_arc_start": false,
+        "star_arms": 4,
+        "flash_boost": 9.0
+      }
+    },
+    {
+      "id": "c2_sparks",
+      "label": "Crossing Sparks",
+      "traj_index": 1,
+      "profile": {
+        "radius": 58.0,
+        "bulge_amp": 4.5,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "uniform",
+        "w": 1.0
+      },
+      "delay": 0.22,
+      "lifetime": 0.56,
+      "easing": "ease_out_cubic",
+      "ramp": [
+        61,
+        22,
+        46,
+        12,
+        11
+      ],
+      "blend": "opaque",
+      "depth": "front",
+      "seed": 587,
+      "kind": {
+        "kind": "tangential_sparks",
+        "count": 44,
+        "speed_min": 10.0,
+        "speed_max": 24.0,
+        "radial_drift": 10.0,
+        "streak_len": 4.4,
+        "spark_life": 0.38,
+        "emit_r_jitter": 5.0,
+        "inward_mode": false
+      }
+    }
+  ]
+}

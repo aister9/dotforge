@@ -1,0 +1,422 @@
+{
+  "id": "arcane_nova",
+  "short": "03·마법폭발",
+  "label": "03 · 마법 폭발 타임라인 (+ 정수 굴절 Distortion)",
+  "subtitle": "응축 → 플라즈마 코어·섬광 → 2.5D 충격파 + 배경 정수 굴절 링 → 입자·연기",
+  "width": 192,
+  "height": 112,
+  "bar": 6,
+  "floor_y": 72,
+  "stage_variant": 2,
+  "with_moon": false,
+  "actor": "none",
+  "peak_frame": 6,
+  "frame_count": 20,
+  "trajectories": [
+    {
+      "center": [
+        96.0,
+        62.0
+      ],
+      "ellipse_scale": [
+        1.0,
+        0.92
+      ],
+      "tilt_rad": 0.0,
+      "start_angle": 0.0,
+      "arc_sweep": 6.2831855,
+      "clockwise": true,
+      "swing_duration": 0.02,
+      "simultaneous": true,
+      "depth_split": false
+    }
+  ],
+  "light": {
+    "color": [
+      232,
+      148,
+      56
+    ],
+    "radius": 68.0,
+    "intensity": 0.4,
+    "peak_time": 0.28,
+    "center": [
+      96.0,
+      62.0
+    ],
+    "reflection_col": 43
+  },
+  "ca_roi": [
+    44,
+    18,
+    104,
+    82
+  ],
+  "ca_peak_frame": 5,
+  "bloom_strength": 1.0,
+  "layers": [
+    {
+      "id": "nova_anticipate",
+      "label": "Contraction",
+      "traj_index": 0,
+      "profile": {
+        "radius": 48.0,
+        "bulge_amp": 3.0,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "uniform",
+        "w": 1.0
+      },
+      "delay": 0.0,
+      "lifetime": 0.22,
+      "easing": "ease_in_quad",
+      "ramp": [
+        37,
+        38,
+        46,
+        12,
+        11
+      ],
+      "blend": "opaque",
+      "depth": "front",
+      "seed": 307,
+      "kind": {
+        "kind": "anticipation_core",
+        "r_start": 24.0,
+        "r_end": 2.0,
+        "at_arc_start": false,
+        "star_arms": 4,
+        "flash_boost": 7.0
+      }
+    },
+    {
+      "id": "nova_smoke",
+      "label": "Residual Smoke",
+      "traj_index": 0,
+      "profile": {
+        "radius": 48.0,
+        "bulge_amp": 3.0,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "uniform",
+        "w": 1.0
+      },
+      "delay": 0.28,
+      "lifetime": 0.64,
+      "easing": "ease_out_cubic",
+      "ramp": [
+        49,
+        50,
+        51,
+        52,
+        53,
+        21,
+        23
+      ],
+      "blend": "opaque",
+      "depth": "back",
+      "seed": 317,
+      "kind": {
+        "kind": "dissolve_smoke",
+        "count": 14,
+        "rise_speed": 15.0,
+        "spread_r": 28.0,
+        "puff_radius": 7.5,
+        "lit_from_below": true
+      }
+    },
+    {
+      "id": "nova_glow",
+      "label": "Glow Halo",
+      "traj_index": 0,
+      "profile": {
+        "radius": 48.0,
+        "bulge_amp": 3.0,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "uniform",
+        "w": 1.0
+      },
+      "delay": 0.19,
+      "lifetime": 0.44,
+      "easing": "spike_decay",
+      "ramp": [
+        17,
+        19,
+        21,
+        44,
+        45,
+        46
+      ],
+      "blend": {
+        "hue_locked_add": "gold"
+      },
+      "depth": "back",
+      "seed": 331,
+      "kind": {
+        "kind": "glow_halo",
+        "spread": 14.0,
+        "strength": 0.56,
+        "radial_shift": 0.0,
+        "point_mode": true,
+        "point_radius": 42.0,
+        "use_bayer": true
+      }
+    },
+    {
+      "id": "nova_shock_ground",
+      "label": "Shockwave Ring",
+      "traj_index": 0,
+      "profile": {
+        "radius": 48.0,
+        "bulge_amp": 3.0,
+        "offset_xy": [
+          0.0,
+          12.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": [
+          1.0,
+          0.34
+        ],
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "uniform",
+        "w": 1.0
+      },
+      "delay": 0.21,
+      "lifetime": 0.44,
+      "easing": "ease_out_quart",
+      "ramp": [
+        20,
+        22,
+        46,
+        47,
+        11
+      ],
+      "blend": "opaque",
+      "depth": "front",
+      "seed": 347,
+      "kind": {
+        "kind": "expanding_ring",
+        "r_start": 8.0,
+        "r_end": 74.0,
+        "thickness": 4.5,
+        "wave_amp": 0.9,
+        "wave_freq": 6.0,
+        "dash_count": 0,
+        "dash_duty": 1.0,
+        "rot_speed": 0.0
+      }
+    },
+    {
+      "id": "nova_refract",
+      "label": "Integer Refraction Ring",
+      "traj_index": 0,
+      "profile": {
+        "radius": 48.0,
+        "bulge_amp": 3.0,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": [
+          1.0,
+          0.88
+        ],
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "uniform",
+        "w": 1.0
+      },
+      "delay": 0.22,
+      "lifetime": 0.4,
+      "easing": "ease_out_cubic",
+      "ramp": [
+        32
+      ],
+      "blend": "opaque",
+      "depth": "front",
+      "seed": 353,
+      "kind": {
+        "kind": "distortion_ring",
+        "r_start": 10.0,
+        "r_end": 58.0,
+        "thickness": 8.0,
+        "shift_px": 3,
+        "tangent_twist": 0.22,
+        "crest_col": 31
+      }
+    },
+    {
+      "id": "nova_core_ball",
+      "label": "Plasma Core",
+      "traj_index": 0,
+      "profile": {
+        "radius": 48.0,
+        "bulge_amp": 3.0,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "uniform",
+        "w": 1.0
+      },
+      "delay": 0.2,
+      "lifetime": 0.22,
+      "easing": "spike_decay",
+      "ramp": [
+        19,
+        21,
+        22,
+        46,
+        12,
+        11
+      ],
+      "blend": "opaque",
+      "depth": "front",
+      "seed": 359,
+      "kind": {
+        "kind": "radial_spokes",
+        "rays": 8,
+        "r_inner": 13.0,
+        "r_outer": 19.0,
+        "sharpness": 1.8,
+        "rot_speed": -0.35,
+        "aspect_bias": 0.25
+      }
+    },
+    {
+      "id": "nova_flash",
+      "label": "Star Flash",
+      "traj_index": 0,
+      "profile": {
+        "radius": 48.0,
+        "bulge_amp": 3.0,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "uniform",
+        "w": 1.0
+      },
+      "delay": 0.2,
+      "lifetime": 0.19,
+      "easing": "spike_decay",
+      "ramp": [
+        22,
+        45,
+        46,
+        47,
+        12,
+        11
+      ],
+      "blend": "opaque",
+      "depth": "front",
+      "seed": 367,
+      "kind": {
+        "kind": "radial_spokes",
+        "rays": 8,
+        "r_inner": 8.0,
+        "r_outer": 46.0,
+        "sharpness": 16.0,
+        "rot_speed": 0.16,
+        "aspect_bias": 0.55
+      }
+    },
+    {
+      "id": "nova_sparks",
+      "label": "Radial Sparks",
+      "traj_index": 0,
+      "profile": {
+        "radius": 8.0,
+        "bulge_amp": 3.0,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "uniform",
+        "w": 1.0
+      },
+      "delay": 0.22,
+      "lifetime": 0.62,
+      "easing": "ease_out_quart",
+      "ramp": [
+        20,
+        22,
+        46,
+        12,
+        11
+      ],
+      "blend": "opaque",
+      "depth": "front",
+      "seed": 383,
+      "kind": {
+        "kind": "tangential_sparks",
+        "count": 54,
+        "speed_min": 10.0,
+        "speed_max": 24.0,
+        "radial_drift": 48.0,
+        "streak_len": 5.5,
+        "spark_life": 0.56,
+        "emit_r_jitter": 4.0,
+        "inward_mode": false
+      }
+    }
+  ]
+}
