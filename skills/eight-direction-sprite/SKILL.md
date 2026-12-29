@@ -29,10 +29,12 @@ Python에 numpy, opencv-python, scipy, Pillow가 필요하다. 아래에서 `K`�
    python K/scripts/finish_sheet.py P
    ```
 
+   줄인 뒤 외곽선이 연하게 흐려지면 `build_sheet.py` 다음, `cycle` 전에 `python K/scripts/thicken.py P --keep 24,42.67`을 한 번만 돌린다. `--keep`은 정수리에서 센 눈과 입의 행 범위로, 그 안쪽 선은 굵히지 않는다. 밝은 배경 위에 놓고 전후를 비교한다.
+
    한 방향만 바꿀 때는 `source/<방향>.png`를 교체하고 `cycle`에 `--lock-palette`를 붙인다. 다른 방향은 1픽셀도 바뀌지 않아야 한다.
 3. **방향별 동작.** W를 먼저 완성해 걸음을 정하고 S, SW, N, NW 순으로 만든다. E, NE, SE는 반대쪽 코드를 거울 좌표(`mirror=True`)에서 다시 쓴다. 그림을 뒤집어 대신하지 않는다. 갑옷 팔, 무기, 트임이 반대쪽에 있기 때문이다.
    - `python K/scripts/grid.py P sw P/grid_sw.png`로 좌표가 표시된 확대 원화를 만들고 다각형 좌표를 읽는다. 거울 좌표는 `--mirror`를 붙인다.
-   - 옷차림에 맞는 예제를 고른다. **다리가 밑단 아래로 모두 드러나면** [짧은 옷 예제](examples/short-robe-chibi/walk.py)를 쓴다. 스크립트 하나와 방향별 표 하나로 여덟 방향을 한 번에 만든다. **긴 치마의 트임이나 망토 안에서 다리가 움직이면** [망토 검사 예제](examples/caped-knight/)를 쓴다. 방향마다 스크립트가 따로 있다.
+   - 옷차림에 맞는 예제를 고른다. **다리가 밑단 아래로 모두 드러나면** [짧은 옷 예제](examples/short-robe-chibi/walk.py)를 쓴다. 스크립트 하나와 방향별 표 하나로 여덟 방향을 한 번에 만든다. **긴 치마의 트임이나 망토 안에서 다리가 움직이면** [망토 검사 예제](examples/caped-knight/)를 쓴다. 방향마다 스크립트가 따로 있다. **늘어진 귀, 두 팔, 꼬리, 매달린 물건이 저마다 따로 흔들려야 하면** [늘어진 귀와 등불 예제](examples/lop-ear-layers/walk.py)를 쓴다. 역시 스크립트 하나와 표 하나다.
    - 고른 예제를 `P/scripts/`로 복사하고 `dir8.py`를 찾는 `sys.path` 줄을 `K/scripts`로 바꾼다. 좌표는 그 캐릭터의 것이므로 모두 새로 읽어 바꾼다.
    - `python P/scripts/sw.py P P/motions/sw` 또는 `python P/scripts/walk.py P P/motions/sw sw`로 렌더한다.
 4. **비교.** `python K/scripts/compare.py P sw P/motions/sw P/cmp_sw.png`로 정지 원화와 걷기 프레임을 나란히 보고, `legless_view.png`로 팔다리를 뺀 자리에 찌꺼기가 없는지 본다. 고칠 증상은 제작 노트의 표에서 찾는다. 한 방향이 통과한 뒤 다음으로 간다.
