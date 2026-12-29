@@ -1,0 +1,1143 @@
+{
+  "id": "gill_saint_whirl_bonetide",
+  "short": "saint_whirl",
+  "label": "Gill Saint - Whirlpool (Bonetide)",
+  "subtitle": "Hollow funnel of broken needle threads, ink slit lashes, dashed waterline, no filled surface",
+  "width": 192,
+  "height": 112,
+  "bar": 6,
+  "floor_y": 72,
+  "stage_variant": 0,
+  "with_moon": false,
+  "actor": "ronin_dancer",
+  "peak_frame": 14,
+  "frame_count": 26,
+  "trajectories": [
+    {
+      "center": [
+        78.0,
+        58.0
+      ],
+      "ellipse_scale": [
+        1.0,
+        0.25
+      ],
+      "tilt_rad": 0.0,
+      "start_angle": 2.9,
+      "arc_sweep": 0.9,
+      "clockwise": false,
+      "swing_duration": 0.14,
+      "simultaneous": false,
+      "depth_split": false
+    },
+    {
+      "center": [
+        112.0,
+        72.0
+      ],
+      "ellipse_scale": [
+        1.0,
+        0.27
+      ],
+      "tilt_rad": 0.0,
+      "start_angle": 0.0,
+      "arc_sweep": 6.2831855,
+      "clockwise": true,
+      "swing_duration": 0.14,
+      "simultaneous": true,
+      "depth_split": false
+    },
+    {
+      "center": [
+        112.0,
+        64.0
+      ],
+      "ellipse_scale": [
+        1.0,
+        0.27
+      ],
+      "tilt_rad": 0.0,
+      "start_angle": 0.0,
+      "arc_sweep": 3.4,
+      "clockwise": true,
+      "swing_duration": 0.16,
+      "simultaneous": false,
+      "depth_split": true
+    },
+    {
+      "center": [
+        114.15206827269857,
+        55.6
+      ],
+      "ellipse_scale": [
+        1.0,
+        0.27
+      ],
+      "tilt_rad": 0.0,
+      "start_angle": 2.4,
+      "arc_sweep": 3.9,
+      "clockwise": true,
+      "swing_duration": 0.16,
+      "simultaneous": false,
+      "depth_split": true
+    },
+    {
+      "center": [
+        114.99872080912452,
+        47.2
+      ],
+      "ellipse_scale": [
+        1.0,
+        0.27
+      ],
+      "tilt_rad": 0.0,
+      "start_angle": 4.8,
+      "arc_sweep": 4.4,
+      "clockwise": true,
+      "swing_duration": 0.16,
+      "simultaneous": false,
+      "depth_split": true
+    },
+    {
+      "center": [
+        114.02638954165346,
+        38.8
+      ],
+      "ellipse_scale": [
+        1.0,
+        0.27
+      ],
+      "tilt_rad": 0.0,
+      "start_angle": 7.199999999999999,
+      "arc_sweep": 3.4,
+      "clockwise": true,
+      "swing_duration": 0.16,
+      "simultaneous": false,
+      "depth_split": true
+    },
+    {
+      "center": [
+        111.82487756971726,
+        30.4
+      ],
+      "ellipse_scale": [
+        1.0,
+        0.27
+      ],
+      "tilt_rad": 0.0,
+      "start_angle": 9.6,
+      "arc_sweep": 3.9,
+      "clockwise": true,
+      "swing_duration": 0.16,
+      "simultaneous": false,
+      "depth_split": true
+    },
+    {
+      "center": [
+        109.72959251407622,
+        22.0
+      ],
+      "ellipse_scale": [
+        1.0,
+        0.27
+      ],
+      "tilt_rad": 0.0,
+      "start_angle": 12.0,
+      "arc_sweep": 4.4,
+      "clockwise": true,
+      "swing_duration": 0.16,
+      "simultaneous": false,
+      "depth_split": true
+    },
+    {
+      "center": [
+        109.01150617349248,
+        13.599999999999994
+      ],
+      "ellipse_scale": [
+        1.0,
+        0.27
+      ],
+      "tilt_rad": 0.0,
+      "start_angle": 14.399999999999999,
+      "arc_sweep": 3.4,
+      "clockwise": true,
+      "swing_duration": 0.16,
+      "simultaneous": false,
+      "depth_split": true
+    },
+    {
+      "center": [
+        110.10620008638304,
+        5.199999999999989
+      ],
+      "ellipse_scale": [
+        1.0,
+        0.27
+      ],
+      "tilt_rad": 0.0,
+      "start_angle": 16.8,
+      "arc_sweep": 3.9,
+      "clockwise": true,
+      "swing_duration": 0.16,
+      "simultaneous": false,
+      "depth_split": true
+    },
+    {
+      "center": [
+        112.34964761455149,
+        -3.200000000000003
+      ],
+      "ellipse_scale": [
+        1.0,
+        0.27
+      ],
+      "tilt_rad": 0.0,
+      "start_angle": 19.2,
+      "arc_sweep": 4.4,
+      "clockwise": true,
+      "swing_duration": 0.16,
+      "simultaneous": false,
+      "depth_split": true
+    },
+    {
+      "center": [
+        112.0,
+        56.0
+      ],
+      "ellipse_scale": [
+        1.0,
+        0.3
+      ],
+      "tilt_rad": 0.0,
+      "start_angle": -2.6,
+      "arc_sweep": 2.7,
+      "clockwise": true,
+      "swing_duration": 0.09,
+      "simultaneous": false,
+      "depth_split": true
+    },
+    {
+      "center": [
+        112.0,
+        34.0
+      ],
+      "ellipse_scale": [
+        1.0,
+        0.3
+      ],
+      "tilt_rad": 0.0,
+      "start_angle": -0.4,
+      "arc_sweep": 2.7,
+      "clockwise": true,
+      "swing_duration": 0.09,
+      "simultaneous": false,
+      "depth_split": true
+    },
+    {
+      "center": [
+        112.0,
+        14.0
+      ],
+      "ellipse_scale": [
+        1.0,
+        0.3
+      ],
+      "tilt_rad": 0.0,
+      "start_angle": 1.6,
+      "arc_sweep": 2.7,
+      "clockwise": true,
+      "swing_duration": 0.09,
+      "simultaneous": false,
+      "depth_split": true
+    }
+  ],
+  "light": {
+    "color": [
+      140,
+      168,
+      160
+    ],
+    "radius": 42.0,
+    "intensity": 0.14,
+    "peak_time": 0.52,
+    "center": [
+      104.0,
+      54.0
+    ],
+    "reflection_col": 16
+  },
+  "ca_roi": null,
+  "ca_peak_frame": null,
+  "bloom_strength": 0.0,
+  "impact": {
+    "hitstop_frame": 12,
+    "hitstop_hold_frames": 2,
+    "flash_frames": 1,
+    "flash_col": 11,
+    "accent_col": 14,
+    "shake_px": 1
+  },
+  "layers": [
+    {
+      "id": "waterline_0",
+      "label": "Broken Waterline",
+      "traj_index": 1,
+      "profile": {
+        "radius": 1.0,
+        "bulge_amp": 0.0,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "uniform",
+        "w": 1.0
+      },
+      "delay": 0.02,
+      "lifetime": 0.34,
+      "easing": "ease_in_quad",
+      "ramp": [
+        52,
+        16,
+        15
+      ],
+      "blend": "opaque",
+      "depth": "back",
+      "seed": 5,
+      "kind": {
+        "kind": "expanding_ring",
+        "r_start": 30.0,
+        "r_end": 17.0,
+        "thickness": 1.1,
+        "wave_amp": 0.3,
+        "wave_freq": 5.0,
+        "dash_count": 9,
+        "dash_duty": 0.34,
+        "rot_speed": -1.6
+      }
+    },
+    {
+      "id": "waterline_1",
+      "label": "Broken Waterline",
+      "traj_index": 1,
+      "profile": {
+        "radius": 1.0,
+        "bulge_amp": 0.0,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "uniform",
+        "w": 1.0
+      },
+      "delay": 0.1,
+      "lifetime": 0.34,
+      "easing": "ease_in_quad",
+      "ramp": [
+        52,
+        16,
+        15
+      ],
+      "blend": "opaque",
+      "depth": "back",
+      "seed": 6,
+      "kind": {
+        "kind": "expanding_ring",
+        "r_start": 40.0,
+        "r_end": 24.0,
+        "thickness": 1.1,
+        "wave_amp": 0.3,
+        "wave_freq": 5.0,
+        "dash_count": 11,
+        "dash_duty": 0.34,
+        "rot_speed": -1.6
+      }
+    },
+    {
+      "id": "waterline_2",
+      "label": "Broken Waterline",
+      "traj_index": 1,
+      "profile": {
+        "radius": 1.0,
+        "bulge_amp": 0.0,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "uniform",
+        "w": 1.0
+      },
+      "delay": 0.3,
+      "lifetime": 0.34,
+      "easing": "ease_in_quad",
+      "ramp": [
+        52,
+        16,
+        15
+      ],
+      "blend": "opaque",
+      "depth": "back",
+      "seed": 7,
+      "kind": {
+        "kind": "expanding_ring",
+        "r_start": 22.0,
+        "r_end": 30.0,
+        "thickness": 1.1,
+        "wave_amp": 0.3,
+        "wave_freq": 5.0,
+        "dash_count": 13,
+        "dash_duty": 0.34,
+        "rot_speed": -1.6
+      }
+    },
+    {
+      "id": "thread_0",
+      "label": "Turning Thread",
+      "traj_index": 2,
+      "profile": {
+        "radius": 16.254630095468585,
+        "bulge_amp": 1.0,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "asymmetric_power",
+        "w_max": 4.0,
+        "p_tail": 2.2,
+        "p_head": 0.9
+      },
+      "delay": 0.05,
+      "lifetime": 0.4,
+      "easing": "ease_out_cubic",
+      "ramp": [
+        0,
+        16,
+        15,
+        14
+      ],
+      "blend": "opaque",
+      "depth": "both",
+      "seed": 30,
+      "kind": {
+        "kind": "polar_band",
+        "radial_shift": 0.0,
+        "warp_amp": 0.6,
+        "warp_freq_u": 6.0,
+        "warp_scroll": 2.2,
+        "dissolve_start": 0.5,
+        "dissolve_freq": 12.0,
+        "core_bias": 0.78,
+        "scanline_step": null
+      }
+    },
+    {
+      "id": "thread_1",
+      "label": "Turning Thread",
+      "traj_index": 3,
+      "profile": {
+        "radius": 18.306613339212653,
+        "bulge_amp": 1.0,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "asymmetric_power",
+        "w_max": 2.6,
+        "p_tail": 2.2,
+        "p_head": 0.9
+      },
+      "delay": 0.07200000000000001,
+      "lifetime": 0.4,
+      "easing": "ease_out_cubic",
+      "ramp": [
+        52,
+        50,
+        16,
+        15
+      ],
+      "blend": "opaque",
+      "depth": "both",
+      "seed": 31,
+      "kind": {
+        "kind": "polar_band",
+        "radial_shift": 0.0,
+        "warp_amp": 0.6,
+        "warp_freq_u": 6.0,
+        "warp_scroll": 2.2,
+        "dissolve_start": 0.5,
+        "dissolve_freq": 12.0,
+        "core_bias": 0.78,
+        "scanline_step": null
+      }
+    },
+    {
+      "id": "thread_2",
+      "label": "Turning Thread",
+      "traj_index": 4,
+      "profile": {
+        "radius": 20.779017207973645,
+        "bulge_amp": 1.0,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "asymmetric_power",
+        "w_max": 2.6,
+        "p_tail": 2.2,
+        "p_head": 0.9
+      },
+      "delay": 0.094,
+      "lifetime": 0.4,
+      "easing": "ease_out_cubic",
+      "ramp": [
+        52,
+        50,
+        16,
+        15
+      ],
+      "blend": "opaque",
+      "depth": "both",
+      "seed": 32,
+      "kind": {
+        "kind": "polar_band",
+        "radial_shift": 0.0,
+        "warp_amp": 0.6,
+        "warp_freq_u": 6.0,
+        "warp_scroll": 2.2,
+        "dissolve_start": 0.5,
+        "dissolve_freq": 12.0,
+        "core_bias": 0.78,
+        "scanline_step": null
+      }
+    },
+    {
+      "id": "thread_3",
+      "label": "Turning Thread",
+      "traj_index": 5,
+      "profile": {
+        "radius": 23.568023155681317,
+        "bulge_amp": 1.0,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "asymmetric_power",
+        "w_max": 4.0,
+        "p_tail": 2.2,
+        "p_head": 0.9
+      },
+      "delay": 0.116,
+      "lifetime": 0.4,
+      "easing": "ease_out_cubic",
+      "ramp": [
+        0,
+        16,
+        15,
+        14
+      ],
+      "blend": "opaque",
+      "depth": "both",
+      "seed": 33,
+      "kind": {
+        "kind": "polar_band",
+        "radial_shift": 0.0,
+        "warp_amp": 0.6,
+        "warp_freq_u": 6.0,
+        "warp_scroll": 2.2,
+        "dissolve_start": 0.5,
+        "dissolve_freq": 12.0,
+        "core_bias": 0.78,
+        "scanline_step": null
+      }
+    },
+    {
+      "id": "thread_4",
+      "label": "Turning Thread",
+      "traj_index": 6,
+      "profile": {
+        "radius": 26.617701531187667,
+        "bulge_amp": 1.0,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "asymmetric_power",
+        "w_max": 2.6,
+        "p_tail": 2.2,
+        "p_head": 0.9
+      },
+      "delay": 0.138,
+      "lifetime": 0.4,
+      "easing": "ease_out_cubic",
+      "ramp": [
+        52,
+        50,
+        16,
+        15
+      ],
+      "blend": "opaque",
+      "depth": "both",
+      "seed": 34,
+      "kind": {
+        "kind": "polar_band",
+        "radial_shift": 0.0,
+        "warp_amp": 0.6,
+        "warp_freq_u": 6.0,
+        "warp_scroll": 2.2,
+        "dissolve_start": 0.5,
+        "dissolve_freq": 12.0,
+        "core_bias": 0.78,
+        "scanline_step": null
+      }
+    },
+    {
+      "id": "thread_5",
+      "label": "Turning Thread",
+      "traj_index": 7,
+      "profile": {
+        "radius": 29.89202389484685,
+        "bulge_amp": 1.0,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "asymmetric_power",
+        "w_max": 2.6,
+        "p_tail": 2.2,
+        "p_head": 0.9
+      },
+      "delay": 0.15999999999999998,
+      "lifetime": 0.4,
+      "easing": "ease_out_cubic",
+      "ramp": [
+        52,
+        50,
+        16,
+        15
+      ],
+      "blend": "opaque",
+      "depth": "both",
+      "seed": 35,
+      "kind": {
+        "kind": "polar_band",
+        "radial_shift": 0.0,
+        "warp_amp": 0.6,
+        "warp_freq_u": 6.0,
+        "warp_scroll": 2.2,
+        "dissolve_start": 0.5,
+        "dissolve_freq": 12.0,
+        "core_bias": 0.78,
+        "scanline_step": null
+      }
+    },
+    {
+      "id": "thread_6",
+      "label": "Turning Thread",
+      "traj_index": 8,
+      "profile": {
+        "radius": 33.36544949306653,
+        "bulge_amp": 1.0,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "asymmetric_power",
+        "w_max": 4.0,
+        "p_tail": 2.2,
+        "p_head": 0.9
+      },
+      "delay": 0.182,
+      "lifetime": 0.4,
+      "easing": "ease_out_cubic",
+      "ramp": [
+        0,
+        16,
+        15,
+        14
+      ],
+      "blend": "opaque",
+      "depth": "both",
+      "seed": 36,
+      "kind": {
+        "kind": "polar_band",
+        "radial_shift": 0.0,
+        "warp_amp": 0.6,
+        "warp_freq_u": 6.0,
+        "warp_scroll": 2.2,
+        "dissolve_start": 0.5,
+        "dissolve_freq": 12.0,
+        "core_bias": 0.78,
+        "scanline_step": null
+      }
+    },
+    {
+      "id": "thread_7",
+      "label": "Turning Thread",
+      "traj_index": 9,
+      "profile": {
+        "radius": 37.018738965279375,
+        "bulge_amp": 1.0,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "asymmetric_power",
+        "w_max": 2.6,
+        "p_tail": 2.2,
+        "p_head": 0.9
+      },
+      "delay": 0.20400000000000001,
+      "lifetime": 0.4,
+      "easing": "ease_out_cubic",
+      "ramp": [
+        52,
+        50,
+        16,
+        15
+      ],
+      "blend": "opaque",
+      "depth": "both",
+      "seed": 37,
+      "kind": {
+        "kind": "polar_band",
+        "radial_shift": 0.0,
+        "warp_amp": 0.6,
+        "warp_freq_u": 6.0,
+        "warp_scroll": 2.2,
+        "dissolve_start": 0.5,
+        "dissolve_freq": 12.0,
+        "core_bias": 0.78,
+        "scanline_step": null
+      }
+    },
+    {
+      "id": "thread_8",
+      "label": "Turning Thread",
+      "traj_index": 10,
+      "profile": {
+        "radius": 40.83677501007972,
+        "bulge_amp": 1.0,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "asymmetric_power",
+        "w_max": 2.6,
+        "p_tail": 2.2,
+        "p_head": 0.9
+      },
+      "delay": 0.22599999999999998,
+      "lifetime": 0.4,
+      "easing": "ease_out_cubic",
+      "ramp": [
+        52,
+        50,
+        16,
+        15
+      ],
+      "blend": "opaque",
+      "depth": "both",
+      "seed": 38,
+      "kind": {
+        "kind": "polar_band",
+        "radial_shift": 0.0,
+        "warp_amp": 0.6,
+        "warp_freq_u": 6.0,
+        "warp_scroll": 2.2,
+        "dissolve_start": 0.5,
+        "dissolve_freq": 12.0,
+        "core_bias": 0.78,
+        "scanline_step": null
+      }
+    },
+    {
+      "id": "lash_0",
+      "label": "Beat Lash",
+      "traj_index": 11,
+      "profile": {
+        "radius": 52.0,
+        "bulge_amp": 1.6,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "asymmetric_power",
+        "w_max": 6.4,
+        "p_tail": 2.2,
+        "p_head": 0.9
+      },
+      "delay": 0.22,
+      "lifetime": 0.22,
+      "easing": "ease_out_cubic",
+      "ramp": [
+        0,
+        16,
+        15,
+        14
+      ],
+      "blend": "opaque",
+      "depth": "both",
+      "seed": 60,
+      "kind": {
+        "kind": "polar_band",
+        "radial_shift": 0.0,
+        "warp_amp": 0.6,
+        "warp_freq_u": 6.0,
+        "warp_scroll": 2.2,
+        "dissolve_start": 0.44,
+        "dissolve_freq": 12.0,
+        "core_bias": 0.78,
+        "scanline_step": null
+      }
+    },
+    {
+      "id": "slit_0",
+      "label": "Lash Ink Slit",
+      "traj_index": 11,
+      "profile": {
+        "radius": 51.0,
+        "bulge_amp": 1.6,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.08,
+        "u_end": 0.92,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "asymmetric_power",
+        "w_max": 4.0,
+        "p_tail": 2.2,
+        "p_head": 0.9
+      },
+      "delay": 0.23,
+      "lifetime": 0.21,
+      "easing": "ease_out_cubic",
+      "ramp": [
+        0
+      ],
+      "blend": "mask_erase",
+      "depth": "both",
+      "seed": 70,
+      "kind": {
+        "kind": "mask_cutout_arc",
+        "radial_shift": -0.4,
+        "groove_count": 2,
+        "groove_duty": 0.34,
+        "freq_u": 5.0
+      }
+    },
+    {
+      "id": "lash_1",
+      "label": "Beat Lash",
+      "traj_index": 12,
+      "profile": {
+        "radius": 52.0,
+        "bulge_amp": 1.6,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "asymmetric_power",
+        "w_max": 6.4,
+        "p_tail": 2.2,
+        "p_head": 0.9
+      },
+      "delay": 0.34,
+      "lifetime": 0.22,
+      "easing": "ease_out_cubic",
+      "ramp": [
+        0,
+        16,
+        15,
+        14
+      ],
+      "blend": "opaque",
+      "depth": "both",
+      "seed": 61,
+      "kind": {
+        "kind": "polar_band",
+        "radial_shift": 0.0,
+        "warp_amp": 0.6,
+        "warp_freq_u": 6.0,
+        "warp_scroll": 2.2,
+        "dissolve_start": 0.44,
+        "dissolve_freq": 12.0,
+        "core_bias": 0.78,
+        "scanline_step": null
+      }
+    },
+    {
+      "id": "slit_1",
+      "label": "Lash Ink Slit",
+      "traj_index": 12,
+      "profile": {
+        "radius": 51.0,
+        "bulge_amp": 1.6,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.08,
+        "u_end": 0.92,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "asymmetric_power",
+        "w_max": 4.0,
+        "p_tail": 2.2,
+        "p_head": 0.9
+      },
+      "delay": 0.35000000000000003,
+      "lifetime": 0.21,
+      "easing": "ease_out_cubic",
+      "ramp": [
+        0
+      ],
+      "blend": "mask_erase",
+      "depth": "both",
+      "seed": 71,
+      "kind": {
+        "kind": "mask_cutout_arc",
+        "radial_shift": -0.4,
+        "groove_count": 2,
+        "groove_duty": 0.34,
+        "freq_u": 5.0
+      }
+    },
+    {
+      "id": "lash_2",
+      "label": "Beat Lash",
+      "traj_index": 13,
+      "profile": {
+        "radius": 52.0,
+        "bulge_amp": 1.6,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "asymmetric_power",
+        "w_max": 6.4,
+        "p_tail": 2.2,
+        "p_head": 0.9
+      },
+      "delay": 0.46,
+      "lifetime": 0.22,
+      "easing": "ease_out_cubic",
+      "ramp": [
+        0,
+        16,
+        15,
+        14
+      ],
+      "blend": "opaque",
+      "depth": "both",
+      "seed": 62,
+      "kind": {
+        "kind": "polar_band",
+        "radial_shift": 0.0,
+        "warp_amp": 0.6,
+        "warp_freq_u": 6.0,
+        "warp_scroll": 2.2,
+        "dissolve_start": 0.44,
+        "dissolve_freq": 12.0,
+        "core_bias": 0.78,
+        "scanline_step": null
+      }
+    },
+    {
+      "id": "slit_2",
+      "label": "Lash Ink Slit",
+      "traj_index": 13,
+      "profile": {
+        "radius": 51.0,
+        "bulge_amp": 1.6,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.08,
+        "u_end": 0.92,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "asymmetric_power",
+        "w_max": 4.0,
+        "p_tail": 2.2,
+        "p_head": 0.9
+      },
+      "delay": 0.47000000000000003,
+      "lifetime": 0.21,
+      "easing": "ease_out_cubic",
+      "ramp": [
+        0
+      ],
+      "blend": "mask_erase",
+      "depth": "both",
+      "seed": 72,
+      "kind": {
+        "kind": "mask_cutout_arc",
+        "radial_shift": -0.4,
+        "groove_count": 2,
+        "groove_duty": 0.34,
+        "freq_u": 5.0
+      }
+    },
+    {
+      "id": "drops",
+      "label": "Sparse Brine",
+      "traj_index": 1,
+      "profile": {
+        "radius": 30.0,
+        "bulge_amp": 0.0,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "uniform",
+        "w": 1.0
+      },
+      "delay": 0.34,
+      "lifetime": 0.3,
+      "easing": "ease_in_quad",
+      "ramp": [
+        16,
+        15,
+        14
+      ],
+      "blend": "opaque",
+      "depth": "front",
+      "seed": 91,
+      "kind": {
+        "kind": "tangential_sparks",
+        "count": 10,
+        "speed_min": 8.0,
+        "speed_max": 18.0,
+        "radial_drift": 10.0,
+        "streak_len": 2.6,
+        "spark_life": 0.26,
+        "emit_r_jitter": 6.0,
+        "inward_mode": false
+      }
+    }
+  ]
+}

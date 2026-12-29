@@ -1,0 +1,338 @@
+{
+  "id": "byeolungeom_cloud_slash",
+  "short": "byeolungeom_cloud",
+  "label": "Byeolungeom - Cloud Slash (4-Segment Knot + Refraction)",
+  "subtitle": "Low rise -> CCW overhead cloud loop -> knot cut (hitstop+refraction) -> advancing surge",
+  "width": 192,
+  "height": 112,
+  "bar": 6,
+  "floor_y": 72,
+  "stage_variant": 0,
+  "with_moon": true,
+  "actor": "ronin_dancer",
+  "peak_frame": 19,
+  "frame_count": 40,
+  "trajectories": [
+    { "center": [78.0, 58.0], "ellipse_scale": [1.0, 0.22], "tilt_rad": 0.0, "start_angle": 2.95, "arc_sweep": 0.75, "clockwise": false, "swing_duration": 0.08, "simultaneous": false, "depth_split": false },
+    { "center": [52.0, 19.0], "ellipse_scale": [1.08, 0.96], "tilt_rad": 0.0, "start_angle": 2.02, "arc_sweep": 1.48, "clockwise": false, "swing_duration": 0.14, "simultaneous": false, "depth_split": false },
+    { "center": [85.78, 36.22], "ellipse_scale": [1.14, 0.92], "tilt_rad": 0.0, "start_angle": 0.62, "arc_sweep": 4.22, "clockwise": false, "swing_duration": 0.21, "simultaneous": false, "depth_split": false },
+    { "center": [110.33, 25.31], "ellipse_scale": [1.08, 0.92], "tilt_rad": 0.0, "start_angle": 2.68, "arc_sweep": 1.18, "clockwise": false, "swing_duration": 0.14, "simultaneous": false, "depth_split": false },
+    { "center": [144.92, 64.45], "ellipse_scale": [1.28, 0.22], "tilt_rad": 0.0, "start_angle": 2.62, "arc_sweep": 2.12, "clockwise": false, "swing_duration": 0.14, "simultaneous": false, "depth_split": false }
+  ],
+  "light": { "color": [126, 224, 220], "radius": 68.0, "intensity": 0.36, "peak_time": 0.48, "center": [87.5, 62.7], "reflection_col": 37 },
+  "ca_roi": [18, 10, 166, 86],
+  "ca_peak_frame": 18,
+  "bloom_strength": 0.9,
+  "impact": { "hitstop_frame": 17, "hitstop_hold_frames": 3, "flash_frames": 2, "flash_col": 11, "accent_col": 39, "shake_px": 1 },
+  "layers": [
+    {
+      "id": "draw_glint", "label": "Horizontal Draw Glint", "traj_index": 0,
+      "profile": { "radius": 12.0, "bulge_amp": 0.0, "offset_xy": [10.0, 2.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.01, "lifetime": 0.11, "easing": "ease_in_quad",
+      "ramp": [40, 12, 11, 59], "blend": "opaque", "depth": "front", "seed": 11,
+      "kind": { "kind": "anticipation_core", "r_start": 6.5, "r_end": 0.6, "at_arc_start": true, "star_arms": 4, "flash_boost": 5.0 }
+    },
+    {
+      "id": "s0_shadow", "label": "S0 Rise Shadow", "traj_index": 1,
+      "profile": { "radius": 57.5, "bulge_amp": 2.2, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "asymmetric_power", "w_max": 14.0, "p_tail": 1.8, "p_head": 0.85 },
+      "delay": 0.08, "lifetime": 0.43, "easing": "ease_in_quad",
+      "ramp": [1, 33, 49], "blend": "shadow_tint", "depth": "back", "seed": 101,
+      "kind": { "kind": "shadow_arc", "radial_shift": 1.0, "dither_edge": true }
+    },
+    {
+      "id": "s0_band", "label": "S0 Rise Cloud Band", "traj_index": 1,
+      "profile": { "radius": 56.0, "bulge_amp": 2.2, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "asymmetric_power", "w_max": 9.5, "p_tail": 2.0, "p_head": 0.9 },
+      "delay": 0.08, "lifetime": 0.38, "easing": "ease_out_cubic",
+      "ramp": [33, 34, 35, 36, 37, 38], "blend": "opaque", "depth": "front", "seed": 107,
+      "kind": { "kind": "polar_band", "radial_shift": 0.0, "warp_amp": 1.15, "warp_freq_u": 6.5, "warp_scroll": 3.8, "dissolve_start": 0.56, "dissolve_freq": 11.0, "core_bias": 0.78, "scanline_step": null }
+    },
+    {
+      "id": "s0_brush", "label": "S0 Rise Filaments", "traj_index": 1,
+      "profile": { "radius": 55.5, "bulge_amp": 2.2, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "asymmetric_power", "w_max": 9.0, "p_tail": 1.9, "p_head": 0.85 },
+      "delay": 0.09, "lifetime": 0.41, "easing": "ease_out_cubic",
+      "ramp": [36, 37, 39, 11], "blend": "opaque", "depth": "front", "seed": 113,
+      "kind": { "kind": "brush_strokes", "freq_u": 1.8, "freq_v": 4.4, "threshold": 0.34, "scroll_u": 2.4, "dissolve_start": 0.48, "radial_shift": 0.0, "streak_harmonics": 0.65 }
+    },
+    {
+      "id": "s0_erase", "label": "S0 Rise MaskErase", "traj_index": 1,
+      "profile": { "radius": 55.2, "bulge_amp": 2.2, "offset_xy": [0.0, 0.0], "u_start": 0.06, "u_end": 0.94, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "asymmetric_power", "w_max": 6.5, "p_tail": 2.0, "p_head": 0.9 },
+      "delay": 0.095, "lifetime": 0.40, "easing": "ease_out_cubic",
+      "ramp": [1], "blend": "mask_erase", "depth": "front", "seed": 119,
+      "kind": { "kind": "mask_cutout_arc", "radial_shift": -0.8, "groove_count": 2, "groove_duty": 0.22, "freq_u": 3.8 }
+    },
+    {
+      "id": "s0_edge", "label": "S0 Rise Razor Edge", "traj_index": 1,
+      "profile": { "radius": 56.0, "bulge_amp": 2.2, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.7 },
+      "delay": 0.08, "lifetime": 0.31, "easing": "ease_in_quad",
+      "ramp": [39, 40, 12, 11], "blend": "opaque", "depth": "front", "seed": 123,
+      "kind": { "kind": "cutting_edge", "sigma": 1.25, "radial_shift": 0.35, "doppler_bias": 0.26 }
+    },
+    {
+      "id": "s0_glow", "label": "S0 Rise Glow", "traj_index": 1,
+      "profile": { "radius": 56.0, "bulge_amp": 2.2, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "asymmetric_power", "w_max": 6.5, "p_tail": 2.1, "p_head": 0.85 },
+      "delay": 0.08, "lifetime": 0.38, "easing": "ease_out_cubic",
+      "ramp": [34, 35, 36, 37, 38], "blend": { "hue_locked_add": "secondary" }, "depth": "both", "seed": 129,
+      "kind": { "kind": "glow_halo", "spread": 4.2, "strength": 0.36, "radial_shift": 0.3, "point_mode": false, "point_radius": 0.0, "use_bayer": true }
+    },
+    {
+      "id": "s0_sparks", "label": "S0 Rise Sparks", "traj_index": 1,
+      "profile": { "radius": 57.0, "bulge_amp": 2.2, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.09, "lifetime": 0.56, "easing": "ease_out_cubic",
+      "ramp": [38, 39, 40, 11], "blend": "opaque", "depth": "front", "seed": 137,
+      "kind": { "kind": "tangential_sparks", "count": 22, "speed_min": 10.0, "speed_max": 19.0, "radial_drift": 7.5, "streak_len": 3.4, "spark_life": 0.28, "emit_r_jitter": 3.5, "inward_mode": false }
+    },
+
+    {
+      "id": "s1_shadow", "label": "S1 Cloud Loop Shadow", "traj_index": 2,
+      "profile": { "radius": 21.0, "bulge_amp": 1.8, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "asymmetric_power", "w_max": 13.0, "p_tail": 1.8, "p_head": 0.85 },
+      "delay": 0.20, "lifetime": 0.41, "easing": "ease_in_quad",
+      "ramp": [1, 33, 49], "blend": "shadow_tint", "depth": "back", "seed": 201,
+      "kind": { "kind": "shadow_arc", "radial_shift": 1.0, "dither_edge": true }
+    },
+    {
+      "id": "s1_echo", "label": "S1 Loop Scanline Echo", "traj_index": 2,
+      "profile": { "radius": 24.0, "bulge_amp": 1.5, "offset_xy": [0.0, -1.5], "u_start": 0.05, "u_end": 0.95, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "sin_gamma", "w_max": 4.5, "gamma": 1.15 },
+      "delay": 0.23, "lifetime": 0.32, "easing": "ease_out_cubic",
+      "ramp": [26, 27, 28, 30], "blend": "opaque", "depth": "back", "seed": 281,
+      "kind": { "kind": "polar_band", "radial_shift": 0.0, "warp_amp": 0.9, "warp_freq_u": 5.0, "warp_scroll": 3.0, "dissolve_start": 0.45, "dissolve_freq": 10.0, "core_bias": 0.72, "scanline_step": 2 }
+    },
+    {
+      "id": "s1_band", "label": "S1 Cloud Loop Band", "traj_index": 2,
+      "profile": { "radius": 19.5, "bulge_amp": 1.8, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "asymmetric_power", "w_max": 8.5, "p_tail": 2.0, "p_head": 0.9 },
+      "delay": 0.20, "lifetime": 0.36, "easing": "ease_out_cubic",
+      "ramp": [18, 19, 20, 21, 38, 39], "blend": "opaque", "depth": "front", "seed": 207,
+      "kind": { "kind": "polar_band", "radial_shift": 0.0, "warp_amp": 1.15, "warp_freq_u": 6.5, "warp_scroll": 3.8, "dissolve_start": 0.56, "dissolve_freq": 11.0, "core_bias": 0.78, "scanline_step": null }
+    },
+    {
+      "id": "s1_brush", "label": "S1 Loop Filaments", "traj_index": 2,
+      "profile": { "radius": 19.0, "bulge_amp": 1.8, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "asymmetric_power", "w_max": 8.1, "p_tail": 1.9, "p_head": 0.85 },
+      "delay": 0.21, "lifetime": 0.39, "easing": "ease_out_cubic",
+      "ramp": [21, 22, 39, 11], "blend": "opaque", "depth": "front", "seed": 213,
+      "kind": { "kind": "brush_strokes", "freq_u": 1.8, "freq_v": 4.4, "threshold": 0.34, "scroll_u": 2.4, "dissolve_start": 0.48, "radial_shift": 0.0, "streak_harmonics": 0.65 }
+    },
+    {
+      "id": "s1_erase", "label": "S1 Loop MaskErase", "traj_index": 2,
+      "profile": { "radius": 18.7, "bulge_amp": 1.8, "offset_xy": [0.0, 0.0], "u_start": 0.06, "u_end": 0.94, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "asymmetric_power", "w_max": 5.8, "p_tail": 2.0, "p_head": 0.9 },
+      "delay": 0.215, "lifetime": 0.38, "easing": "ease_out_cubic",
+      "ramp": [1], "blend": "mask_erase", "depth": "front", "seed": 219,
+      "kind": { "kind": "mask_cutout_arc", "radial_shift": -0.8, "groove_count": 2, "groove_duty": 0.22, "freq_u": 3.8 }
+    },
+    {
+      "id": "s1_edge", "label": "S1 Loop Razor Edge", "traj_index": 2,
+      "profile": { "radius": 19.5, "bulge_amp": 1.8, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.7 },
+      "delay": 0.20, "lifetime": 0.30, "easing": "ease_in_quad",
+      "ramp": [39, 40, 12, 11], "blend": "opaque", "depth": "front", "seed": 223,
+      "kind": { "kind": "cutting_edge", "sigma": 1.25, "radial_shift": 0.35, "doppler_bias": 0.26 }
+    },
+    {
+      "id": "s1_glow", "label": "S1 Loop Glow", "traj_index": 2,
+      "profile": { "radius": 19.5, "bulge_amp": 1.8, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "asymmetric_power", "w_max": 6.0, "p_tail": 2.1, "p_head": 0.85 },
+      "delay": 0.20, "lifetime": 0.36, "easing": "ease_out_cubic",
+      "ramp": [34, 35, 36, 37, 38], "blend": { "hue_locked_add": "secondary" }, "depth": "both", "seed": 229,
+      "kind": { "kind": "glow_halo", "spread": 4.2, "strength": 0.36, "radial_shift": 0.3, "point_mode": false, "point_radius": 0.0, "use_bayer": true }
+    },
+    {
+      "id": "s1_sparks", "label": "S1 Loop Sparks", "traj_index": 2,
+      "profile": { "radius": 20.5, "bulge_amp": 1.8, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.21, "lifetime": 0.56, "easing": "ease_out_cubic",
+      "ramp": [38, 39, 40, 11], "blend": "opaque", "depth": "front", "seed": 237,
+      "kind": { "kind": "tangential_sparks", "count": 26, "speed_min": 10.0, "speed_max": 19.0, "radial_drift": 7.5, "streak_len": 3.4, "spark_life": 0.30, "emit_r_jitter": 3.5, "inward_mode": false }
+    },
+
+    {
+      "id": "s2_shadow", "label": "S2 Cross Cut Shadow", "traj_index": 3,
+      "profile": { "radius": 47.5, "bulge_amp": 2.6, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "asymmetric_power", "w_max": 15.5, "p_tail": 1.8, "p_head": 0.85 },
+      "delay": 0.39, "lifetime": 0.35, "easing": "ease_in_quad",
+      "ramp": [1, 33, 49], "blend": "shadow_tint", "depth": "back", "seed": 301,
+      "kind": { "kind": "shadow_arc", "radial_shift": 1.0, "dither_edge": true }
+    },
+    {
+      "id": "s2_band", "label": "S2 Cross Cut Band", "traj_index": 3,
+      "profile": { "radius": 46.0, "bulge_amp": 2.6, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "asymmetric_power", "w_max": 11.0, "p_tail": 2.0, "p_head": 0.9 },
+      "delay": 0.39, "lifetime": 0.30, "easing": "ease_out_cubic",
+      "ramp": [34, 35, 36, 38, 39, 40], "blend": "opaque", "depth": "front", "seed": 307,
+      "kind": { "kind": "polar_band", "radial_shift": 0.0, "warp_amp": 1.15, "warp_freq_u": 6.5, "warp_scroll": 3.8, "dissolve_start": 0.56, "dissolve_freq": 11.0, "core_bias": 0.78, "scanline_step": null }
+    },
+    {
+      "id": "s2_brush", "label": "S2 Cross Filaments", "traj_index": 3,
+      "profile": { "radius": 45.5, "bulge_amp": 2.6, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "asymmetric_power", "w_max": 10.4, "p_tail": 1.9, "p_head": 0.85 },
+      "delay": 0.40, "lifetime": 0.33, "easing": "ease_out_cubic",
+      "ramp": [37, 39, 40, 11], "blend": "opaque", "depth": "front", "seed": 313,
+      "kind": { "kind": "brush_strokes", "freq_u": 1.8, "freq_v": 4.4, "threshold": 0.34, "scroll_u": 2.4, "dissolve_start": 0.48, "radial_shift": 0.0, "streak_harmonics": 0.65 }
+    },
+    {
+      "id": "s2_erase", "label": "S2 Cross MaskErase", "traj_index": 3,
+      "profile": { "radius": 45.2, "bulge_amp": 2.6, "offset_xy": [0.0, 0.0], "u_start": 0.06, "u_end": 0.94, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "asymmetric_power", "w_max": 7.5, "p_tail": 2.0, "p_head": 0.9 },
+      "delay": 0.405, "lifetime": 0.32, "easing": "ease_out_cubic",
+      "ramp": [1], "blend": "mask_erase", "depth": "front", "seed": 319,
+      "kind": { "kind": "mask_cutout_arc", "radial_shift": -0.8, "groove_count": 2, "groove_duty": 0.22, "freq_u": 3.8 }
+    },
+    {
+      "id": "s2_edge", "label": "S2 Cross Razor Edge", "traj_index": 3,
+      "profile": { "radius": 46.0, "bulge_amp": 2.6, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 2.1 },
+      "delay": 0.39, "lifetime": 0.25, "easing": "ease_in_quad",
+      "ramp": [39, 40, 12, 11], "blend": "opaque", "depth": "front", "seed": 323,
+      "kind": { "kind": "cutting_edge", "sigma": 1.25, "radial_shift": 0.35, "doppler_bias": 0.26 }
+    },
+    {
+      "id": "s2_glow", "label": "S2 Cross Glow", "traj_index": 3,
+      "profile": { "radius": 46.0, "bulge_amp": 2.6, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "asymmetric_power", "w_max": 7.5, "p_tail": 2.1, "p_head": 0.85 },
+      "delay": 0.39, "lifetime": 0.30, "easing": "ease_out_cubic",
+      "ramp": [34, 35, 36, 37, 38], "blend": { "hue_locked_add": "secondary" }, "depth": "both", "seed": 329,
+      "kind": { "kind": "glow_halo", "spread": 5.0, "strength": 0.44, "radial_shift": 0.3, "point_mode": false, "point_radius": 0.0, "use_bayer": true }
+    },
+    {
+      "id": "s2_sparks", "label": "S2 Cross Sparks", "traj_index": 3,
+      "profile": { "radius": 47.0, "bulge_amp": 2.6, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.40, "lifetime": 0.48, "easing": "ease_out_cubic",
+      "ramp": [59, 60, 40, 11], "blend": "opaque", "depth": "front", "seed": 337,
+      "kind": { "kind": "tangential_sparks", "count": 28, "speed_min": 10.0, "speed_max": 24.0, "radial_drift": 7.5, "streak_len": 4.5, "spark_life": 0.30, "emit_r_jitter": 3.5, "inward_mode": false }
+    },
+
+    {
+      "id": "s3_shadow", "label": "S3 Surge Shadow", "traj_index": 4,
+      "profile": { "radius": 29.5, "bulge_amp": 1.5, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "asymmetric_power", "w_max": 15.0, "p_tail": 1.8, "p_head": 0.85 },
+      "delay": 0.50, "lifetime": 0.35, "easing": "ease_in_quad",
+      "ramp": [1, 33, 49], "blend": "shadow_tint", "depth": "back", "seed": 401,
+      "kind": { "kind": "shadow_arc", "radial_shift": 1.0, "dither_edge": true }
+    },
+    {
+      "id": "s3_band", "label": "S3 Advancing Cloud Band", "traj_index": 4,
+      "profile": { "radius": 28.0, "bulge_amp": 1.5, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "asymmetric_power", "w_max": 11.5, "p_tail": 2.0, "p_head": 0.9 },
+      "delay": 0.50, "lifetime": 0.30, "easing": "ease_out_cubic",
+      "ramp": [19, 20, 37, 38, 39, 40], "blend": "opaque", "depth": "front", "seed": 407,
+      "kind": { "kind": "polar_band", "radial_shift": 0.0, "warp_amp": 1.25, "warp_freq_u": 6.5, "warp_scroll": 3.8, "dissolve_start": 0.56, "dissolve_freq": 11.0, "core_bias": 0.78, "scanline_step": null }
+    },
+    {
+      "id": "s3_brush", "label": "S3 Surge Filaments", "traj_index": 4,
+      "profile": { "radius": 27.5, "bulge_amp": 1.5, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "asymmetric_power", "w_max": 10.5, "p_tail": 1.9, "p_head": 0.85 },
+      "delay": 0.51, "lifetime": 0.33, "easing": "ease_out_cubic",
+      "ramp": [38, 39, 40, 11], "blend": "opaque", "depth": "front", "seed": 413,
+      "kind": { "kind": "brush_strokes", "freq_u": 1.8, "freq_v": 4.4, "threshold": 0.34, "scroll_u": 2.4, "dissolve_start": 0.48, "radial_shift": 0.0, "streak_harmonics": 0.65 }
+    },
+    {
+      "id": "s3_erase", "label": "S3 Surge MaskErase", "traj_index": 4,
+      "profile": { "radius": 27.2, "bulge_amp": 1.5, "offset_xy": [0.0, 0.0], "u_start": 0.06, "u_end": 0.94, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "asymmetric_power", "w_max": 7.5, "p_tail": 2.0, "p_head": 0.9 },
+      "delay": 0.515, "lifetime": 0.32, "easing": "ease_out_cubic",
+      "ramp": [1], "blend": "mask_erase", "depth": "front", "seed": 419,
+      "kind": { "kind": "mask_cutout_arc", "radial_shift": -0.8, "groove_count": 2, "groove_duty": 0.22, "freq_u": 3.8 }
+    },
+    {
+      "id": "s3_edge", "label": "S3 Surge Razor Edge", "traj_index": 4,
+      "profile": { "radius": 28.0, "bulge_amp": 1.5, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 2.1 },
+      "delay": 0.50, "lifetime": 0.25, "easing": "ease_in_quad",
+      "ramp": [39, 40, 12, 11], "blend": "opaque", "depth": "front", "seed": 423,
+      "kind": { "kind": "cutting_edge", "sigma": 1.25, "radial_shift": 0.35, "doppler_bias": 0.26 }
+    },
+    {
+      "id": "s3_glow", "label": "S3 Surge Glow", "traj_index": 4,
+      "profile": { "radius": 28.0, "bulge_amp": 1.5, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "asymmetric_power", "w_max": 7.2, "p_tail": 2.1, "p_head": 0.85 },
+      "delay": 0.50, "lifetime": 0.30, "easing": "ease_out_cubic",
+      "ramp": [34, 35, 36, 37, 38], "blend": { "hue_locked_add": "secondary" }, "depth": "both", "seed": 429,
+      "kind": { "kind": "glow_halo", "spread": 5.0, "strength": 0.44, "radial_shift": 0.3, "point_mode": false, "point_radius": 0.0, "use_bayer": true }
+    },
+    {
+      "id": "s3_sparks", "label": "S3 Surge Sparks", "traj_index": 4,
+      "profile": { "radius": 29.0, "bulge_amp": 1.5, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.51, "lifetime": 0.42, "easing": "ease_out_cubic",
+      "ramp": [59, 60, 40, 11], "blend": "opaque", "depth": "front", "seed": 437,
+      "kind": { "kind": "tangential_sparks", "count": 32, "speed_min": 10.0, "speed_max": 24.0, "radial_drift": 7.5, "streak_len": 4.5, "spark_life": 0.28, "emit_r_jitter": 3.5, "inward_mode": false }
+    },
+
+    {
+      "id": "ghost_0", "label": "Step Mirage 0", "traj_index": 1,
+      "profile": { "radius": 1.0, "bulge_amp": 0.0, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.24, "lifetime": 0.16, "easing": "ease_out_cubic",
+      "ramp": [36, 39], "blend": "opaque", "depth": "back", "seed": 500,
+      "kind": { "kind": "actor_ghost", "time_offset": -0.04, "dash_offset_xy": [-14.0, 0.0], "tint_index": 36, "scanline_step": 2, "use_bayer": true }
+    },
+    {
+      "id": "ghost_1", "label": "Step Mirage 1", "traj_index": 2,
+      "profile": { "radius": 1.0, "bulge_amp": 0.0, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.38, "lifetime": 0.16, "easing": "ease_out_cubic",
+      "ramp": [37, 39], "blend": "opaque", "depth": "back", "seed": 517,
+      "kind": { "kind": "actor_ghost", "time_offset": -0.04, "dash_offset_xy": [-9.0, 0.0], "tint_index": 37, "scanline_step": 2, "use_bayer": true }
+    },
+    {
+      "id": "ghost_2", "label": "Step Mirage 2", "traj_index": 4,
+      "profile": { "radius": 1.0, "bulge_amp": 0.0, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.50, "lifetime": 0.16, "easing": "ease_out_cubic",
+      "ramp": [39, 11], "blend": "opaque", "depth": "back", "seed": 534,
+      "kind": { "kind": "actor_ghost", "time_offset": -0.04, "dash_offset_xy": [-5.0, 0.0], "tint_index": 39, "scanline_step": null, "use_bayer": true }
+    },
+
+    {
+      "id": "knot_refraction", "label": "Knot Pixel Refraction Ring", "traj_index": 3,
+      "profile": { "radius": 1.0, "bulge_amp": 0.0, "offset_xy": [-22.84, 37.4], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.44, "lifetime": 0.24, "easing": "ease_out_cubic",
+      "ramp": [40, 11], "blend": "opaque", "depth": "front", "seed": 601,
+      "kind": { "kind": "distortion_ring", "r_start": 4.0, "r_end": 42.0, "thickness": 5.0, "shift_px": 2, "tangent_twist": 0.14, "crest_col": 40 }
+    },
+    {
+      "id": "surge_cutin", "label": "Advancing Cloud Cut-In", "traj_index": 4,
+      "profile": { "radius": 1.0, "bulge_amp": 0.0, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.49, "lifetime": 0.15, "easing": "spike_decay",
+      "ramp": [33, 35, 37, 39], "blend": "opaque", "depth": "front", "seed": 619,
+      "kind": { "kind": "cutin_band", "p0": [87.5, 62.7], "p1": [191.0, 67.4], "half_width": 3.4, "slit_col": 1, "core_col": 11, "glint_pos": [87.5, 62.7], "glint_col": 40 }
+    },
+    {
+      "id": "foam_shards", "label": "Salt Foam Shards", "traj_index": 4,
+      "profile": { "radius": 28.0, "bulge_amp": 0.0, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.44, "lifetime": 0.44, "easing": "ease_out_cubic",
+      "ramp": [38, 39, 40, 11], "blend": "opaque", "depth": "front", "seed": 643,
+      "kind": { "kind": "petal_scatter", "shape": "ice_shard", "count": 16, "drift_xy": [22.0, -5.0], "size_min": 1.6, "size_max": 3.4, "life": 0.30, "line_from": [81.5, 62.7], "line_to": [182.0, 67.4], "core_col": 11 }
+    },
+    {
+      "id": "tassel_spores", "label": "Cloud Salt Mist Specks", "traj_index": 2,
+      "profile": { "radius": 21.5, "bulge_amp": 1.5, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.28, "lifetime": 0.46, "easing": "ease_out_cubic",
+      "ramp": [45, 46, 47, 48], "blend": "opaque", "depth": "front", "seed": 661,
+      "kind": { "kind": "petal_scatter", "shape": "spore", "count": 10, "drift_xy": [14.0, 6.0], "size_min": 1.4, "size_max": 2.4, "life": 0.30, "line_from": null, "line_to": null, "core_col": 11 }
+    },
+    {
+      "id": "cloud_wake", "label": "Low Cloud Wake", "traj_index": 4,
+      "profile": { "radius": 36.0, "bulge_amp": 0.0, "offset_xy": [0.0, 11.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.46, "lifetime": 0.42, "easing": "ease_out_cubic",
+      "ramp": [49, 50, 52, 54, 40], "blend": "opaque", "depth": "back", "seed": 683,
+      "kind": { "kind": "dissolve_smoke", "count": 9, "rise_speed": 4.2, "spread_r": 42.0, "puff_radius": 4.4, "lit_from_below": true }
+    }
+  ]
+}
