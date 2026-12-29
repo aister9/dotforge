@@ -1,0 +1,155 @@
+{
+  "id": "tidal_hwando_wave",
+  "short": "tidal_hwando",
+  "label": "Tidal Hwando - 360 Spin & Forward Wave",
+  "subtitle": "2.5D depth-split spin + MaskErase foam grooves + curling wave crest & refraction",
+  "width": 192,
+  "height": 112,
+  "bar": 6,
+  "floor_y": 72,
+  "stage_variant": 0,
+  "with_moon": true,
+  "actor": "ronin_dancer",
+  "peak_frame": 16,
+  "frame_count": 36,
+  "trajectories": [
+    { "center": [76.0, 58.0], "ellipse_scale": [1.02, 0.40], "tilt_rad": -0.10, "start_angle": -0.85, "arc_sweep": 6.2831855, "clockwise": true, "swing_duration": 0.30, "simultaneous": false, "depth_split": true },
+    { "center": [132.0, 62.0], "ellipse_scale": [1.45, 0.24], "tilt_rad": -0.05, "start_angle": 2.65, "arc_sweep": 2.10, "clockwise": false, "swing_duration": 0.22, "simultaneous": false, "depth_split": false },
+    { "center": [146.0, 50.0], "ellipse_scale": [1.10, 0.85], "tilt_rad": 0.0, "start_angle": 0.85, "arc_sweep": 2.85, "clockwise": false, "swing_duration": 0.22, "simultaneous": false, "depth_split": false }
+  ],
+  "light": { "color": [110, 218, 212], "radius": 68.0, "intensity": 0.35, "peak_time": 0.40, "center": [108.0, 60.0], "reflection_col": 37 },
+  "ca_roi": [18, 16, 164, 80],
+  "ca_peak_frame": 16,
+  "bloom_strength": 0.9,
+  "impact": { "hitstop_frame": 15, "hitstop_hold_frames": 2, "flash_frames": 2, "flash_col": 11, "accent_col": 39, "shake_px": 1 },
+  "layers": [
+    {
+      "id": "spin_shadow", "label": "Spin Water Shadow", "traj_index": 0,
+      "profile": { "radius": 50.0, "bulge_amp": 2.5, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "asymmetric_power", "w_max": 16.0, "p_tail": 2.2, "p_head": 0.85 },
+      "delay": 0.06, "lifetime": 0.38, "easing": "ease_in_quad",
+      "ramp": [1, 33, 49], "blend": "shadow_tint", "depth": "both", "seed": 11,
+      "kind": { "kind": "shadow_arc", "radial_shift": 1.5, "dither_edge": true }
+    },
+    {
+      "id": "spin_main", "label": "Spin Tidal Band", "traj_index": 0,
+      "profile": { "radius": 48.0, "bulge_amp": 2.8, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "asymmetric_power", "w_max": 13.0, "p_tail": 2.4, "p_head": 0.9 },
+      "delay": 0.06, "lifetime": 0.34, "easing": "ease_in_quad",
+      "ramp": [33, 34, 35, 36, 37, 39], "blend": "opaque", "depth": "both", "seed": 23,
+      "kind": { "kind": "polar_band", "radial_shift": 0.0, "warp_amp": 1.2, "warp_freq_u": 7.5, "warp_scroll": 3.5, "dissolve_start": 0.54, "dissolve_freq": 11.0, "core_bias": 0.78, "scanline_step": null }
+    },
+    {
+      "id": "spin_brush", "label": "Spin Water Filaments", "traj_index": 0,
+      "profile": { "radius": 47.0, "bulge_amp": 2.8, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "asymmetric_power", "w_max": 12.0, "p_tail": 2.2, "p_head": 0.9 },
+      "delay": 0.07, "lifetime": 0.36, "easing": "ease_out_cubic",
+      "ramp": [35, 37, 39, 11], "blend": "opaque", "depth": "both", "seed": 37,
+      "kind": { "kind": "brush_strokes", "freq_u": 1.7, "freq_v": 4.5, "threshold": 0.35, "scroll_u": 2.6, "dissolve_start": 0.45, "radial_shift": 0.0, "streak_harmonics": 0.68 }
+    },
+    {
+      "id": "spin_erase", "label": "Spin Groove Erase", "traj_index": 0,
+      "profile": { "radius": 46.0, "bulge_amp": 2.8, "offset_xy": [0.0, 0.0], "u_start": 0.06, "u_end": 0.94, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "asymmetric_power", "w_max": 9.0, "p_tail": 2.2, "p_head": 0.9 },
+      "delay": 0.08, "lifetime": 0.35, "easing": "ease_out_cubic",
+      "ramp": [1], "blend": "mask_erase", "depth": "both", "seed": 41,
+      "kind": { "kind": "mask_cutout_arc", "radial_shift": -1.2, "groove_count": 2, "groove_duty": 0.22, "freq_u": 3.5 }
+    },
+    {
+      "id": "spin_edge", "label": "Spin Foam Edge", "traj_index": 0,
+      "profile": { "radius": 48.0, "bulge_amp": 2.8, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.9 },
+      "delay": 0.06, "lifetime": 0.28, "easing": "ease_in_quad",
+      "ramp": [38, 39, 40, 11], "blend": "opaque", "depth": "both", "seed": 53,
+      "kind": { "kind": "cutting_edge", "sigma": 1.25, "radial_shift": 0.3, "doppler_bias": 0.24 }
+    },
+    {
+      "id": "spin_glow", "label": "Spin Teal Glow", "traj_index": 0,
+      "profile": { "radius": 48.0, "bulge_amp": 2.8, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "asymmetric_power", "w_max": 7.0, "p_tail": 2.3, "p_head": 0.85 },
+      "delay": 0.06, "lifetime": 0.34, "easing": "ease_in_quad",
+      "ramp": [33, 35, 36, 37, 38], "blend": { "hue_locked_add": "secondary" }, "depth": "both", "seed": 67,
+      "kind": { "kind": "glow_halo", "spread": 4.8, "strength": 0.38, "radial_shift": 0.4, "point_mode": false, "point_radius": 0.0, "use_bayer": true }
+    },
+    {
+      "id": "wave_body", "label": "Forward Wave Surge", "traj_index": 1,
+      "profile": { "radius": 32.0, "bulge_amp": 2.4, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "asymmetric_power", "w_max": 18.0, "p_tail": 2.0, "p_head": 0.85 },
+      "delay": 0.28, "lifetime": 0.40, "easing": "ease_out_cubic",
+      "ramp": [18, 19, 36, 37, 38, 39], "blend": "opaque", "depth": "front", "seed": 103,
+      "kind": { "kind": "polar_band", "radial_shift": 0.0, "warp_amp": 1.9, "warp_freq_u": 8.0, "warp_scroll": 4.2, "dissolve_start": 0.54, "dissolve_freq": 12.0, "core_bias": 0.82, "scanline_step": null }
+    },
+    {
+      "id": "wave_brush", "label": "Forward Wave Streaks", "traj_index": 1,
+      "profile": { "radius": 31.5, "bulge_amp": 2.4, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "asymmetric_power", "w_max": 15.5, "p_tail": 2.0, "p_head": 0.9 },
+      "delay": 0.29, "lifetime": 0.40, "easing": "ease_out_cubic",
+      "ramp": [37, 39, 40, 11], "blend": "opaque", "depth": "front", "seed": 109,
+      "kind": { "kind": "brush_strokes", "freq_u": 2.0, "freq_v": 4.2, "threshold": 0.34, "scroll_u": 3.0, "dissolve_start": 0.48, "radial_shift": 0.0, "streak_harmonics": 0.62 }
+    },
+    {
+      "id": "wave_erase", "label": "Wave Inner Groove", "traj_index": 1,
+      "profile": { "radius": 30.5, "bulge_amp": 2.4, "offset_xy": [0.0, 0.0], "u_start": 0.05, "u_end": 0.95, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "asymmetric_power", "w_max": 10.5, "p_tail": 2.0, "p_head": 0.9 },
+      "delay": 0.30, "lifetime": 0.38, "easing": "ease_out_cubic",
+      "ramp": [1], "blend": "mask_erase", "depth": "front", "seed": 113,
+      "kind": { "kind": "mask_cutout_arc", "radial_shift": -0.8, "groove_count": 2, "groove_duty": 0.24, "freq_u": 4.0 }
+    },
+    {
+      "id": "wave_crest", "label": "Curling Wave Crest", "traj_index": 2,
+      "profile": { "radius": 17.5, "bulge_amp": 2.2, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "asymmetric_power", "w_max": 14.0, "p_tail": 2.1, "p_head": 0.92 },
+      "delay": 0.34, "lifetime": 0.36, "easing": "ease_out_cubic",
+      "ramp": [35, 37, 38, 39, 40, 11], "blend": "opaque", "depth": "front", "seed": 127,
+      "kind": { "kind": "polar_band", "radial_shift": 0.0, "warp_amp": 1.5, "warp_freq_u": 7.0, "warp_scroll": 4.0, "dissolve_start": 0.52, "dissolve_freq": 13.0, "core_bias": 0.85, "scanline_step": null }
+    },
+    {
+      "id": "wave_crest_brush", "label": "Crest Foam Filaments", "traj_index": 2,
+      "profile": { "radius": 17.2, "bulge_amp": 2.2, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "asymmetric_power", "w_max": 11.5, "p_tail": 2.0, "p_head": 0.92 },
+      "delay": 0.35, "lifetime": 0.35, "easing": "ease_out_cubic",
+      "ramp": [38, 39, 40, 11], "blend": "opaque", "depth": "front", "seed": 131,
+      "kind": { "kind": "brush_strokes", "freq_u": 2.2, "freq_v": 4.0, "threshold": 0.33, "scroll_u": 3.0, "dissolve_start": 0.46, "radial_shift": 0.0, "streak_harmonics": 0.68 }
+    },
+    {
+      "id": "wave_crest_edge", "label": "Crest White Cap", "traj_index": 2,
+      "profile": { "radius": 17.8, "bulge_amp": 2.2, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 2.3 },
+      "delay": 0.34, "lifetime": 0.30, "easing": "ease_in_quad",
+      "ramp": [39, 40, 12, 11], "blend": "opaque", "depth": "front", "seed": 137,
+      "kind": { "kind": "cutting_edge", "sigma": 1.25, "radial_shift": 0.35, "doppler_bias": 0.28 }
+    },
+    {
+      "id": "wave_refraction", "label": "Wave Release Refraction", "traj_index": 1,
+      "profile": { "radius": 1.0, "bulge_amp": 0.0, "offset_xy": [-24.0, -4.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.32, "lifetime": 0.26, "easing": "ease_out_cubic",
+      "ramp": [40, 11], "blend": "opaque", "depth": "front", "seed": 149,
+      "kind": { "kind": "distortion_ring", "r_start": 4.0, "r_end": 42.0, "thickness": 5.0, "shift_px": 2, "tangent_twist": 0.10, "crest_col": 40 }
+    },
+    {
+      "id": "wave_sparks", "label": "Ocean Spray Sparks", "traj_index": 0,
+      "profile": { "radius": 49.0, "bulge_amp": 2.5, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.08, "lifetime": 0.56, "easing": "ease_out_cubic",
+      "ramp": [37, 39, 40, 11], "blend": "opaque", "depth": "front", "seed": 163,
+      "kind": { "kind": "tangential_sparks", "count": 42, "speed_min": 9.0, "speed_max": 22.0, "radial_drift": 8.0, "streak_len": 4.0, "spark_life": 0.34, "emit_r_jitter": 4.0, "inward_mode": false }
+    },
+    {
+      "id": "salt_spray", "label": "Salt Foam Droplets", "traj_index": 1,
+      "profile": { "radius": 30.0, "bulge_amp": 0.0, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.32, "lifetime": 0.46, "easing": "ease_out_cubic",
+      "ramp": [38, 39, 40, 11], "blend": "opaque", "depth": "front", "seed": 173,
+      "kind": { "kind": "petal_scatter", "shape": "ice_shard", "count": 16, "drift_xy": [20.0, -7.0], "size_min": 1.5, "size_max": 3.0, "life": 0.30, "line_from": [98.0, 62.0], "line_to": [174.0, 56.0], "core_col": 11 }
+    },
+    {
+      "id": "mist_wake", "label": "Mist Wake", "traj_index": 1,
+      "profile": { "radius": 36.0, "bulge_amp": 0.0, "offset_xy": [0.0, 12.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.36, "lifetime": 0.44, "easing": "ease_out_cubic",
+      "ramp": [49, 50, 52, 54, 40], "blend": "opaque", "depth": "back", "seed": 181,
+      "kind": { "kind": "dissolve_smoke", "count": 10, "rise_speed": 4.5, "spread_r": 40.0, "puff_radius": 4.6, "lit_from_below": true }
+    }
+  ]
+}

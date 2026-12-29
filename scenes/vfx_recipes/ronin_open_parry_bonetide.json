@@ -1,0 +1,58 @@
+{
+  "id": "ronin_open_parry_bonetide",
+  "short": "open_parry",
+  "label": "Ronin - Open parry",
+  "subtitle": "Short impact star, broken gold rim open towards the wrist, outward flecks",
+  "width": 192,
+  "height": 112,
+  "bar": 6,
+  "floor_y": 72,
+  "stage_variant": 0,
+  "with_moon": false,
+  "actor": "ronin_dancer",
+  "peak_frame": 4,
+  "frame_count": 24,
+  "trajectories": [
+    { "center": [80.0, 58.0], "ellipse_scale": [0.95, 0.36], "tilt_rad": -0.18, "start_angle": -1.0, "arc_sweep": 2.2, "clockwise": true, "swing_duration": 0.14, "simultaneous": false, "depth_split": true },
+    { "center": [106.0, 50.0], "ellipse_scale": [1.0, 1.0], "tilt_rad": 0.0, "start_angle": 0.0, "arc_sweep": 6.2831855, "clockwise": true, "swing_duration": 0.10, "simultaneous": true, "depth_split": false }
+  ],
+  "light": { "color": [255, 209, 84], "radius": 14.0, "intensity": 0.12, "peak_time": 0.14, "center": [106.0, 50.0], "reflection_col": 29 },
+  "ca_roi": null,
+  "ca_peak_frame": null,
+  "bloom_strength": 0.0,
+  "impact": { "hitstop_frame": 2, "hitstop_hold_frames": 2, "flash_frames": 0, "flash_col": 11, "accent_col": 31, "shake_px": 1 },
+  "layers": [
+    {
+      "id": "open_rim", "label": "Broken brass ring", "traj_index": 1,
+      "profile": { "radius": 1.0, "bulge_amp": 0.0, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.06, "lifetime": 0.68, "easing": "ease_out_cubic",
+      "ramp": [0, 27, 29, 31, 11], "blend": "opaque", "depth": "back", "seed": 17,
+      "kind": { "kind": "expanding_ring", "r_start": 16.0, "r_end": 45.0, "thickness": 1.1, "wave_amp": 0.45, "wave_freq": 4.0, "dash_count": 6, "dash_duty": 0.61, "rot_speed": 0.7 }
+    },
+    {
+      "id": "blade_ping", "label": "Needle at contact", "traj_index": 1,
+      "profile": { "radius": 1.0, "bulge_amp": 0.0, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.06, "lifetime": 0.12, "easing": "spike_decay",
+      "ramp": [0, 29, 31, 11], "blend": "opaque", "depth": "front", "seed": 23,
+      "kind": { "kind": "radial_spokes", "rays": 4, "r_inner": 2.0, "r_outer": 20.0, "sharpness": 36.0, "rot_speed": 0.0, "aspect_bias": 0.80 }
+    },
+    {
+      "id": "open_core", "label": "Single short white point", "traj_index": 1,
+      "profile": { "radius": 0.0, "bulge_amp": 0.0, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.06, "lifetime": 0.14, "easing": "spike_decay",
+      "ramp": [29, 31, 11], "blend": "opaque", "depth": "front", "seed": 29,
+      "kind": { "kind": "anticipation_core", "r_start": 4.5, "r_end": 0.8, "at_arc_start": false, "star_arms": 4, "flash_boost": 2.2 }
+    },
+    {
+      "id": "open_sparks", "label": "Escaping flecks", "traj_index": 1,
+      "profile": { "radius": 10.0, "bulge_amp": 0.0, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.14, "lifetime": 0.68, "easing": "ease_out_cubic",
+      "ramp": [27, 29, 31, 11], "blend": "opaque", "depth": "front", "seed": 41,
+      "kind": { "kind": "tangential_sparks", "count": 8, "speed_min": 14.0, "speed_max": 25.0, "radial_drift": 10.0, "streak_len": 2.4, "spark_life": 0.36, "emit_r_jitter": 3.0, "inward_mode": false }
+    }
+  ]
+}

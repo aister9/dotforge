@@ -1,0 +1,377 @@
+{
+  "id": "void_blackhole",
+  "short": "04·블랙홀",
+  "label": "04 · 사건의 지평선 & 강착 원반 (Black Hole)",
+  "subtitle": "나선 소용돌이 + 중력 렌즈 상단 아크 + 사건의 지평선 마스크 + 도플러 광자링",
+  "width": 192,
+  "height": 112,
+  "bar": 6,
+  "floor_y": 72,
+  "stage_variant": 2,
+  "with_moon": false,
+  "actor": "none",
+  "peak_frame": 9,
+  "frame_count": 20,
+  "trajectories": [
+    {
+      "center": [
+        96.0,
+        56.0
+      ],
+      "ellipse_scale": [
+        1.0,
+        0.36
+      ],
+      "tilt_rad": -0.2,
+      "start_angle": 0.0,
+      "arc_sweep": 6.2831855,
+      "clockwise": true,
+      "swing_duration": 0.08,
+      "simultaneous": true,
+      "depth_split": false
+    }
+  ],
+  "light": {
+    "color": [
+      164,
+      84,
+      220
+    ],
+    "radius": 72.0,
+    "intensity": 0.4,
+    "peak_time": 0.5,
+    "center": [
+      96.0,
+      56.0
+    ],
+    "reflection_col": 34
+  },
+  "ca_roi": null,
+  "ca_peak_frame": null,
+  "bloom_strength": 1.0,
+  "layers": [
+    {
+      "id": "bh_lens_glow",
+      "label": "Lensing Halo",
+      "traj_index": 0,
+      "profile": {
+        "radius": 48.0,
+        "bulge_amp": 3.0,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": [
+          1.0,
+          0.96
+        ],
+        "override_tilt": 0.0,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "uniform",
+        "w": 1.0
+      },
+      "delay": 0.0,
+      "lifetime": 1.0,
+      "easing": "linear",
+      "ramp": [
+        33,
+        34,
+        35,
+        36,
+        37,
+        38
+      ],
+      "blend": {
+        "hue_locked_add": "tertiary"
+      },
+      "depth": "back",
+      "seed": 401,
+      "kind": {
+        "kind": "glow_halo",
+        "spread": 14.0,
+        "strength": 0.52,
+        "radial_shift": 0.0,
+        "point_mode": true,
+        "point_radius": 44.0,
+        "use_bayer": true
+      }
+    },
+    {
+      "id": "bh_lens_top",
+      "label": "Top Lens Arc",
+      "traj_index": 0,
+      "profile": {
+        "radius": 26.0,
+        "bulge_amp": 3.0,
+        "offset_xy": [
+          0.0,
+          -3.0
+        ],
+        "u_start": 0.0,
+        "u_end": 0.52,
+        "override_scale": [
+          1.0,
+          0.92
+        ],
+        "override_tilt": -0.2,
+        "reverse_dir": true
+      },
+      "taper": {
+        "type": "sin_gamma",
+        "w_max": 7.0,
+        "gamma": 0.85
+      },
+      "delay": 0.0,
+      "lifetime": 1.0,
+      "easing": "linear",
+      "ramp": [
+        34,
+        36,
+        37,
+        38,
+        23,
+        24
+      ],
+      "blend": "opaque",
+      "depth": "back",
+      "seed": 419,
+      "kind": {
+        "kind": "polar_band",
+        "radial_shift": 0.0,
+        "warp_amp": 1.2,
+        "warp_freq_u": 5.0,
+        "warp_scroll": 1.8,
+        "dissolve_start": 1.1,
+        "dissolve_freq": 10.0,
+        "core_bias": 0.72,
+        "scanline_step": null
+      }
+    },
+    {
+      "id": "bh_accretion",
+      "label": "Accretion Disk Vortex",
+      "traj_index": 0,
+      "profile": {
+        "radius": 58.0,
+        "bulge_amp": 3.0,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "uniform",
+        "w": 1.0
+      },
+      "delay": 0.0,
+      "lifetime": 1.0,
+      "easing": "linear",
+      "ramp": [
+        34,
+        35,
+        36,
+        38,
+        22,
+        23,
+        24,
+        12
+      ],
+      "blend": "opaque",
+      "depth": "front",
+      "seed": 431,
+      "kind": {
+        "kind": "spiral_vortex",
+        "arms": 3,
+        "r_inner": 15.0,
+        "r_outer": 66.0,
+        "twist": 1.45,
+        "arm_sharpness": 2.3,
+        "rot_speed": 1.0,
+        "inward_scroll": 1.0
+      }
+    },
+    {
+      "id": "bh_horizon",
+      "label": "Event Horizon Cutout",
+      "traj_index": 0,
+      "profile": {
+        "radius": 48.0,
+        "bulge_amp": 3.0,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "uniform",
+        "w": 1.0
+      },
+      "delay": 0.0,
+      "lifetime": 1.0,
+      "easing": "linear",
+      "ramp": [
+        1
+      ],
+      "blend": "opaque",
+      "depth": "front",
+      "seed": 443,
+      "kind": {
+        "kind": "mask_sphere",
+        "radius": 14.0,
+        "rim_width": 0.95,
+        "rim_col": 23
+      }
+    },
+    {
+      "id": "bh_photon_edge",
+      "label": "Doppler Photon Ring",
+      "traj_index": 0,
+      "profile": {
+        "radius": 18.0,
+        "bulge_amp": 0.8,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": [
+          1.0,
+          0.98
+        ],
+        "override_tilt": 0.0,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "uniform",
+        "w": 1.0
+      },
+      "delay": 0.0,
+      "lifetime": 1.0,
+      "easing": "linear",
+      "ramp": [
+        38,
+        23,
+        24,
+        12,
+        11
+      ],
+      "blend": "opaque",
+      "depth": "front",
+      "seed": 457,
+      "kind": {
+        "kind": "cutting_edge",
+        "sigma": 1.25,
+        "radial_shift": -2.0,
+        "doppler_bias": 0.78
+      }
+    },
+    {
+      "id": "bh_front_band",
+      "label": "Front Accretion Ribbon",
+      "traj_index": 0,
+      "profile": {
+        "radius": 44.0,
+        "bulge_amp": 2.0,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.04,
+        "u_end": 0.48,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "sin_gamma",
+        "w_max": 7.5,
+        "gamma": 0.9
+      },
+      "delay": 0.0,
+      "lifetime": 1.0,
+      "easing": "linear",
+      "ramp": [
+        36,
+        37,
+        22,
+        23,
+        24,
+        11
+      ],
+      "blend": "opaque",
+      "depth": "front",
+      "seed": 467,
+      "kind": {
+        "kind": "brush_strokes",
+        "freq_u": 1.6,
+        "freq_v": 4.8,
+        "threshold": 0.3,
+        "scroll_u": 1.6,
+        "dissolve_start": 1.2,
+        "radial_shift": 0.0,
+        "streak_harmonics": 0.35
+      }
+    },
+    {
+      "id": "bh_infall",
+      "label": "Infall Sparks",
+      "traj_index": 0,
+      "profile": {
+        "radius": 64.0,
+        "bulge_amp": 3.0,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "uniform",
+        "w": 1.0
+      },
+      "delay": 0.0,
+      "lifetime": 1.0,
+      "easing": "ease_in_quad",
+      "ramp": [
+        38,
+        39,
+        24,
+        12,
+        11
+      ],
+      "blend": "opaque",
+      "depth": "front",
+      "seed": 479,
+      "kind": {
+        "kind": "tangential_sparks",
+        "count": 42,
+        "speed_min": 8.0,
+        "speed_max": 16.0,
+        "radial_drift": 0.0,
+        "streak_len": 3.5,
+        "spark_life": 0.48,
+        "emit_r_jitter": 10.0,
+        "inward_mode": true
+      }
+    }
+  ]
+}

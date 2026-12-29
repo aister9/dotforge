@@ -1,0 +1,132 @@
+{
+  "id": "pilot_eunjangdo_parry_bonetide",
+  "short": "parry_bonetide",
+  "label": "Pilot Eunjangdo - Double Silver Parry (Bonetide Tone Remake)",
+  "subtitle": "Zero glow/bloom, muted 5-tone patina/salt + crimson knot hint, two crisp broken beacon rings, 26f timing",
+  "width": 192,
+  "height": 112,
+  "bar": 6,
+  "floor_y": 72,
+  "stage_variant": 0,
+  "with_moon": false,
+  "actor": "ronin_dancer",
+  "peak_frame": 12,
+  "frame_count": 26,
+  "trajectories": [
+    { "center": [86.0, 58.0], "ellipse_scale": [0.95, 0.36], "tilt_rad": -0.18, "start_angle": -1.0, "arc_sweep": 2.2, "clockwise": true, "swing_duration": 0.14, "simultaneous": false, "depth_split": true },
+    { "center": [108.0, 52.0], "ellipse_scale": [0.92, 0.92], "tilt_rad": 0.0, "start_angle": 1.15, "arc_sweep": 2.4, "clockwise": false, "swing_duration": 0.10, "simultaneous": false, "depth_split": false },
+    { "center": [108.0, 52.0], "ellipse_scale": [1.0, 1.0], "tilt_rad": 0.0, "start_angle": 0.0, "arc_sweep": 6.2831855, "clockwise": true, "swing_duration": 0.10, "simultaneous": true, "depth_split": false }
+  ],
+  "light": { "color": [154, 178, 172], "radius": 40.0, "intensity": 0.12, "peak_time": 0.36, "center": [108.0, 52.0], "reflection_col": 16 },
+  "ca_roi": null,
+  "ca_peak_frame": null,
+  "bloom_strength": 0.0,
+  "impact": { "hitstop_frame": 9, "hitstop_hold_frames": 2, "flash_frames": 1, "flash_col": 11, "accent_col": 14, "shake_px": 1 },
+  "layers": [
+    {
+      "id": "bt_deflect_arc", "label": "Eunjangdo Deflect Ink-Silver Arc", "traj_index": 1,
+      "profile": { "radius": 15.0, "bulge_amp": 1.2, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "asymmetric_power", "w_max": 4.2, "p_tail": 2.0, "p_head": 0.85 },
+      "delay": 0.05, "lifetime": 0.20, "easing": "ease_out_cubic",
+      "ramp": [0, 16, 15, 14, 11], "blend": "opaque", "depth": "front", "seed": 11,
+      "kind": { "kind": "polar_band", "radial_shift": 0.0, "warp_amp": 0.45, "warp_freq_u": 6.0, "warp_scroll": 2.4, "dissolve_start": 0.48, "dissolve_freq": 12.0, "core_bias": 0.86, "scanline_step": null }
+    },
+    {
+      "id": "bt_p1_ring", "label": "Pulse 1 Broken Deflect Ring", "traj_index": 2,
+      "profile": { "radius": 1.0, "bulge_amp": 0.0, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.06, "lifetime": 0.18, "easing": "ease_out_cubic",
+      "ramp": [52, 16, 14, 11], "blend": "opaque", "depth": "front", "seed": 19,
+      "kind": { "kind": "expanding_ring", "r_start": 5.0, "r_end": 22.0, "thickness": 1.1, "wave_amp": 0.3, "wave_freq": 4.0, "dash_count": 6, "dash_duty": 0.36, "rot_speed": 1.2 }
+    },
+    {
+      "id": "bt_p1_core", "label": "Pulse 1 Salt Diamond Blink", "traj_index": 2,
+      "profile": { "radius": 0.0, "bulge_amp": 0.0, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.06, "lifetime": 0.12, "easing": "spike_decay",
+      "ramp": [15, 14, 11], "blend": "opaque", "depth": "front", "seed": 29,
+      "kind": { "kind": "anticipation_core", "r_start": 6.5, "r_end": 0.8, "at_arc_start": false, "star_arms": 4, "flash_boost": 3.8 }
+    },
+    {
+      "id": "bt_p1_refract", "label": "Pulse 1 1px Refraction", "traj_index": 2,
+      "profile": { "radius": 1.0, "bulge_amp": 0.0, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.07, "lifetime": 0.15, "easing": "ease_out_cubic",
+      "ramp": [15, 14], "blend": "opaque", "depth": "front", "seed": 37,
+      "kind": { "kind": "distortion_ring", "r_start": 4.0, "r_end": 22.0, "thickness": 2.5, "shift_px": 1, "tangent_twist": 0.04, "crest_col": 14 }
+    },
+    {
+      "id": "bt_p1_sparks", "label": "Pulse 1 Sparse Sparks", "traj_index": 2,
+      "profile": { "radius": 6.0, "bulge_amp": 0.0, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.06, "lifetime": 0.20, "easing": "ease_out_cubic",
+      "ramp": [16, 15, 14, 11], "blend": "opaque", "depth": "front", "seed": 41,
+      "kind": { "kind": "tangential_sparks", "count": 8, "speed_min": 10.0, "speed_max": 18.0, "radial_drift": 9.0, "streak_len": 2.4, "spark_life": 0.16, "emit_r_jitter": 2.0, "inward_mode": false }
+    },
+
+    {
+      "id": "bt_p2_ring_inner", "label": "Pulse 2 Broken Silver Ring", "traj_index": 2,
+      "profile": { "radius": 1.0, "bulge_amp": 0.0, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.34, "lifetime": 0.32, "easing": "ease_out_cubic",
+      "ramp": [16, 15, 14, 11], "blend": "opaque", "depth": "front", "seed": 101,
+      "kind": { "kind": "expanding_ring", "r_start": 6.0, "r_end": 30.0, "thickness": 1.3, "wave_amp": 0.3, "wave_freq": 6.0, "dash_count": 8, "dash_duty": 0.44, "rot_speed": 0.4 }
+    },
+    {
+      "id": "bt_p2_ring_outer", "label": "Pulse 2 Broken Compass Arc", "traj_index": 2,
+      "profile": { "radius": 1.0, "bulge_amp": 0.0, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.36, "lifetime": 0.36, "easing": "ease_out_cubic",
+      "ramp": [51, 52, 16, 15], "blend": "opaque", "depth": "back", "seed": 109,
+      "kind": { "kind": "expanding_ring", "r_start": 10.0, "r_end": 42.0, "thickness": 1.0, "wave_amp": 0.2, "wave_freq": 4.0, "dash_count": 12, "dash_duty": 0.28, "rot_speed": 1.4 }
+    },
+    {
+      "id": "bt_p2_spokes", "label": "Pulse 2 Fine Needle Rays", "traj_index": 2,
+      "profile": { "radius": 1.0, "bulge_amp": 0.0, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.34, "lifetime": 0.16, "easing": "spike_decay",
+      "ramp": [16, 15, 14, 11], "blend": "opaque", "depth": "front", "seed": 113,
+      "kind": { "kind": "radial_spokes", "rays": 8, "r_inner": 3.0, "r_outer": 24.0, "sharpness": 38.0, "rot_speed": -0.1, "aspect_bias": 0.80 }
+    },
+    {
+      "id": "bt_p2_hairline", "label": "Pulse 2 Razor Beacon Hairline", "traj_index": 2,
+      "profile": { "radius": 1.0, "bulge_amp": 0.0, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.34, "lifetime": 0.14, "easing": "spike_decay",
+      "ramp": [0, 16, 14, 11], "blend": "opaque", "depth": "front", "seed": 127,
+      "kind": { "kind": "cutin_band", "p0": [78.0, 52.0], "p1": [138.0, 52.0], "half_width": 1.2, "slit_col": 0, "core_col": 11, "glint_pos": [108.0, 52.0], "glint_col": 12 }
+    },
+    {
+      "id": "bt_p2_core", "label": "Pulse 2 Crisp Star", "traj_index": 2,
+      "profile": { "radius": 0.0, "bulge_amp": 0.0, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.34, "lifetime": 0.16, "easing": "spike_decay",
+      "ramp": [14, 12, 11], "blend": "opaque", "depth": "front", "seed": 131,
+      "kind": { "kind": "anticipation_core", "r_start": 9.5, "r_end": 1.0, "at_arc_start": false, "star_arms": 4, "flash_boost": 4.2 }
+    },
+    {
+      "id": "bt_p2_refract", "label": "Pulse 2 1px Refraction", "traj_index": 2,
+      "profile": { "radius": 1.0, "bulge_amp": 0.0, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.35, "lifetime": 0.22, "easing": "ease_out_cubic",
+      "ramp": [15, 14], "blend": "opaque", "depth": "front", "seed": 149,
+      "kind": { "kind": "distortion_ring", "r_start": 5.0, "r_end": 34.0, "thickness": 3.0, "shift_px": 1, "tangent_twist": 0.05, "crest_col": 14 }
+    },
+    {
+      "id": "bt_p2_sparks", "label": "Pulse 2 Sparse Silver Flecks", "traj_index": 2,
+      "profile": { "radius": 8.0, "bulge_amp": 0.0, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.34, "lifetime": 0.30, "easing": "ease_out_cubic",
+      "ramp": [16, 15, 14, 11], "blend": "opaque", "depth": "front", "seed": 163,
+      "kind": { "kind": "tangential_sparks", "count": 10, "speed_min": 11.0, "speed_max": 20.0, "radial_drift": 11.0, "streak_len": 2.6, "spark_life": 0.22, "emit_r_jitter": 3.0, "inward_mode": false }
+    },
+    {
+      "id": "bt_knot_hint", "label": "Muted Crimson Knot Flecks", "traj_index": 2,
+      "profile": { "radius": 8.0, "bulge_amp": 0.0, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.35, "lifetime": 0.32, "easing": "ease_out_cubic",
+      "ramp": [34, 35, 36, 14], "blend": "opaque", "depth": "front", "seed": 173,
+      "kind": { "kind": "petal_scatter", "shape": "spore", "count": 4, "drift_xy": [10.0, -6.0], "size_min": 1.0, "size_max": 1.6, "life": 0.24, "line_from": null, "line_to": null, "core_col": 11 }
+    }
+  ]
+}

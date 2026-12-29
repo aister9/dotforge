@@ -1,0 +1,199 @@
+{
+  "id": "gill_saint_inhale_flash",
+  "short": "inhale_flash",
+  "label": "Gill Saint - Inhale Void & Double Exhale Flash",
+  "subtitle": "Inward suction vortex -> breath-held MaskSphere silence -> twin diagonal cross CutinBands + bubbles",
+  "width": 192,
+  "height": 112,
+  "bar": 6,
+  "floor_y": 72,
+  "stage_variant": 0,
+  "with_moon": true,
+  "actor": "ronin_dancer",
+  "peak_frame": 25,
+  "frame_count": 42,
+  "trajectories": [
+    { "center": [78.0, 58.0], "ellipse_scale": [1.0, 0.25], "tilt_rad": 0.0, "start_angle": 2.9, "arc_sweep": 0.9, "clockwise": false, "swing_duration": 0.14, "simultaneous": false, "depth_split": false },
+    { "center": [104.0, 54.0], "ellipse_scale": [1.18, 0.56], "tilt_rad": 0.36, "start_angle": -2.4, "arc_sweep": 4.1, "clockwise": true, "swing_duration": 0.08, "simultaneous": false, "depth_split": true },
+    { "center": [108.0, 52.0], "ellipse_scale": [1.22, 0.56], "tilt_rad": -0.38, "start_angle": 2.35, "arc_sweep": 4.2, "clockwise": false, "swing_duration": 0.09, "simultaneous": false, "depth_split": true },
+    { "center": [92.0, 54.0], "ellipse_scale": [1.0, 1.0], "tilt_rad": 0.0, "start_angle": 0.0, "arc_sweep": 6.2831855, "clockwise": false, "swing_duration": 0.12, "simultaneous": true, "depth_split": false }
+  ],
+  "light": { "color": [126, 224, 228], "radius": 82.0, "intensity": 0.42, "peak_time": 0.56, "center": [104.0, 54.0], "reflection_col": 37 },
+  "ca_roi": [18, 12, 166, 86],
+  "ca_peak_frame": 23,
+  "bloom_strength": 1.0,
+  "impact": { "hitstop_frame": 23, "hitstop_hold_frames": 3, "flash_frames": 2, "flash_col": 11, "accent_col": 40, "shake_px": 2 },
+  "layers": [
+    {
+      "id": "inhale_vortex", "label": "Inhale Suction Spiral", "traj_index": 3,
+      "profile": { "radius": 1.0, "bulge_amp": 0.0, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.02, "lifetime": 0.34, "easing": "ease_in_quad",
+      "ramp": [18, 19, 35, 37, 39, 40], "blend": "opaque", "depth": "back", "seed": 11,
+      "kind": { "kind": "spiral_vortex", "arms": 5, "r_inner": 4.0, "r_outer": 48.0, "twist": 2.6, "arm_sharpness": 2.8, "rot_speed": -3.2, "inward_scroll": 4.8 }
+    },
+    {
+      "id": "inhale_ring", "label": "Inhale Shrinking Ring", "traj_index": 3,
+      "profile": { "radius": 1.0, "bulge_amp": 0.0, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.04, "lifetime": 0.30, "easing": "ease_in_quad",
+      "ramp": [35, 37, 39, 11], "blend": "opaque", "depth": "front", "seed": 19,
+      "kind": { "kind": "expanding_ring", "r_start": 50.0, "r_end": 5.0, "thickness": 2.2, "wave_amp": 0.8, "wave_freq": 6.0, "dash_count": 10, "dash_duty": 0.65, "rot_speed": -2.2 }
+    },
+    {
+      "id": "inhale_pull", "label": "Inhale Inward Streaks", "traj_index": 3,
+      "profile": { "radius": 44.0, "bulge_amp": 0.0, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.02, "lifetime": 0.36, "easing": "ease_in_quad",
+      "ramp": [36, 38, 40, 11], "blend": "opaque", "depth": "front", "seed": 29,
+      "kind": { "kind": "tangential_sparks", "count": 42, "speed_min": 12.0, "speed_max": 24.0, "radial_drift": -28.0, "streak_len": 4.0, "spark_life": 0.30, "emit_r_jitter": 10.0, "inward_mode": true }
+    },
+    {
+      "id": "inhale_bubbles", "label": "Underwater Inhale Bubbles", "traj_index": 3,
+      "profile": { "radius": 42.0, "bulge_amp": 0.0, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.02, "lifetime": 0.34, "easing": "ease_in_quad",
+      "ramp": [37, 39, 40, 11], "blend": "opaque", "depth": "front", "seed": 37,
+      "kind": { "kind": "petal_scatter", "shape": "spore", "count": 16, "drift_xy": [-14.0, -8.0], "size_min": 1.4, "size_max": 2.6, "life": 0.28, "line_from": null, "line_to": null, "core_col": 11 }
+    },
+
+    {
+      "id": "silence_void", "label": "Breath-Held MaskSphere Void", "traj_index": 3,
+      "profile": { "radius": 1.0, "bulge_amp": 0.0, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.32, "lifetime": 0.14, "easing": "anticipate_pop",
+      "ramp": [1, 40], "blend": "opaque", "depth": "front", "seed": 71,
+      "kind": { "kind": "mask_sphere", "radius": 16.0, "rim_width": 1.8, "rim_col": 40 }
+    },
+    {
+      "id": "silence_glint", "label": "Silence Bottom Glint", "traj_index": 3,
+      "profile": { "radius": 0.0, "bulge_amp": 0.0, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.35, "lifetime": 0.10, "easing": "ease_in_quad",
+      "ramp": [40, 12, 11, 48], "blend": "opaque", "depth": "front", "seed": 79,
+      "kind": { "kind": "anticipation_core", "r_start": 9.5, "r_end": 0.8, "at_arc_start": false, "star_arms": 4, "flash_boost": 5.5 }
+    },
+
+    {
+      "id": "g1_ghost", "label": "Exhale Dash Ghost 1", "traj_index": 1,
+      "profile": { "radius": 1.0, "bulge_amp": 0.0, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.45, "lifetime": 0.16, "easing": "ease_out_cubic",
+      "ramp": [36, 39], "blend": "opaque", "depth": "back", "seed": 111,
+      "kind": { "kind": "actor_ghost", "time_offset": -0.04, "dash_offset_xy": [-14.0, 0.0], "tint_index": 36, "scanline_step": 2, "use_bayer": true }
+    },
+    {
+      "id": "x1_band", "label": "Exhale Slash 1 Band", "traj_index": 1,
+      "profile": { "radius": 52.0, "bulge_amp": 3.0, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "asymmetric_power", "w_max": 13.0, "p_tail": 2.3, "p_head": 0.9 },
+      "delay": 0.44, "lifetime": 0.28, "easing": "ease_out_cubic",
+      "ramp": [19, 20, 36, 38, 39, 40], "blend": "opaque", "depth": "both", "seed": 131,
+      "kind": { "kind": "polar_band", "radial_shift": 0.0, "warp_amp": 1.1, "warp_freq_u": 6.0, "warp_scroll": 3.2, "dissolve_start": 0.54, "dissolve_freq": 11.0, "core_bias": 0.80, "scanline_step": null }
+    },
+    {
+      "id": "x1_brush", "label": "Exhale Slash 1 Brush", "traj_index": 1,
+      "profile": { "radius": 51.0, "bulge_amp": 3.0, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "asymmetric_power", "w_max": 11.5, "p_tail": 2.1, "p_head": 0.9 },
+      "delay": 0.45, "lifetime": 0.29, "easing": "ease_out_cubic",
+      "ramp": [37, 39, 40, 11], "blend": "opaque", "depth": "both", "seed": 139,
+      "kind": { "kind": "brush_strokes", "freq_u": 1.8, "freq_v": 4.2, "threshold": 0.34, "scroll_u": 2.6, "dissolve_start": 0.48, "radial_shift": 0.0, "streak_harmonics": 0.65 }
+    },
+    {
+      "id": "x1_erase", "label": "Exhale Slash 1 MaskErase", "traj_index": 1,
+      "profile": { "radius": 50.5, "bulge_amp": 3.0, "offset_xy": [0.0, 0.0], "u_start": 0.06, "u_end": 0.94, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "asymmetric_power", "w_max": 8.0, "p_tail": 2.1, "p_head": 0.9 },
+      "delay": 0.455, "lifetime": 0.28, "easing": "ease_out_cubic",
+      "ramp": [1], "blend": "mask_erase", "depth": "both", "seed": 149,
+      "kind": { "kind": "mask_cutout_arc", "radial_shift": -0.8, "groove_count": 2, "groove_duty": 0.22, "freq_u": 3.8 }
+    },
+    {
+      "id": "x1_cutin", "label": "Exhale Cut-In 1", "traj_index": 1,
+      "profile": { "radius": 1.0, "bulge_amp": 0.0, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.45, "lifetime": 0.16, "easing": "spike_decay",
+      "ramp": [18, 35, 37, 39], "blend": "opaque", "depth": "front", "seed": 157,
+      "kind": { "kind": "cutin_band", "p0": [14.0, 22.0], "p1": [188.0, 86.0], "half_width": 4.0, "slit_col": 1, "core_col": 11, "glint_pos": [104.0, 56.0], "glint_col": 40 }
+    },
+
+    {
+      "id": "g2_ghost", "label": "Exhale Dash Ghost 2", "traj_index": 2,
+      "profile": { "radius": 1.0, "bulge_amp": 0.0, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.53, "lifetime": 0.16, "easing": "ease_out_cubic",
+      "ramp": [39, 11], "blend": "opaque", "depth": "back", "seed": 211,
+      "kind": { "kind": "actor_ghost", "time_offset": -0.04, "dash_offset_xy": [-7.0, 0.0], "tint_index": 39, "scanline_step": null, "use_bayer": true }
+    },
+    {
+      "id": "x2_band", "label": "Exhale Slash 2 Band", "traj_index": 2,
+      "profile": { "radius": 56.0, "bulge_amp": 3.2, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "asymmetric_power", "w_max": 15.0, "p_tail": 2.3, "p_head": 0.9 },
+      "delay": 0.53, "lifetime": 0.28, "easing": "ease_out_cubic",
+      "ramp": [19, 21, 37, 38, 39, 40], "blend": "opaque", "depth": "both", "seed": 233,
+      "kind": { "kind": "polar_band", "radial_shift": 0.0, "warp_amp": 1.25, "warp_freq_u": 6.5, "warp_scroll": 3.6, "dissolve_start": 0.54, "dissolve_freq": 11.0, "core_bias": 0.84, "scanline_step": null }
+    },
+    {
+      "id": "x2_brush", "label": "Exhale Slash 2 Brush", "traj_index": 2,
+      "profile": { "radius": 55.0, "bulge_amp": 3.2, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "asymmetric_power", "w_max": 13.5, "p_tail": 2.1, "p_head": 0.9 },
+      "delay": 0.54, "lifetime": 0.29, "easing": "ease_out_cubic",
+      "ramp": [38, 39, 40, 11], "blend": "opaque", "depth": "both", "seed": 241,
+      "kind": { "kind": "brush_strokes", "freq_u": 1.9, "freq_v": 4.4, "threshold": 0.34, "scroll_u": 2.8, "dissolve_start": 0.46, "radial_shift": 0.0, "streak_harmonics": 0.68 }
+    },
+    {
+      "id": "x2_erase", "label": "Exhale Slash 2 MaskErase", "traj_index": 2,
+      "profile": { "radius": 54.5, "bulge_amp": 3.2, "offset_xy": [0.0, 0.0], "u_start": 0.06, "u_end": 0.94, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "asymmetric_power", "w_max": 9.5, "p_tail": 2.1, "p_head": 0.9 },
+      "delay": 0.545, "lifetime": 0.28, "easing": "ease_out_cubic",
+      "ramp": [1], "blend": "mask_erase", "depth": "both", "seed": 251,
+      "kind": { "kind": "mask_cutout_arc", "radial_shift": -0.8, "groove_count": 2, "groove_duty": 0.22, "freq_u": 3.8 }
+    },
+    {
+      "id": "x2_edge", "label": "Exhale Slash 2 Edge", "traj_index": 2,
+      "profile": { "radius": 56.0, "bulge_amp": 3.2, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 2.2 },
+      "delay": 0.53, "lifetime": 0.24, "easing": "ease_in_quad",
+      "ramp": [39, 40, 12, 11], "blend": "opaque", "depth": "both", "seed": 257,
+      "kind": { "kind": "cutting_edge", "sigma": 1.25, "radial_shift": 0.35, "doppler_bias": 0.26 }
+    },
+    {
+      "id": "x2_cutin", "label": "Exhale Cut-In 2", "traj_index": 2,
+      "profile": { "radius": 1.0, "bulge_amp": 0.0, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.53, "lifetime": 0.18, "easing": "spike_decay",
+      "ramp": [19, 36, 39, 40], "blend": "opaque", "depth": "front", "seed": 263,
+      "kind": { "kind": "cutin_band", "p0": [12.0, 84.0], "p1": [188.0, 22.0], "half_width": 4.8, "slit_col": 1, "core_col": 11, "glint_pos": [104.0, 52.0], "glint_col": 11 }
+    },
+    {
+      "id": "exhale_refraction", "label": "Exhale Pressure Refraction", "traj_index": 2,
+      "profile": { "radius": 1.0, "bulge_amp": 0.0, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.52, "lifetime": 0.24, "easing": "ease_out_cubic",
+      "ramp": [40, 11], "blend": "opaque", "depth": "front", "seed": 271,
+      "kind": { "kind": "distortion_ring", "r_start": 5.0, "r_end": 62.0, "thickness": 5.5, "shift_px": 2, "tangent_twist": 0.16, "crest_col": 40 }
+    },
+    {
+      "id": "exhale_bubbles", "label": "Exhale Air Bubble Burst", "traj_index": 2,
+      "profile": { "radius": 52.0, "bulge_amp": 0.0, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.48, "lifetime": 0.40, "easing": "ease_out_cubic",
+      "ramp": [38, 39, 40, 11], "blend": "opaque", "depth": "front", "seed": 283,
+      "kind": { "kind": "petal_scatter", "shape": "spore", "count": 20, "drift_xy": [26.0, -14.0], "size_min": 1.4, "size_max": 3.0, "life": 0.30, "line_from": [64.0, 62.0], "line_to": [182.0, 28.0], "core_col": 11 }
+    },
+    {
+      "id": "exhale_sparks", "label": "Exhale Spray Sparks", "traj_index": 2,
+      "profile": { "radius": 56.0, "bulge_amp": 3.0, "offset_xy": [0.0, 0.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.52, "lifetime": 0.38, "easing": "ease_out_cubic",
+      "ramp": [38, 39, 40, 11], "blend": "opaque", "depth": "front", "seed": 293,
+      "kind": { "kind": "tangential_sparks", "count": 32, "speed_min": 12.0, "speed_max": 26.0, "radial_drift": 11.0, "streak_len": 4.5, "spark_life": 0.28, "emit_r_jitter": 4.0, "inward_mode": false }
+    },
+    {
+      "id": "exhale_mist", "label": "Exhale Floor Mist", "traj_index": 2,
+      "profile": { "radius": 38.0, "bulge_amp": 0.0, "offset_xy": [-6.0, 18.0], "u_start": 0.0, "u_end": 1.0, "override_scale": null, "override_tilt": null, "reverse_dir": false },
+      "taper": { "type": "uniform", "w": 1.0 },
+      "delay": 0.55, "lifetime": 0.38, "easing": "ease_out_cubic",
+      "ramp": [49, 50, 52, 54, 40], "blend": "opaque", "depth": "back", "seed": 307,
+      "kind": { "kind": "dissolve_smoke", "count": 8, "rise_speed": 4.5, "spread_r": 40.0, "puff_radius": 4.4, "lit_from_below": true }
+    }
+  ]
+}

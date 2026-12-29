@@ -32,6 +32,7 @@
 !/crates/dotforge-cli/examples/modern_vfx.rs
 !/crates/dotforge-cli/examples/plum_iaijutsu.rs
 !/crates/dotforge-cli/examples/plum_six_forms.rs
+!/crates/dotforge-cli/examples/polar_layer_lab.rs
 !/crates/dotforge-cli/examples/pure_procedural_vfx.rs
 !/crates/dotforge-cli/examples/sakura_metsu.rs
 !/crates/dotforge-cli/examples/shaolin_arts.rs

@@ -474,6 +474,39 @@ pub enum LayerKind {
         #[serde(default)]
         rot_speed: f32,
     },
+    /// Ribbons wound round a straight axis, shaded per pixel on the near and far walls of the tube.
+    /// Needs `depth_split`: the far wall goes to the back pass and the near wall to the front pass.
+    /// The ribbon is laid down at the head and trails to the tail, so its length follows the
+    /// angle already turned (times `reach`). `taper` is its half width in px along the axis (0 = tail, 1 = head).
+    HelixRibbon {
+        tail: [f32; 2],
+        head: [f32; 2],
+        /// Tube radius at the tail, half way and at the head.
+        radii: [f32; 3],
+        /// Px the near wall leans towards the head, per px of radius.
+        #[serde(default)]
+        lean: f32,
+        strands: u32,
+        /// Wraps between tail and head.
+        wraps: f32,
+        /// Angle of the head: `[t, radians]`, straight between keys. 0 is up, then away from the viewer.
+        spin: Vec<[f32; 2]>,
+        #[serde(default)]
+        phase: f32,
+        /// Time the head lets go. The ribbon then wears away from the head backwards.
+        release: f32,
+        /// How much the brush breaks up the trailing side (0..1).
+        #[serde(default)]
+        fray: f32,
+        /// Share of the ribbon missing where it is torn across, growing to the tail (0..1).
+        #[serde(default)]
+        tear: f32,
+        #[serde(default = "default_one_f32")]
+        reach: f32,
+        /// Darkening of the far wall (0..1).
+        #[serde(default)]
+        far_dim: f32,
+    },
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -696,6 +729,33 @@ pub fn validate_recipe(recipe: &VfxRecipe) -> Result<(), String> {
                 if *core_col >= 64 || diag_col.is_some_and(|c| c >= 64) {
                     return Err(format!(
                         "recipe '{}': layer '{}' flare color index out of 0..63 range",
+                        recipe.id, l.id
+                    ));
+                }
+            }
+            LayerKind::HelixRibbon {
+                tail,
+                head,
+                radii,
+                strands,
+                wraps,
+                spin,
+                ..
+            } => {
+                let span = (head[0] - tail[0]).hypot(head[1] - tail[1]);
+                let finite = radii
+                    .iter()
+                    .chain(spin.iter().flatten())
+                    .all(|v| v.is_finite());
+                if !span.is_finite() || span < 1.0 || !wraps.is_finite() || !finite {
+                    return Err(format!(
+                        "recipe '{}': layer '{}' has invalid HelixRibbon params",
+                        recipe.id, l.id
+                    ));
+                }
+                if *strands == 0 || spin.is_empty() || spin.windows(2).any(|k| k[1][0] <= k[0][0]) {
+                    return Err(format!(
+                        "recipe '{}': layer '{}' needs a strand and spin keys in rising time",
                         recipe.id, l.id
                     ));
                 }
@@ -1367,6 +1427,113 @@ pub fn render_layer(
                                 canvas.set_pixel(x, y, sampled);
                             }
                         }
+                    }
+                }
+            }
+            return Ok(canvas);
+        }
+
+        LayerKind::HelixRibbon {
+            tail,
+            head,
+            radii,
+            lean,
+            strands,
+            wraps,
+            spin,
+            phase,
+            release,
+            fray,
+            tear,
+            reach,
+            far_dim,
+        } => {
+            let age = t - layer.delay;
+            if age < 0.0 || age > layer.lifetime {
+                return Ok(canvas);
+            }
+            let turned = {
+                let i = spin.iter().rposition(|k| k[0] <= t).unwrap_or(0);
+                match spin.get(i + 1) {
+                    Some(b) => {
+                        let a = spin[i];
+                        lerp(a[1], b[1], ((t - a[0]) / (b[0] - a[0])).clamp(0.0, 1.0))
+                    }
+                    None => spin[i][1],
+                }
+            };
+            let since = turned - spin[0][1];
+            let gone = ((t - release) / (layer.delay + layer.lifetime - release).max(1e-4))
+                .clamp(0.0, 1.0);
+            let gone = layer.easing.eval(gone);
+            let (ax, ay) = (head[0] - tail[0], head[1] - tail[1]);
+            let len = (ax * ax + ay * ay).sqrt().max(1.0);
+            let (ax, ay) = (ax / len, ay / len);
+            let step = TAU / *strands as f32;
+            let radius = |u: f32| -> f32 {
+                let v = 1.0 - u;
+                let mid = 2.0 * radii[1] - 0.5 * (radii[0] + radii[2]);
+                (v * v * radii[0] + 2.0 * v * u * mid + u * u * radii[2]).max(1.0)
+            };
+            for y in bar..(h as i32 - bar) {
+                for x in 0..w as i32 {
+                    let (dx, dy) = (x as f32 - tail[0], y as f32 - tail[1]);
+                    let along = dx * ax + dy * ay;
+                    let up = dx * ay - dy * ax;
+                    for near in [false, true] {
+                        if !pass_ok(if near { 1.0 } else { -1.0 }) {
+                            continue;
+                        }
+                        // The leaning wall moves the point along the axis, which changes the radius.
+                        let mut u = along / len;
+                        let mut r = radius(u.clamp(0.0, 1.0));
+                        let mut depth = 0.0;
+                        for _ in 0..4 {
+                            let c = (up / r).clamp(-1.0, 1.0);
+                            depth = (1.0 - c * c).sqrt();
+                            u = (along - if near { *lean } else { -*lean } * r * depth) / len;
+                            r = radius(u.clamp(0.0, 1.0));
+                        }
+                        if !(0.0..=1.0).contains(&u) || up.abs() > r {
+                            continue;
+                        }
+                        let ang = (up / r).clamp(-1.0, 1.0).acos();
+                        let ang = if near { -ang } else { ang };
+                        let lag = wraps * TAU * (1.0 - u);
+                        if lag > since * reach || 1.0 - u < gone * 0.55 {
+                            continue;
+                        }
+                        // Px on the wall from the middle of the nearest strand, at right angles to it.
+                        let q = (ang + lag - turned - phase) / step;
+                        let k = q.round();
+                        let slope = wraps * TAU * r / len;
+                        let off = (q - k) * step * r / (1.0 + slope * slope).sqrt();
+                        let hw = layer.taper.eval(u) * (1.0 - 0.6 * gone);
+                        if hw < 0.3 || off.abs() > hw {
+                            continue;
+                        }
+                        // 0 at the edge that cuts, 1 at the side that trails.
+                        let v = 0.5 - 0.5 * off / hw;
+                        let seed = layer
+                            .seed
+                            .wrapping_add((k as i32).rem_euclid(*strands as i32) as u32 * 71);
+                        // Hairs of the brush run along the strand and turn with it.
+                        let px = lag * r * (1.0 + 1.0 / (slope * slope).max(0.04)).sqrt();
+                        let grain = smooth_noise(px * 0.045, v * hw * 1.1 + 3.0, seed);
+                        if v * hw * 2.0 > 1.6
+                            && grain < fray * (0.25 + 0.75 * v) * (0.6 + 0.6 * (1.0 - u))
+                        {
+                            continue;
+                        }
+                        let old = (1.0 - u).max(gone);
+                        if smooth_noise(px * 0.06, v * 1.2, seed + 9)
+                            < tear * (0.35 + 0.65 * old) + 0.6 * gone
+                        {
+                            continue;
+                        }
+                        let light = (1.0 - v).powf(0.8) * (0.4 + 0.6 * u) + 0.22 * depth - 0.12;
+                        let tone = light * if near { 1.0 } else { 1.0 - far_dim } - 0.35 * gone;
+                        canvas.set_pixel(x, y, pick_ramp(&layer.ramp, tone));
                     }
                 }
             }
@@ -2895,7 +3062,8 @@ pub fn render_layer(
                     }
                 }
 
-                LayerKind::DistortionRing { .. }
+                LayerKind::HelixRibbon { .. }
+                | LayerKind::DistortionRing { .. }
                 | LayerKind::ActorGhost { .. }
                 | LayerKind::ScorchCrater { .. }
                 | LayerKind::LightningArc { .. }
@@ -4423,6 +4591,47 @@ mod tests {
         assert!(c.validate_palette_lock().is_ok());
         assert!(c.pixels().iter().any(|&p| p == 49));
         assert!(c.pixels().iter().any(|&p| p == 22));
+    }
+
+    #[test]
+    fn helix_ribbon_goes_round_the_actor() {
+        let mut recipe = sample_recipe();
+        let mut traj = recipe.trajectories[0];
+        traj.depth_split = true;
+        recipe.trajectories = vec![traj];
+        let mut layer = recipe.layers[0].clone();
+        layer.traj_index = 0;
+        layer.delay = 0.0;
+        layer.lifetime = 1.0;
+        layer.depth = DepthMode::Both;
+        layer.taper = TaperSpec::Uniform { w: 3.0 };
+        layer.ramp = vec![17, 18, 19, 11];
+        layer.kind = LayerKind::HelixRibbon {
+            tail: [8.0, 32.0],
+            head: [84.0, 32.0],
+            radii: [10.0, 18.0, 22.0],
+            lean: 0.15,
+            strands: 2,
+            wraps: 1.5,
+            spin: vec![[0.0, 0.0], [0.8, 4.0 * TAU]],
+            phase: 0.0,
+            release: 0.8,
+            fray: 0.4,
+            tear: 0.0,
+            reach: 1.0,
+            far_dim: 0.4,
+        };
+        recipe.layers = vec![layer];
+        validate_recipe(&recipe).unwrap();
+        let pal = make_pal64("sp", &PAL_SOLSTICE_JADE, Some(0)).unwrap();
+        let count = |t: f32, back: bool| {
+            let c = render_layer(&recipe.layers[0], &recipe, t, &pal, Some(back), None).unwrap();
+            c.pixels().iter().filter(|&&p| p != 0).count()
+        };
+        assert!(count(0.0, false) + count(0.0, true) <= 40); // Nothing is laid down before it turns.
+        let (near, far) = (count(0.6, false), count(0.6, true));
+        assert!(near > 200 && far > 200, "near {near}, far {far}"); // Both walls.
+        assert!(count(0.95, false) < count(0.6, false) / 2); // It wears away once let go.
     }
 
     #[test]

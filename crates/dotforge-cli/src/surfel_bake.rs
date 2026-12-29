@@ -761,60 +761,136 @@ fn heightfield_radius(z_buf: &[f32], res: usize, x: usize, y: usize, base_r: f32
     base_r * stretch
 }
 
-/// Emit thin watertight wall surfels bridging steep interior depth jumps (>1.5px) on a heightfield.
+/// Seal the sides of a baked shell. Every pixel is a solid column `[lo, hi]` along Z; whatever part
+/// of its side a 4-neighbour leaves uncovered (silhouette rim, depth step, or front/back outlines
+/// that disagree) gets wall surfels, so side views never look through the model.
 #[allow(clippy::too_many_arguments)]
-fn bridge_interior_jumps(
+fn emit_side_walls(
     out: &mut Vec<WorkSurfel>,
-    z_buf: &[f32],
-    res: usize,
-    x: usize,
-    y: usize,
-    wx: f32,
-    wy: f32,
-    z0: f32,
-    sign_z: f32, // +1 for front shell (bridge downward toward smaller Z), -1 for back shell
-    rgb: [f32; 3],
+    front: &RegisteredView,
+    back: Option<&RegisteredView>,
+    columns: &[Option<Column>],
+    surfel_radius: f32,
     part_id: u8,
     flags: u8,
-    source_view: usize,
-    surfel_radius: f32,
-    flag_depth_jump: bool,
+    locked_layer: bool,
 ) {
-    let mut best_gap = 0.0f32;
-    let mut jump_dir = V::default();
-    for (dx, dy) in [(-1isize, 0), (1, 0), (0, -1), (0, 1)] {
-        let nx = x as isize + dx;
-        let ny = y as isize + dy;
-        if nx >= 0 && ny >= 0 && (nx as usize) < res && (ny as usize) >= res {
-            let nz = z_buf[ny as usize * res + nx as usize];
-            if nz.is_finite() {
-                let gap = (z0 - nz) * sign_z;
-                if gap > best_gap {
-                    best_gap = gap;
-                    jump_dir = V(dx as f32, -(dy as f32), 0.);
+    const MIN_STEP: f32 = 0.5;
+    const FOLD: f32 = 3.0; // shorter steps are relief on a face, not a side of the model
+    let res = front.res;
+    let half = res as f32 * 0.5;
+    let spacing = surfel_radius * 0.75;
+    let mut spans: Vec<(f32, f32)> = Vec::with_capacity(8);
+    for y in 0..res {
+        for x in 0..res {
+            let i = y * res + x;
+            let Some(Column { lo, hi, flap }) = columns[i] else { continue };
+            spans.clear();
+            let mut dir = V::default();
+            for (dx, dy) in [(-1isize, 0isize), (1, 0), (0, -1), (0, 1)] {
+                let (nx, ny) = (x as isize + dx, y as isize + dy);
+                let inside = nx >= 0 && ny >= 0 && (nx as usize) < res && (ny as usize) < res;
+                let neighbor = if inside { columns[ny as usize * res + nx as usize] } else { None };
+                // A flap is invisible from one side, so it cannot cover a solid neighbour's wall.
+                let exposed = match neighbor.filter(|n| n.flap == 0. || n.flap == flap) {
+                    Some(Column { lo: nlo, hi: nhi, .. }) => [(lo.max(nhi), hi), (lo, hi.min(nlo))],
+                    None => [(lo, hi), (lo, lo)],
+                };
+                for (a, b) in exposed {
+                    if b - a > MIN_STEP {
+                        spans.push((a, b));
+                        dir = dir + V(dx as f32, -(dy as f32), 0.) * (b - a);
+                    }
+                }
+            }
+            if spans.is_empty() {
+                continue;
+            }
+            // Opposite walls of a one-pixel strand cancel out; any sideways normal works there.
+            let normal = if dir.length() > 0.01 { dir.unit() } else { V(1., 0., 0.) };
+            // Merge overlaps so a corner pixel does not stack duplicate walls.
+            spans.sort_by(|a, b| a.0.total_cmp(&b.0));
+            let mut merged = 0;
+            for k in 1..spans.len() {
+                if spans[k].0 <= spans[merged].1 {
+                    spans[merged].1 = spans[merged].1.max(spans[k].1);
+                } else {
+                    merged += 1;
+                    spans[merged] = spans[k];
+                }
+            }
+            spans.truncate(merged + 1);
+
+            let front_rgb = front.mask[i].then(|| front.rgb[i]);
+            let back_rgb = back.filter(|b| b.mask[i]).map(|b| b.rgb[i]);
+            for &(a, b) in &spans {
+                // Folds lean toward the face's normal, so they pick up the same colour donors as the
+                // face. Thin rims are whole columns and stay sideways, or they would fatten the outline.
+                let (wall_n, wall_flags) = if flap != 0. {
+                    // Paint that exists on one side only must stay invisible from the other side.
+                    ((normal * 0.9 + V(0., 0., 0.45 * flap)).unit(), flags & !SURFEL_TWO_SIDED)
+                } else if b - a > FOLD || (a <= lo && b >= hi) {
+                    (normal, flags | SURFEL_TWO_SIDED)
+                } else if hi - b < a - lo {
+                    ((front.normal[i] * 0.8 + normal * 0.6).unit(), flags | SURFEL_TWO_SIDED)
+                } else {
+                    let n = back.filter(|v| v.mask[i]).map_or(front.normal[i], |v| v.normal[i]);
+                    ((V(n.0, n.1, -n.2) * 0.8 + normal * 0.6).unit(), flags | SURFEL_TWO_SIDED)
+                };
+                let steps = ((b - a) / spacing).ceil().max(1.) as usize;
+                for k in 0..=steps {
+                    let z = a + (b - a) * k as f32 / steps as f32;
+                    let t = ((hi - z) / (hi - lo).max(1e-3)).clamp(0., 1.);
+                    let rgb = match (front_rgb, back_rgb) {
+                        (Some(f), Some(r)) => std::array::from_fn(|c| f[c] * (1. - t) + r[c] * t),
+                        (Some(f), None) => f.map(|c| c * (1. - 0.28 * t)),
+                        (None, Some(r)) => r,
+                        (None, None) => continue,
+                    };
+                    let from_front = back_rgb.is_none() || (front_rgb.is_some() && t < 0.5);
+                    out.push(WorkSurfel {
+                        pos: V(x as f32 - half, half - y as f32, z),
+                        normal: wall_n,
+                        radius: surfel_radius * 1.15,
+                        rgb,
+                        part_id,
+                        flags: wall_flags,
+                        source_view: if from_front { VIEW_FRONT } else { VIEW_BACK },
+                        occl_state: 0,
+                        depth_jump_flagged: if from_front {
+                            front.depth_jump_back[i]
+                        } else {
+                            back.is_some_and(|b| b.depth_jump_back[i])
+                        },
+                        locked_layer,
+                    });
                 }
             }
         }
     }
-    if best_gap > 1.3 && jump_dir.length() > 0.1 {
-        let jn = jump_dir.unit();
-        let steps = ((best_gap / (surfel_radius * 0.78)).ceil() as usize).clamp(1, 36);
-        for s in 1..steps {
-            let t = s as f32 / steps as f32;
-            out.push(WorkSurfel {
-                pos: V(wx, wy, z0 - sign_z * best_gap * t),
-                normal: (jn * 0.90 + V(0., 0., 0.10 * sign_z)).unit(),
-                radius: surfel_radius * 1.18,
-                rgb,
-                part_id,
-                flags,
-                source_view,
-                occl_state: 0,
-                depth_jump_flagged: flag_depth_jump,
-                locked_layer: false,
-            });
-        }
-    }
+}
+
+#[derive(Clone, Copy)]
+struct Column {
+    lo: f32,
+    hi: f32,
+    /// `1` = painted on the front only, `-1` = on the back only, `0` = solid.
+    flap: f32,
+}
+
+/// Z column per pixel for [`emit_side_walls`]. A pixel painted on only one side is a thin flap.
+fn shell_columns(front_z: &[f32], back_z: &[f32]) -> Vec<Option<Column>> {
+    const FLAP: f32 = 1.6;
+    front_z
+        .iter()
+        .zip(back_z)
+        .map(|(&f, &b)| match (f.is_finite(), b.is_finite()) {
+            (true, true) => Some(Column { lo: b.min(f), hi: f.max(b), flap: 0. }),
+            (true, false) => Some(Column { lo: f - FLAP, hi: f, flap: 1. }),
+            (false, true) => Some(Column { lo: b, hi: b + FLAP, flap: -1. }),
+            (false, false) => None,
+        })
+        .collect()
 }
 
 /// Nearest-valid RGB lookup inside `view` (used when locking a layer's back silhouette to front
@@ -1030,68 +1106,6 @@ fn bake_relief_shell(
                 });
             }
 
-            // Contour rim skirt connecting front edge to back edge so side tilts stay sealed.
-            if let Some(contour_n) = is_contour_pixel(front, x, y) {
-                let span = (front_z - back_z).abs();
-                let steps = ((span / (surfel_radius * 0.75)).ceil() as usize).clamp(1, 64);
-                for s in 1..steps {
-                    let t = s as f32 / steps as f32;
-                    let sz = front_z + (back_z - front_z) * t;
-                    let rgb = if let Some(b) = back {
-                        if b.mask[i] {
-                            [
-                                front.rgb[i][0] * (1. - t) + b.rgb[i][0] * t,
-                                front.rgb[i][1] * (1. - t) + b.rgb[i][1] * t,
-                                front.rgb[i][2] * (1. - t) + b.rgb[i][2] * t,
-                            ]
-                        } else {
-                            let c = front.rgb[i];
-                            [
-                                c[0] * (1. - 0.25 * t),
-                                c[1] * (1. - 0.25 * t),
-                                c[2] * (1. - 0.22 * t),
-                            ]
-                        }
-                    } else {
-                        let c = front.rgb[i];
-                        [
-                            c[0] * (1. - 0.30 * t),
-                            c[1] * (1. - 0.30 * t),
-                            c[2] * (1. - 0.26 * t),
-                        ]
-                    };
-                    out.push(WorkSurfel {
-                        pos: V(wx, wy, sz),
-                        normal: contour_n,
-                        radius: surfel_radius * 1.15,
-                        rgb,
-                        part_id,
-                        flags: base_flags | SURFEL_TWO_SIDED,
-                        source_view: VIEW_FRONT,
-                        occl_state: 0,
-                        depth_jump_flagged: front.depth_jump_back[i],
-                        locked_layer,
-                    });
-                }
-            } else {
-                bridge_interior_jumps(
-                    &mut out,
-                    &front_z_buf,
-                    res,
-                    x,
-                    y,
-                    wx,
-                    wy,
-                    front_z,
-                    1.0,
-                    front.rgb[i],
-                    part_id,
-                    base_flags | SURFEL_TWO_SIDED,
-                    VIEW_FRONT,
-                    surfel_radius,
-                    front.depth_jump_back[i],
-                );
-            }
         }
     }
 
@@ -1123,49 +1137,20 @@ fn bake_relief_shell(
                     depth_jump_flagged: b.depth_jump_back[i],
                     locked_layer,
                 });
-                if !front.mask[i] {
-                    if let Some(contour_n) = is_contour_pixel(b, x, y) {
-                        let target_z = back_z + 1.6;
-                        let steps = (((target_z - back_z).abs() / (surfel_radius * 0.78)).ceil() as usize).clamp(1, 10);
-                        for s in 1..steps {
-                            let t = s as f32 / steps as f32;
-                            out.push(WorkSurfel {
-                                pos: V(wx, wy, back_z + (target_z - back_z) * t),
-                                normal: contour_n,
-                                radius: surfel_radius * 1.15,
-                                rgb: b.rgb[i],
-                                part_id,
-                                flags: base_flags | SURFEL_TWO_SIDED,
-                                source_view: VIEW_BACK,
-                                occl_state: 0,
-                                depth_jump_flagged: b.depth_jump_back[i],
-                                locked_layer,
-                            });
-                        }
-                    }
-                } else {
-                    bridge_interior_jumps(
-                        &mut out,
-                        &back_z_buf,
-                        res,
-                        x,
-                        y,
-                        wx,
-                        wy,
-                        back_z,
-                        -1.0,
-                        b.rgb[i],
-                        part_id,
-                        base_flags | SURFEL_TWO_SIDED,
-                        VIEW_BACK,
-                        surfel_radius,
-                        b.depth_jump_back[i],
-                    );
-                }
             }
         }
     }
 
+    emit_side_walls(
+        &mut out,
+        front,
+        back,
+        &shell_columns(&front_z_buf, &back_z_buf),
+        surfel_radius,
+        part_id,
+        base_flags,
+        locked_layer,
+    );
     out
 }
 
@@ -1362,47 +1347,6 @@ fn bake_multi_view(
                 });
             }
 
-            // Rounded elliptical contour bridging from front edge to back edge.
-            if let Some(contour_n) = is_contour_pixel(front, x, y) {
-                let span = (fz - bz).abs();
-                let steps = ((span / (surfel_radius * 0.75)).ceil() as usize).clamp(1, 64);
-                for s in 1..steps {
-                    let t = s as f32 / steps as f32;
-                    let sz = fz + (bz - fz) * t;
-                    let ang = (t - 0.5) * std::f32::consts::PI;
-                    let sn = (contour_n * ang.cos() + V(0., 0., -ang.sin())).unit();
-                    out.push(WorkSurfel {
-                        pos: V(wx, wy, sz),
-                        normal: sn,
-                        radius: surfel_radius * 1.18,
-                        rgb: front.rgb[i],
-                        part_id: 1,
-                        flags: SURFEL_TWO_SIDED,
-                        source_view: if t < 0.5 { VIEW_FRONT } else { VIEW_BACK },
-                        occl_state: 0,
-                        depth_jump_flagged: front.depth_jump_back[i],
-                        locked_layer: false,
-                    });
-                }
-            } else {
-                bridge_interior_jumps(
-                    &mut out,
-                    &front_z_buf,
-                    res,
-                    x,
-                    y,
-                    wx,
-                    wy,
-                    fz,
-                    1.0,
-                    front.rgb[i],
-                    1,
-                    SURFEL_TWO_SIDED,
-                    VIEW_FRONT,
-                    surfel_radius,
-                    front.depth_jump_back[i],
-                );
-            }
         }
     }
 
@@ -1434,27 +1378,20 @@ fn bake_multi_view(
                     depth_jump_flagged: b.depth_jump_back[i],
                     locked_layer: false,
                 });
-                bridge_interior_jumps(
-                    &mut out,
-                    &back_z_buf,
-                    res,
-                    x,
-                    y,
-                    wx,
-                    wy,
-                    bz,
-                    -1.0,
-                    b.rgb[i],
-                    1,
-                    SURFEL_TWO_SIDED,
-                    VIEW_BACK,
-                    surfel_radius,
-                    b.depth_jump_back[i],
-                );
             }
         }
     }
 
+    emit_side_walls(
+        &mut out,
+        front,
+        back,
+        &shell_columns(&front_z_buf, &back_z_buf),
+        surfel_radius,
+        1,
+        0,
+        false,
+    );
     out
 }
 
@@ -2287,5 +2224,82 @@ mod tests {
         assert!(pal_count <= 16);
         assert_eq!(actor["transparent_index"], json!(pal_count - 1));
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    /// Side views used to look straight through the model wherever the relief stepped or the front
+    /// and back outlines disagreed.
+    #[test]
+    fn side_views_have_no_holes_when_relief_steps_and_outlines_disagree() {
+        let res = 48usize;
+        let make_view = |x0: usize, x1: usize| {
+            let (mut mask, mut dist_in, mut depth) =
+                (vec![false; res * res], vec![0.; res * res], vec![0.5; res * res]);
+            // Reaches the last row on purpose: the old bridge pass indexed past the buffer there.
+            for y in 6..res {
+                for x in x0..x1 {
+                    let i = y * res + x;
+                    mask[i] = true;
+                    dist_in[i] = (x - x0 + 1).min(x1 - x).min(y - 5) as f32;
+                    depth[i] = if (y / 6) % 2 == 0 { 1.0 } else { 0.0 };
+                }
+            }
+            RegisteredView {
+                res,
+                weight: 1.0,
+                rgb: vec![[200., 60., 40.]; res * res],
+                mask,
+                depth,
+                normal: vec![V(0., 0., 1.); res * res],
+                dist_in,
+                depth_jump_back: vec![false; res * res],
+                fg_row_span: vec![None; res],
+            }
+        };
+        let holes = |work: &[WorkSurfel], deg: f32| {
+            let surfels = work
+                .iter()
+                .map(|s| Surfel {
+                    pos: s.pos,
+                    normal: s.normal,
+                    radius: s.radius,
+                    albedo_idx: 1,
+                    part_id: s.part_id,
+                    flags: s.flags,
+                })
+                .collect();
+            let srf = SrfFile::from_surfels(surfels, vec![[0, 0, 0, 0], [200, 60, 40, 255]], true);
+            let pal = Palette::new("t", vec![Rgba8::rgb(0, 0, 0), Rgba8::rgb(200, 60, 40)], 2, None).unwrap();
+            let mut canvas = IndexedCanvas::new(96, 96, pal, 0).unwrap();
+            let model = splat::Model::from_srf(Arc::new(srf), [48., 48.], 400., 1.0, deg.to_radians(), 0.);
+            model.render(&mut canvas, 0.).unwrap();
+            // A hole is an empty pixel that the background cannot reach.
+            let filled = |x: i32, y: i32| canvas.get_pixel(x, y) == Some(1);
+            let drawn = (0..96 * 96).filter(|i| filled(i % 96, i / 96)).count();
+            assert!(drawn > 500, "only {drawn} pixels drawn at {deg}");
+            let mut outside = vec![false; 96 * 96];
+            let mut stack = vec![(0i32, 0i32)];
+            while let Some((x, y)) = stack.pop() {
+                if !(0..96).contains(&x) || !(0..96).contains(&y) || filled(x, y) || outside[(y * 96 + x) as usize] {
+                    continue;
+                }
+                outside[(y * 96 + x) as usize] = true;
+                stack.extend([(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)]);
+            }
+            96 * 96 - drawn - outside.iter().filter(|&&o| o).count()
+        };
+        let front = make_view(8, 36);
+        let back = make_view(13, 42);
+        let relief = bake_relief_shell(
+            &front, Some(&back), 0.5, 0., 0., 0., 1, 0.96, false, false, false, false, 0.68,
+        );
+        let multi = bake_multi_view(
+            &[Some(make_view(8, 36)), Some(make_view(13, 42)), None, None, None, None],
+            res, 0.5, 14., 0.98,
+        );
+        for (name, work) in [("relief_2view", &relief), ("multi_view", &multi)] {
+            for deg in [60., 90., 120., 240., 270., 300.] {
+                assert_eq!(holes(work, deg), 0, "{name} at {deg} degrees");
+            }
+        }
     }
 }

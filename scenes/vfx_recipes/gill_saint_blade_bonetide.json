@@ -1,0 +1,436 @@
+{
+  "id": "gill_saint_blade_bonetide",
+  "short": "saint_blade",
+  "label": "Gill Saint - Thrown Water Blade (Bonetide)",
+  "subtitle": "Needle crescent with ink slit, two torn hairline echoes, returned stroke with one gold hairline",
+  "width": 192,
+  "height": 112,
+  "bar": 6,
+  "floor_y": 72,
+  "stage_variant": 0,
+  "with_moon": false,
+  "actor": "ronin_dancer",
+  "peak_frame": 12,
+  "frame_count": 24,
+  "trajectories": [
+    {
+      "center": [
+        78.0,
+        58.0
+      ],
+      "ellipse_scale": [
+        1.0,
+        0.25
+      ],
+      "tilt_rad": 0.0,
+      "start_angle": 2.9,
+      "arc_sweep": 0.9,
+      "clockwise": false,
+      "swing_duration": 0.14,
+      "simultaneous": false,
+      "depth_split": false
+    },
+    {
+      "center": [
+        104.0,
+        52.0
+      ],
+      "ellipse_scale": [
+        0.55,
+        1.0
+      ],
+      "tilt_rad": 0.0,
+      "start_angle": -1.25,
+      "arc_sweep": 2.5,
+      "clockwise": false,
+      "swing_duration": 0.07,
+      "simultaneous": false,
+      "depth_split": false
+    },
+    {
+      "center": [
+        92.0,
+        52.0
+      ],
+      "ellipse_scale": [
+        0.5,
+        1.0
+      ],
+      "tilt_rad": 0.0,
+      "start_angle": -1.15,
+      "arc_sweep": 2.3,
+      "clockwise": false,
+      "swing_duration": 0.07,
+      "simultaneous": false,
+      "depth_split": false
+    },
+    {
+      "center": [
+        112.0,
+        50.0
+      ],
+      "ellipse_scale": [
+        1.1,
+        0.46
+      ],
+      "tilt_rad": -0.34,
+      "start_angle": 2.4,
+      "arc_sweep": 3.6,
+      "clockwise": true,
+      "swing_duration": 0.1,
+      "simultaneous": false,
+      "depth_split": true
+    },
+    {
+      "center": [
+        104.0,
+        52.0
+      ],
+      "ellipse_scale": [
+        1.0,
+        1.0
+      ],
+      "tilt_rad": 0.0,
+      "start_angle": 0.0,
+      "arc_sweep": 6.2831855,
+      "clockwise": true,
+      "swing_duration": 0.14,
+      "simultaneous": true,
+      "depth_split": false
+    }
+  ],
+  "light": {
+    "color": [
+      140,
+      168,
+      160
+    ],
+    "radius": 42.0,
+    "intensity": 0.14,
+    "peak_time": 0.52,
+    "center": [
+      104.0,
+      54.0
+    ],
+    "reflection_col": 16
+  },
+  "ca_roi": null,
+  "ca_peak_frame": null,
+  "bloom_strength": 0.0,
+  "impact": {
+    "hitstop_frame": 12,
+    "hitstop_hold_frames": 2,
+    "flash_frames": 1,
+    "flash_col": 11,
+    "accent_col": 14,
+    "shake_px": 1
+  },
+  "layers": [
+    {
+      "id": "echo_b",
+      "label": "Torn Echo",
+      "traj_index": 2,
+      "profile": {
+        "radius": 26.0,
+        "bulge_amp": 0.0,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "asymmetric_power",
+        "w_max": 2.2,
+        "p_tail": 2.2,
+        "p_head": 0.9
+      },
+      "delay": 0.06,
+      "lifetime": 0.22,
+      "easing": "ease_out_cubic",
+      "ramp": [
+        52,
+        50,
+        16
+      ],
+      "blend": "opaque",
+      "depth": "back",
+      "seed": 3,
+      "kind": {
+        "kind": "polar_band",
+        "radial_shift": 0.0,
+        "warp_amp": 0.6,
+        "warp_freq_u": 6.0,
+        "warp_scroll": 2.2,
+        "dissolve_start": 0.3,
+        "dissolve_freq": 12.0,
+        "core_bias": 0.78,
+        "scanline_step": null
+      }
+    },
+    {
+      "id": "blade",
+      "label": "Water Blade",
+      "traj_index": 1,
+      "profile": {
+        "radius": 30.0,
+        "bulge_amp": 1.2,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "asymmetric_power",
+        "w_max": 7.0,
+        "p_tail": 2.2,
+        "p_head": 0.9
+      },
+      "delay": 0.03,
+      "lifetime": 0.26,
+      "easing": "ease_out_cubic",
+      "ramp": [
+        0,
+        16,
+        15,
+        14
+      ],
+      "blend": "opaque",
+      "depth": "both",
+      "seed": 7,
+      "kind": {
+        "kind": "polar_band",
+        "radial_shift": 0.0,
+        "warp_amp": 0.6,
+        "warp_freq_u": 6.0,
+        "warp_scroll": 2.2,
+        "dissolve_start": 0.5,
+        "dissolve_freq": 12.0,
+        "core_bias": 0.78,
+        "scanline_step": null
+      }
+    },
+    {
+      "id": "blade_slit",
+      "label": "Ink Slit",
+      "traj_index": 1,
+      "profile": {
+        "radius": 29.0,
+        "bulge_amp": 1.2,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.1,
+        "u_end": 0.9,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "asymmetric_power",
+        "w_max": 4.2,
+        "p_tail": 2.2,
+        "p_head": 0.9
+      },
+      "delay": 0.04,
+      "lifetime": 0.25,
+      "easing": "ease_out_cubic",
+      "ramp": [
+        0
+      ],
+      "blend": "mask_erase",
+      "depth": "both",
+      "seed": 9,
+      "kind": {
+        "kind": "mask_cutout_arc",
+        "radial_shift": -0.4,
+        "groove_count": 2,
+        "groove_duty": 0.34,
+        "freq_u": 5.0
+      }
+    },
+    {
+      "id": "parry",
+      "label": "Contact Needles",
+      "traj_index": 4,
+      "profile": {
+        "radius": 1.0,
+        "bulge_amp": 0.0,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "uniform",
+        "w": 1.0
+      },
+      "delay": 0.28,
+      "lifetime": 0.12,
+      "easing": "spike_decay",
+      "ramp": [
+        15,
+        14,
+        11
+      ],
+      "blend": "opaque",
+      "depth": "front",
+      "seed": 11,
+      "kind": {
+        "kind": "radial_spokes",
+        "rays": 8,
+        "r_inner": 2.0,
+        "r_outer": 17.0,
+        "sharpness": 30.0,
+        "rot_speed": 0.0,
+        "aspect_bias": 0.1
+      }
+    },
+    {
+      "id": "return",
+      "label": "Returned Stroke",
+      "traj_index": 3,
+      "profile": {
+        "radius": 40.0,
+        "bulge_amp": 1.6,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "asymmetric_power",
+        "w_max": 6.2,
+        "p_tail": 2.2,
+        "p_head": 0.9
+      },
+      "delay": 0.3,
+      "lifetime": 0.3,
+      "easing": "ease_out_cubic",
+      "ramp": [
+        0,
+        50,
+        15,
+        14
+      ],
+      "blend": "opaque",
+      "depth": "both",
+      "seed": 15,
+      "kind": {
+        "kind": "polar_band",
+        "radial_shift": 0.0,
+        "warp_amp": 0.6,
+        "warp_freq_u": 6.0,
+        "warp_scroll": 2.2,
+        "dissolve_start": 0.46,
+        "dissolve_freq": 12.0,
+        "core_bias": 0.78,
+        "scanline_step": null
+      }
+    },
+    {
+      "id": "return_slit",
+      "label": "Returned Slit",
+      "traj_index": 3,
+      "profile": {
+        "radius": 39.0,
+        "bulge_amp": 1.6,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.08,
+        "u_end": 0.92,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "asymmetric_power",
+        "w_max": 4.0,
+        "p_tail": 2.2,
+        "p_head": 0.9
+      },
+      "delay": 0.31,
+      "lifetime": 0.29,
+      "easing": "ease_out_cubic",
+      "ramp": [
+        0
+      ],
+      "blend": "mask_erase",
+      "depth": "both",
+      "seed": 17,
+      "kind": {
+        "kind": "mask_cutout_arc",
+        "radial_shift": -0.4,
+        "groove_count": 2,
+        "groove_duty": 0.34,
+        "freq_u": 5.0
+      }
+    },
+    {
+      "id": "drops",
+      "label": "Sparse Brine",
+      "traj_index": 4,
+      "profile": {
+        "radius": 8.0,
+        "bulge_amp": 0.0,
+        "offset_xy": [
+          0.0,
+          0.0
+        ],
+        "u_start": 0.0,
+        "u_end": 1.0,
+        "override_scale": null,
+        "override_tilt": null,
+        "reverse_dir": false
+      },
+      "taper": {
+        "type": "uniform",
+        "w": 1.0
+      },
+      "delay": 0.3,
+      "lifetime": 0.26,
+      "easing": "ease_in_quad",
+      "ramp": [
+        16,
+        15,
+        14
+      ],
+      "blend": "opaque",
+      "depth": "front",
+      "seed": 19,
+      "kind": {
+        "kind": "tangential_sparks",
+        "count": 9,
+        "speed_min": 8.0,
+        "speed_max": 18.0,
+        "radial_drift": 12.0,
+        "streak_len": 2.4,
+        "spark_life": 0.24,
+        "emit_r_jitter": 4.0,
+        "inward_mode": false
+      }
+    }
+  ]
+}

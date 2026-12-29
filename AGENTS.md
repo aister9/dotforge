@@ -15,6 +15,7 @@ This repository is **dotforge**, a deterministic, per-pixel Rust pixel-art rende
   - 2D high-res scenes: `docs/references/06-high-resolution-scenes.md`
   - Source-to-pixel cycle (`cycle`): `docs/references/09-concept-to-pixel-cycle.md`
   - 16-color / 64-color VFX: `docs/snk-vfx.md`, `docs/retro64-vfx.md`
+  - Declarative procedural VFX graph (`vfx-graph`): default for 《Bonetide》 VFX (`scenes/vfx_recipes/*_bonetide.json`, `bloom_strength: 0.0`, `ronin_dancer`)
   - 6-view voxel bake (`voxel`): `docs/voxel.md`
   - Godot 4 metroidvania spec: `docs/metroidvania-spec.md`
 

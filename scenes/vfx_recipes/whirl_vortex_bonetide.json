@@ -1,0 +1,412 @@
+{
+ "id": "whirl_vortex_bonetide",
+ "short": "whirl_vortex",
+ "label": "Whirl vortex (Bonetide)",
+ "subtitle": "Water dragged round the spinning body by the steel. No bloom.",
+ "width": 192,
+ "height": 88,
+ "bar": 0,
+ "floor_y": 80,
+ "stage_variant": 0,
+ "with_moon": false,
+ "actor": "none",
+ "peak_frame": 18,
+ "frame_count": 36,
+ "trajectories": [
+  {
+   "center": [
+    100,
+    44
+   ],
+   "ellipse_scale": [
+    1.0,
+    1.0
+   ],
+   "tilt_rad": 0.0,
+   "start_angle": 0.0,
+   "arc_sweep": 6.283185307179586,
+   "clockwise": true,
+   "swing_duration": 0.1,
+   "simultaneous": true,
+   "depth_split": true
+  }
+ ],
+ "light": {
+  "color": [
+   126,
+   200,
+   190
+  ],
+  "radius": 8.0,
+  "intensity": 0.0,
+  "peak_time": 0.5,
+  "center": [
+   100,
+   44.0
+  ],
+  "reflection_col": 14
+ },
+ "ca_roi": null,
+ "ca_peak_frame": null,
+ "bloom_strength": 0.0,
+ "impact": null,
+ "layers": [
+  {
+   "id": "spray",
+   "label": "spray",
+   "traj_index": 0,
+   "delay": -0.1,
+   "lifetime": 1.1,
+   "easing": "linear",
+   "ramp": [
+    17,
+    18,
+    19
+   ],
+   "blend": "opaque",
+   "depth": "both",
+   "seed": 311,
+   "taper": {
+    "type": "asymmetric_power",
+    "w_max": 1.0,
+    "p_tail": 0.5,
+    "p_head": 0.6
+   },
+   "kind": {
+    "kind": "helix_ribbon",
+    "tail": [
+     20,
+     44
+    ],
+    "head": [
+     167,
+     44
+    ],
+    "radii": [
+     22,
+     32,
+     36
+    ],
+    "lean": 0.16,
+    "strands": 2,
+    "wraps": 1.55,
+    "spin": [
+     [
+      -0.02778,
+      -1.0472
+     ],
+     [
+      0.02778,
+      0.0
+     ],
+     [
+      0.05556,
+      1.0472
+     ],
+     [
+      0.13889,
+      2.0944
+     ],
+     [
+      0.22222,
+      3.14159
+     ],
+     [
+      0.27778,
+      4.18879
+     ],
+     [
+      0.33333,
+      5.23599
+     ],
+     [
+      0.41667,
+      6.28319
+     ],
+     [
+      0.47222,
+      7.33038
+     ],
+     [
+      0.52778,
+      8.37758
+     ],
+     [
+      0.58333,
+      9.42478
+     ],
+     [
+      0.63889,
+      10.47198
+     ],
+     [
+      0.69444,
+      11.51917
+     ],
+     [
+      0.75,
+      12.56637
+     ]
+    ],
+    "phase": 1.5707963267948966,
+    "release": 0.75,
+    "fray": 0.6,
+    "tear": 1.15,
+    "reach": 2.0,
+    "far_dim": 0.45
+   },
+   "profile": {
+    "radius": 1.0,
+    "bulge_amp": 0.0,
+    "offset_xy": [
+     0.0,
+     0.0
+    ],
+    "u_start": 0.0,
+    "u_end": 1.0,
+    "override_scale": null,
+    "override_tilt": null,
+    "reverse_dir": false
+   }
+  },
+  {
+   "id": "wake",
+   "label": "wake",
+   "traj_index": 0,
+   "delay": -0.1,
+   "lifetime": 1.1,
+   "easing": "linear",
+   "ramp": [
+    17,
+    17,
+    18,
+    19
+   ],
+   "blend": "opaque",
+   "depth": "both",
+   "seed": 317,
+   "taper": {
+    "type": "asymmetric_power",
+    "w_max": 5.0,
+    "p_tail": 0.75,
+    "p_head": 0.5
+   },
+   "kind": {
+    "kind": "helix_ribbon",
+    "tail": [
+     20,
+     44
+    ],
+    "head": [
+     167,
+     44
+    ],
+    "radii": [
+     7,
+     25,
+     33
+    ],
+    "lean": 0.16,
+    "strands": 1,
+    "wraps": 1.2,
+    "spin": [
+     [
+      -0.02778,
+      -1.0472
+     ],
+     [
+      0.02778,
+      0.0
+     ],
+     [
+      0.05556,
+      1.0472
+     ],
+     [
+      0.13889,
+      2.0944
+     ],
+     [
+      0.22222,
+      3.14159
+     ],
+     [
+      0.27778,
+      4.18879
+     ],
+     [
+      0.33333,
+      5.23599
+     ],
+     [
+      0.41667,
+      6.28319
+     ],
+     [
+      0.47222,
+      7.33038
+     ],
+     [
+      0.52778,
+      8.37758
+     ],
+     [
+      0.58333,
+      9.42478
+     ],
+     [
+      0.63889,
+      10.47198
+     ],
+     [
+      0.69444,
+      11.51917
+     ],
+     [
+      0.75,
+      12.56637
+     ]
+    ],
+    "phase": 2.5,
+    "release": 0.75,
+    "fray": 0.9,
+    "tear": 0.6,
+    "reach": 2.0,
+    "far_dim": 0.45
+   },
+   "profile": {
+    "radius": 1.0,
+    "bulge_amp": 0.0,
+    "offset_xy": [
+     0.0,
+     0.0
+    ],
+    "u_start": 0.0,
+    "u_end": 1.0,
+    "override_scale": null,
+    "override_tilt": null,
+    "reverse_dir": false
+   }
+  },
+  {
+   "id": "edge",
+   "label": "edge",
+   "traj_index": 0,
+   "delay": -0.1,
+   "lifetime": 1.1,
+   "easing": "linear",
+   "ramp": [
+    17,
+    17,
+    18,
+    19,
+    11
+   ],
+   "blend": "opaque",
+   "depth": "both",
+   "seed": 331,
+   "taper": {
+    "type": "asymmetric_power",
+    "w_max": 6.6,
+    "p_tail": 1.0,
+    "p_head": 0.3
+   },
+   "kind": {
+    "kind": "helix_ribbon",
+    "tail": [
+     20,
+     44
+    ],
+    "head": [
+     167,
+     44
+    ],
+    "radii": [
+     7,
+     25,
+     33
+    ],
+    "lean": 0.16,
+    "strands": 1,
+    "wraps": 1.55,
+    "spin": [
+     [
+      -0.02778,
+      -1.0472
+     ],
+     [
+      0.02778,
+      0.0
+     ],
+     [
+      0.05556,
+      1.0472
+     ],
+     [
+      0.13889,
+      2.0944
+     ],
+     [
+      0.22222,
+      3.14159
+     ],
+     [
+      0.27778,
+      4.18879
+     ],
+     [
+      0.33333,
+      5.23599
+     ],
+     [
+      0.41667,
+      6.28319
+     ],
+     [
+      0.47222,
+      7.33038
+     ],
+     [
+      0.52778,
+      8.37758
+     ],
+     [
+      0.58333,
+      9.42478
+     ],
+     [
+      0.63889,
+      10.47198
+     ],
+     [
+      0.69444,
+      11.51917
+     ],
+     [
+      0.75,
+      12.56637
+     ]
+    ],
+    "phase": 0.0,
+    "release": 0.75,
+    "fray": 0.85,
+    "tear": 0.5,
+    "reach": 2.0,
+    "far_dim": 0.45
+   },
+   "profile": {
+    "radius": 1.0,
+    "bulge_amp": 0.0,
+    "offset_xy": [
+     0.0,
+     0.0
+    ],
+    "u_start": 0.0,
+    "u_end": 1.0,
+    "override_scale": null,
+    "override_tilt": null,
+    "reverse_dir": false
+   }
+  }
+ ]
+}
