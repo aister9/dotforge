@@ -271,30 +271,43 @@ class View:
             Image.fromarray(g[flip(rest)].astype(np.uint8)).resize((self.W*6, self.H*6), 0).save(out/'legless_view.png')
         k0 = N//2 if half_cycle else 0
         for name, F, ms in (('idle', [render(f, False) for f in range(N)], idle_ms), ('walk', [render((f+k0) % N, True) for f in range(N)], walk_ms)):
-            F = [flip(a).astype(np.uint8) for a in F]
-            sh = np.vstack([np.hstack(F[i:i+4]) for i in range(0, N, 4)])
-            im = Image.fromarray(sh)
-            im.putpalette(self.pal.astype(np.uint8).ravel().tolist())
-            im.save(out/f'{name}_sheet.png', transparency=ti, bits=8)
-            Image.fromarray(g[sh].astype(np.uint8)).resize((sh.shape[1]*3, sh.shape[0]*3), 0).save(out/f'{name}_view.png')
-            save_gif(F, g, ti, out/f'{name}_1x.gif', 1, ms)
-            save_gif(F, g, ti, out/f'{name}_4x.gif', 4, ms)
-            M = [a != ti for a in F]
-            loose = [int(m.sum()-np.bincount(label(m, E8)[0].ravel())[1:].max()) for m in M]
-            edge = any(m[0].any() or m[-1].any() or m[:, 0].any() or m[:, -1].any() for m in M)
-            print(self.name, name, 'lone', [self.lonely(a) for a in F], 'detached', loose, 'lowest', [int(np.where(m.any(1))[0][-1]) for m in M], 'touches edge', edge)
+            self.write(name, F, ms, out)
+
+    def write(self, name, F, ms, out, **info):
+        """Write one action: indexed sheet (four frames to a row), preview, GIFs and <name>.json for pack_atlas. ms: one time, or one per frame."""
+        out = Path(out)
+        out.mkdir(parents=True, exist_ok=True)
+        ti, n = self.ti, len(F)
+        g = self.pal.copy()
+        g[ti] = BACKDROP
+        F = [(np.ascontiguousarray(a[:, ::-1]) if self.mirror else a).astype(np.uint8) for a in F]
+        cells = F + [np.full_like(F[0], ti)]*(-n % 4)
+        sh = np.vstack([np.hstack(cells[i:i+4]) for i in range(0, len(cells), 4)])
+        im = Image.fromarray(sh)
+        im.putpalette(self.pal.astype(np.uint8).ravel().tolist())
+        im.save(out/f'{name}_sheet.png', transparency=ti, bits=8)
+        Image.fromarray(g[sh].astype(np.uint8)).resize((sh.shape[1]*3, sh.shape[0]*3), 0).save(out/f'{name}_view.png')
+        save_gif(F, g, ti, out/f'{name}_1x.gif', 1, ms)
+        save_gif(F, g, ti, out/f'{name}_4x.gif', 4, ms)
+        (out/f'{name}.json').write_text(json.dumps(dict(frames=n, ms=ms, **info)))
+        M = [a != ti for a in F]
+        loose = [int(m.sum()-np.bincount(label(m, E8)[0].ravel())[1:].max()) for m in M]
+        edge = any(m[0].any() or m[-1].any() or m[:, 0].any() or m[:, -1].any() for m in M)
+        print(self.name, name, 'lone', [self.lonely(a) for a in F], 'detached', loose, 'lowest', [int(np.where(m.any(1))[0][-1]) for m in M], 'touches edge', edge)
 
 
 def save_gif(F, pal, ti, path, k, ms):
     """Full-size frames only: dotforge validate-gif does not accept the cropped delta frames Pillow writes by default."""
+    ms = [ms]*len(F) if np.isscalar(ms) else ms
+    assert len(ms) == len(F), 'one duration per frame'
     H, W = F[0].shape
     bits = max(1, int(np.ceil(np.log2(len(pal)))))
     with open(path, 'wb') as fp:
         fp.write(b'GIF89a'+(W*k).to_bytes(2, 'little')+(H*k).to_bytes(2, 'little')+bytes([0xF0 | (bits-1), ti, 0]))
         fp.write(pal.astype(np.uint8).tobytes().ljust(3*2**bits, b'\0')+b'!\xff\x0bNETSCAPE2.0\x03\x01\0\0\0')
-        for a in F:
+        for a, t in zip(F, ms):
             im = Image.fromarray(np.kron(a, np.ones((k, k), int)).astype(np.uint8))
             im.putpalette(pal.astype(np.uint8).ravel().tolist())
-            for ch in GifImagePlugin.getdata(im, duration=ms, disposal=1):
+            for ch in GifImagePlugin.getdata(im, duration=t, disposal=1):
                 fp.write(ch)
         fp.write(b';')

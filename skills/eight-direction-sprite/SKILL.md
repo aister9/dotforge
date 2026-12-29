@@ -1,6 +1,6 @@
 ---
 name: eight-direction-sprite
-description: 원화 한 장에서 8방향(S, SW, W, NW, N, NE, E, SE) 도트 스프라이트와 방향별 대기, 걷기 애니메이션, 합본 아틀라스, 직접 걸어 다니는 데모를 만든다. Use for eight-way or top-down/isometric character sheets, directional walk cycles, turnarounds from drawn art, or fixing one direction of such a sheet in dotforge. 3D 복셀·서펠 베이크, 한 방향 캐릭터의 파츠 리깅, 단독 VFX에는 사용하지 않는다.
+description: 원화 한 장에서 8방향(S, SW, W, NW, N, NE, E, SE) 도트 스프라이트와 방향별 대기, 걷기, 달리기, 기본 공격 애니메이션, 합본 아틀라스, 직접 걸어 다니는 데모를 만든다. Use for eight-way or top-down/isometric character sheets, directional walk, run or basic attack cycles, turnarounds from drawn art, or fixing one direction of such a sheet in dotforge. 3D 복셀·서펠 베이크, 한 방향 캐릭터의 파츠 리깅, 단독 VFX에는 사용하지 않는다.
 ---
 
 # 8방향 원화 스프라이트
@@ -38,7 +38,11 @@ Python에 numpy, opencv-python, scipy, Pillow가 필요하다. 아래에서 `K`�
    - 고른 예제를 `P/scripts/`로 복사하고 `dir8.py`를 찾는 `sys.path` 줄을 `K/scripts`로 바꾼다. 좌표는 그 캐릭터의 것이므로 모두 새로 읽어 바꾼다.
    - `python P/scripts/sw.py P P/motions/sw` 또는 `python P/scripts/walk.py P P/motions/sw sw`로 렌더한다.
 4. **비교.** `python K/scripts/compare.py P sw P/motions/sw P/cmp_sw.png`로 정지 원화와 걷기 프레임을 나란히 보고, `legless_view.png`로 팔다리를 뺀 자리에 찌꺼기가 없는지 본다. 고칠 증상은 제작 노트의 표에서 찾는다. 한 방향이 통과한 뒤 다음으로 간다.
-5. **합치기와 검사.** 저장소의 `target/release/dotforge`가 오래됐으면 다시 빌드한 실행 파일을 지정한다.
+5. **달리기와 공격 (요청받았을 때).** 걷기가 여덟 방향 모두 통과한 뒤에 만든다. [달리기와 공격 예제](examples/lop-ear-layers/actions.py)는 같은 폴더의 `walk.py`가 떼어 둔 층을 그대로 쓰므로 두 파일을 함께 복사한다. S와 E를 먼저 맞추고 나머지로 넓힌다.
+   - `python P/scripts/actions.py P P/motions/sw sw`가 `run_*`와 `attack_*`를 걷기 옆에 쓴다. 아래 도구들은 이 파일이 있으면 알아서 포함한다.
+   - 다른 예제에 동작을 더할 때는 `V.write(이름, 프레임들, 시간, 폴더)`로 쓴다. 이름은 `run`이나 `attack`이고, 달리기에는 `cycle_px=`로 한 주기의 이동 거리를 준다.
+   - 고칠 곳은 [제작 노트](references/method.md)의 "달리기와 공격"을 본다.
+6. **합치기와 검사.** 저장소의 `target/release/dotforge`가 오래됐으면 다시 빌드한 실행 파일을 지정한다.
 
    ```bash
    python K/scripts/pack_atlas.py P P/motions P/demo --stride <보폭> --shadow <그림자 반폭>
@@ -48,7 +52,7 @@ Python에 numpy, opencv-python, scipy, Pillow가 필요하다. 아래에서 `K`�
    ```
 
    `--stride`는 스크립트의 `Gait(stride=…)`와 같아야 발이 덜 미끄러진다.
-6. **데모.** `index.html`을 열어 8방향 이동, 방향 전환, 정지, 기둥 뒤 가림, 좁은 화면을 실제로 조작해 확인한다.
+7. **데모.** `index.html`을 열어 8방향 이동, 달리기(Shift), 공격(스페이스), 방향 전환, 정지, 기둥 뒤 가림, 좁은 화면을 실제로 조작해 확인한다.
 
 ## 전달
 

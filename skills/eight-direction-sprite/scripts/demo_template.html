@@ -14,22 +14,24 @@ canvas{display:block;image-rendering:pixelated;position:absolute;left:0;top:0}
 <div id="hint"></div><div id="err">이미지를 불러오지 못했습니다.</div>
 <script>
 const DATA=/*DATA*/;
-const M=DATA.meta,[CW,CH]=M.cell,[PX,PY]=M.pivot,DIRS=M.directions,FR=M.columns,STRIDE=M.stride_px;   // each step turns 45 degrees clockwise as seen from above
-const SPEED=STRIDE/(FR*M.frame_ms.walk/1000), DEPTH=.5, HURRY=1.7, TURN=.05;                                       // one walk cycle covers STRIDE px, so the planted foot stays put
+const M=DATA.meta,[CW,CH]=M.cell,[PX,PY]=M.pivot,DIRS=M.directions,STRIDE=M.stride_px,ROW=M.rows,N=M.frames||{idle:M.columns,walk:M.columns},FR=N.walk;   // each step turns 45 degrees clockwise as seen from above
+const SPEED=STRIDE/(FR*M.frame_ms.walk/1000), DEPTH=.5, RUN=ROW.run!=null?M.run_px/(N.run*M.frame_ms.run/1000):SPEED*1.7, TURN=.05;                                       // one walk cycle covers STRIDE px, so the planted foot stays put
 const cv=document.getElementById('c'),cx=cv.getContext('2d'),hint=document.getElementById('hint'),box=document.getElementById('box'),[WW,WH]=DATA.world.size;
 const touch=matchMedia('(pointer:coarse)').matches;
-hint.innerHTML=touch?'화면을 누른 채 끌면 그쪽으로 걷습니다. <b>멀리 끌면</b> 빨라집니다.':'<b>방향키</b>나 <b>WASD</b>로 걷기, <b>Shift</b>로 빨리 걷기';
+hint.innerHTML=touch?'화면을 누른 채 끌면 그쪽으로 걷습니다. <b>멀리 끌면</b> '+(ROW.run!=null?'달립니다.':'빨라집니다.')+(ROW.attack!=null?' <b>톡 누르면</b> 공격합니다.':''):'<b>방향키</b>나 <b>WASD</b>로 걷기, <b>Shift</b>를 함께 누르면 '+(ROW.run!=null?'달리기':'빨리 걷기')+(ROW.attack!=null?', <b>스페이스</b>나 <b>J</b>로 공격':'');
 const img=s=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src='data:image/png;base64,'+s});
-const p={x:640,y:420,f:0,ph:0,idle:0,moving:false,turn:0,hold:0}; let VW=480,VH=270,K=1;
+const p={x:640,y:420,f:0,ph:0,idle:0,moving:false,turn:0,hold:0,run:false,atk:-1,queue:false}; let VW=480,VH=270,K=1;
 function size(){const d=devicePixelRatio||1,w=box.clientWidth*d,h=box.clientHeight*d;K=Math.max(1,Math.round(Math.min(h/270,Math.max(w/320,1))));VW=Math.min(WW,Math.ceil(w/K));VH=Math.min(WH,Math.ceil(h/K));cv.width=VW;cv.height=VH;cv.style.width=VW*K/d+'px';cv.style.height=VH*K/d+'px';cx.imageSmoothingEnabled=false}
 new ResizeObserver(size).observe(box);addEventListener('resize',size);size();
-const keys=new Set,MAP={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ShiftLeft:'h',ShiftRight:'h'};
-addEventListener('keydown',e=>{const k=MAP[e.code];if(k&&!e.ctrlKey&&!e.metaKey){keys.add(e.code);if(k!=='h')e.preventDefault()}});
+const keys=new Set,MAP={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ShiftLeft:'h',ShiftRight:'h'},HIT={Space:1,KeyJ:1};
+const AMS=ROW.attack!=null?[].concat(M.frame_ms.attack):[],ATK_END=AMS.reduce((a,b)=>a+b,0);                             // attack: one time per frame; a second press past the middle chains another
+function strike(){if(!AMS.length)return;if(p.atk<0){p.atk=0;p.queue=false}else if(p.atk>ATK_END/2)p.queue=true;hint.classList.add('off')}
+addEventListener('keydown',e=>{if(HIT[e.code]&&AMS.length&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(!e.repeat)strike();return}const k=MAP[e.code];if(k&&!e.ctrlKey&&!e.metaKey){keys.add(e.code);if(k!=='h')e.preventDefault()}});
 addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();st=null});
 let st=null;
-cv.addEventListener('pointerdown',e=>{st={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};cv.setPointerCapture(e.pointerId)});
-cv.addEventListener('pointermove',e=>{if(st&&e.pointerId===st.id){st.dx=e.clientX-st.x;st.dy=e.clientY-st.y}});
-for(const t of['pointerup','pointercancel'])cv.addEventListener(t,e=>{if(st&&e.pointerId===st.id)st=null});
+cv.addEventListener('pointerdown',e=>{st={t:performance.now(),far:0,id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(st&&e.pointerId===st.id){st.dx=e.clientX-st.x;st.dy=e.clientY-st.y;st.far=Math.max(st.far,Math.hypot(st.dx,st.dy))}});
+for(const t of['pointerup','pointercancel'])cv.addEventListener(t,e=>{if(st&&e.pointerId===st.id){if(t==='pointerup'&&st.far<=12&&performance.now()-st.t<350)strike();st=null}});
 function input(){
   const on=c=>[...keys].some(k=>MAP[k]===c);let x=on('r')-on('l'),y=on('d')-on('u'),h=on('h');
   if(st){const n=Math.hypot(st.dx,st.dy);if(n>12){const a=Math.round(Math.atan2(st.dy,st.dx)/(Math.PI/4))*Math.PI/4;x=Math.round(Math.cos(a));y=Math.round(Math.sin(a));h=n>90}}
@@ -37,7 +39,9 @@ function input(){
 }
 const facing=(x,y)=>((Math.round(Math.atan2(y,x)/(Math.PI/4))-2)%8+8)%8;                 // screen angle -> index in DIRS
 function step(dt){
-  const i=input(),m=i.x||i.y;p.moving=!!m;
+  const i=input(),m=i.x||i.y;
+  if(p.atk>=0){p.moving=false;p.atk+=dt*1000;if(p.atk<ATK_END)return;p.atk=p.queue?0:-1;p.queue=false;p.idle=0;if(m)p.f=facing(i.x,i.y);if(p.atk===0)return}
+  p.moving=!!m;p.run=!!(m&&i.h);
   if(!m){p.idle+=dt*1000/M.frame_ms.idle;p.hold=0;return}
   hint.classList.add('off');
   let want=facing(i.x,i.y);
@@ -45,23 +49,25 @@ function step(dt){
   p.turn+=dt;
   while(p.f!==want&&p.turn>=TURN){p.turn-=TURN;p.f=(p.f+((want-p.f+8)%8<=4?1:7))%8}
   if(p.f===want)p.turn=Math.min(p.turn,TURN);
-  const n=Math.hypot(i.x,i.y),v=SPEED*(i.h?HURRY:1)*dt,ox=p.x,oy=p.y;
+  const n=Math.hypot(i.x,i.y),v=(p.run?RUN:SPEED)*dt,ox=p.x,oy=p.y;
   p.x=Math.min(WW-46,Math.max(46,p.x+i.x/n*v));p.y=Math.min(WH-26,Math.max(60,p.y+i.y/n*v*DEPTH));
   for(const[,x,y,rx,ry]of DATA.world.props)if(rx){const a=rx+11,b=ry+5,u=(p.x-x)/a,w=(p.y-y)/b,q=Math.hypot(u,w);if(q<1){const s=1/(q||1e-3);p.x=x+(q?u*s:1)*a;p.y=y+w*s*b}}
-  const went=Math.hypot(p.x-ox,(p.y-oy)/DEPTH);p.ph=(p.ph+Math.max(went,v*.35)/STRIDE*FR)%FR;p.idle=0
+  const went=Math.hypot(p.x-ox,(p.y-oy)/DEPTH);p.ph=(p.ph+Math.max(went,v*.35)/(p.run&&ROW.run!=null?M.run_px:STRIDE))%1;p.idle=0
 }
 let A;
+const act=()=>p.atk>=0?'attack':p.moving?(p.run&&ROW.run!=null?'run':'walk'):'idle';
+function frame(){const a=act();if(a==='idle')return Math.floor(p.idle%N.idle);if(a!=='attack')return Math.min(N[a]-1,Math.floor(p.ph*N[a]));let k=0,t=p.atk;while(k<AMS.length-1&&(t-=AMS[k])>=0)k++;return k}
 function draw(){
   const X=Math.round(p.x),Y=Math.round(p.y),camx=Math.max(0,Math.min(WW-VW,X-(VW>>1))),camy=Math.max(0,Math.min(WH-VH,Y-40-(VH>>1)));
   cx.drawImage(A.ground,camx,camy,VW,VH,0,0,VW,VH);
   const R=M.shadow||30,Q=Math.round(R*.28),ox=Math.round(R/6);
   for(let j=-Q;j<=Q;j++){const w=Math.round(R*Math.sqrt(1-j*j/((Q+.5)*(Q+.5)))),sx=X+ox-w,sy=Y-1+j;if(sy>=0&&sy<WH)cx.drawImage(A.shade,sx,sy,2*w,1,sx-camx,sy-camy,2*w,1)}
-  const hero=()=>cx.drawImage(A.atlas,Math.floor(p.moving?p.ph:p.idle%FR)*CW,(p.f+(p.moving?M.rows.walk:M.rows.idle))*CH,CW,CH,X-PX-camx,Y-PY-camy,CW,CH);let done=false;
+  const hero=()=>cx.drawImage(A.atlas,frame()*CW,(p.f+ROW[act()])*CH,CW,CH,X-PX-camx,Y-PY-camy,CW,CH);let done=false;
   for(const[s,x,y]of ORDER){if(!done&&y>Y){hero();done=true}const r=DATA.world.sprites[s],dx=x-r[4]-camx,dy=y-r[5]-camy;if(dx<VW&&dy<VH&&dx+r[2]>0&&dy+r[3]>0)cx.drawImage(A.props,r[0],r[1],r[2],r[3],dx,dy,r[2],r[3])}
   if(!done)hero()
 }
 const ORDER=[...DATA.world.props].sort((a,b)=>a[2]-b[2]);
-window.demo={p,step,draw,keys,DIRS,get view(){return{VW,VH,K}}};
+window.demo={act,frame,strike,p,step,draw,keys,DIRS,get view(){return{VW,VH,K}}};
 Promise.all(['atlas','ground','shade','props'].map(k=>img(DATA[k]))).then(v=>{A={atlas:v[0],ground:v[1],shade:v[2],props:v[3]};let t=performance.now();
   (function loop(n){const dt=Math.min(.05,Math.max(0,(n-t)/1000));t=n;if(!window.demo.paused)step(dt);draw();requestAnimationFrame(loop)})(t);window.demo.ready=true}).catch(()=>{document.getElementById('err').style.display='grid'});
 </script></body></html>

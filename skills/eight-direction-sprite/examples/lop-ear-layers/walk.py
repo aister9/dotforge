@@ -5,6 +5,7 @@ Where short-robe-chibi bends the whole body, this one peels layers front to back
 through a field that is zero at its root, so no cut edge ever turns. Legs are drawn first and the body covers them down to the hem.
 Her right hand holds the lantern. e, ne and se are described in mirrored space (facing left). The art went through scripts/thicken.py.
 
+actions.py next to this file adds a run and an attack on the same layers.
 To reuse: read new outlines for T, then the numbers marked CHARACTER (rows of hem, collar, shoulder and wrist, face, clip shapes)."""
 import sys
 from pathlib import Path
@@ -213,4 +214,4 @@ def render(f, walk=True):
     out = V.drop_specks(out, 12); low = (Y > 60) & ~((Y > 86) & (np.hypot(X-(bx[0]+bx[2])/2, Y-99) < 12))
     return V.clean(out, (out != ti) & low, 1)
 
-V.finish(render, sys.argv[2], rest=body)
+if __name__ == '__main__': V.finish(render, sys.argv[2], rest=body)
